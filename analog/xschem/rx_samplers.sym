@@ -1,0 +1,70 @@
+v {xschem version=3.4.5 file_version=1.2
+}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -110 -210 110 -210 {}
+L 4 -110 210 110 210 {}
+L 4 -110 -210 -110 210 {}
+L 4 110 -210 110 210 {}
+L 7 -130 -180 -110 -180 {}
+B 5 -132.5 -182.5 -127.5 -177.5 {name=d dir=inout sim_pinnumber=1}
+T {d} -105 -186 0 0 0.2 0.2 {}
+L 7 -130 -140 -110 -140 {}
+B 5 -132.5 -142.5 -127.5 -137.5 {name=ph0 dir=inout sim_pinnumber=2}
+T {ph0} -105 -146 0 0 0.2 0.2 {}
+L 7 -130 -100 -110 -100 {}
+B 5 -132.5 -102.5 -127.5 -97.5 {name=ph1 dir=inout sim_pinnumber=3}
+T {ph1} -105 -106 0 0 0.2 0.2 {}
+L 7 -130 -60 -110 -60 {}
+B 5 -132.5 -62.5 -127.5 -57.5 {name=ph2 dir=inout sim_pinnumber=4}
+T {ph2} -105 -66 0 0 0.2 0.2 {}
+L 7 -130 -20 -110 -20 {}
+B 5 -132.5 -22.5 -127.5 -17.5 {name=ph3 dir=inout sim_pinnumber=5}
+T {ph3} -105 -26 0 0 0.2 0.2 {}
+L 7 -130 20 -110 20 {}
+B 5 -132.5 17.5 -127.5 22.5 {name=ph4 dir=inout sim_pinnumber=6}
+T {ph4} -105 14 0 0 0.2 0.2 {}
+L 7 110 -180 130 -180 {}
+B 5 127.5 -182.5 132.5 -177.5 {name=s0 dir=inout sim_pinnumber=7}
+T {s0} 105 -186 0 1 0.2 0.2 {}
+L 7 110 -140 130 -140 {}
+B 5 127.5 -142.5 132.5 -137.5 {name=s1 dir=inout sim_pinnumber=8}
+T {s1} 105 -146 0 1 0.2 0.2 {}
+L 7 110 -100 130 -100 {}
+B 5 127.5 -102.5 132.5 -97.5 {name=s2 dir=inout sim_pinnumber=9}
+T {s2} 105 -106 0 1 0.2 0.2 {}
+L 7 110 -60 130 -60 {}
+B 5 127.5 -62.5 132.5 -57.5 {name=s3 dir=inout sim_pinnumber=10}
+T {s3} 105 -66 0 1 0.2 0.2 {}
+L 7 110 -20 130 -20 {}
+B 5 127.5 -22.5 132.5 -17.5 {name=s4 dir=inout sim_pinnumber=11}
+T {s4} 105 -26 0 1 0.2 0.2 {}
+L 7 110 20 130 20 {}
+B 5 127.5 17.5 132.5 22.5 {name=s5 dir=inout sim_pinnumber=12}
+T {s5} 105 14 0 1 0.2 0.2 {}
+L 7 110 60 130 60 {}
+B 5 127.5 57.5 132.5 62.5 {name=s6 dir=inout sim_pinnumber=13}
+T {s6} 105 54 0 1 0.2 0.2 {}
+L 7 110 100 130 100 {}
+B 5 127.5 97.5 132.5 102.5 {name=s7 dir=inout sim_pinnumber=14}
+T {s7} 105 94 0 1 0.2 0.2 {}
+L 7 110 140 130 140 {}
+B 5 127.5 137.5 132.5 142.5 {name=s8 dir=inout sim_pinnumber=15}
+T {s8} 105 134 0 1 0.2 0.2 {}
+L 7 110 180 130 180 {}
+B 5 127.5 177.5 132.5 182.5 {name=s9 dir=inout sim_pinnumber=16}
+T {s9} 105 174 0 1 0.2 0.2 {}
+L 7 -80 -230 -80 -210 {}
+B 5 -82.5 -232.5 -77.5 -227.5 {name=VDD dir=inout sim_pinnumber=17}
+T {VDD} -86 -205 0 0 0.2 0.2 {}
+L 7 -80 210 -80 230 {}
+B 5 -82.5 227.5 -77.5 232.5 {name=VSS dir=inout sim_pinnumber=18}
+T {VSS} -86 190 0 0 0.2 0.2 {}
+T {@symname} -40 -6 0 0 0.3 0.3 {}
+T {@name} 80 -230 0 0 0.2 0.2 {}

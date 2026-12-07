@@ -19,11 +19,13 @@ REPO = os.path.dirname(ANA)
 XDIR = os.path.join(ANA, 'xschem')
 
 # cells designed for this project, in signal-flow order, and the module test page that covers each
-OURS = ['pll', 'pll_pfd', 'pll_cp', 'pll_lf', 'pll_vco', 'pll_div', 'tx_cml', 'rx_la']
+OURS = ['pll', 'pll_pfd', 'pll_cp', 'pll_lf', 'pll_vco', 'pll_div', 'tx_cml', 'rx_la', 'rx_samplers', 'serdes_bias',
+        'dbg_mux']
 MODULE = {'pll': 'pll_loop', 'pll_pfd': 'pll_pfd', 'pll_cp': 'pll_cp', 'pll_lf': 'pll_lf', 'pll_vco': 'pll_vco',
-          'pll_div': 'pll_div', 'tx_cml': 'tx_cml', 'rx_la': 'rx_la'}
+          'pll_div': 'pll_div', 'tx_cml': 'tx_cml', 'rx_la': 'rx_la', 'serdes_bias': 'bias'}
 GENERATOR = {'pll': 'pll.py', 'pll_pfd': 'pll.py', 'pll_cp': 'pll.py', 'pll_lf': 'pll.py', 'pll_div': 'pll.py',
-             'pll_vco': 'pll_vco.py', 'tx_cml': 'serdes_tx.py', 'rx_la': 'serdes_rx.py'}
+             'pll_vco': 'pll_vco.py', 'tx_cml': 'serdes_tx.py', 'rx_la': 'serdes_rx.py', 'rx_samplers': 'serdes_cdr.py',
+             'serdes_bias': 'serdes_misc.py', 'dbg_mux': 'serdes_misc.py'}
 GROUPS = ['SerDes PHY', 'Reused blocks (ook-asic-radio)', 'Models', 'Testbenches (ook-asic-radio)']
 
 

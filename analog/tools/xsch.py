@@ -104,6 +104,9 @@ class Sch:
         self.items, self.boxes, self.texts, self.wires = [], [], [], []
         self._n = {}
         self.pin_order = None
+        # nets deliberately joined by labels instead of wires (control lines fanned out across the
+        # sheet): {net: reason}. write() prints them on the sheet, and wirecheck allows only these
+        self.label_nets = {}
 
     def _name(self, prefix):
         self._n[prefix] = self._n.get(prefix, 0) + 1
@@ -219,8 +222,24 @@ class Sch:
                             key=lambda i: self.pin_order.index(i.props['lab']))
             items = ports_ + [i for i in items if i.sym != 'devices/iopin.sym']
         lines += [i.text() for i in items]
+        text = '\n'.join(lines) + '\n'
+        if self.label_nets:
+            xs = [i.x for i in self.items] or [0]
+            ys = [i.y for i in self.items] or [0]
+            note = ', '.join(self.label_nets) + ' - ' + '; '.join(f'{k}: {v}' for k, v in self.label_nets.items())
+            lines.insert(7, f'T {{label-connected nets: {note}}} {fmt(min(xs))} {fmt(max(ys) + 80)} 0 0 0.3 0.3 {{}}')
+            text = '\n'.join(lines) + '\n'
+        # drawn-schematic rule (analog/xschem/gen/README.md): refuse to write a label-only sheet
+        import wirecheck
+        errs = [e for e in wirecheck.check(text, path) if not e.startswith('note')]
+        if errs and not wirecheck.exempt(path):
+            msg = f'{os.path.basename(path)} violates the wiring rules:\n  ' + '\n  '.join(errs)
+            if wirecheck.legacy(path):
+                print('warning (legacy sheet): ' + msg)
+            else:
+                raise SystemExit(msg)
         with open(path, 'w') as fh:
-            fh.write('\n'.join(lines) + '\n')
+            fh.write(text)
 
 
 MOS_DEFAULTS = {
@@ -425,9 +444,9 @@ def value_notes(sch, params, at=None, skip=(), size=0.25):
         sch.text(it.x + dx, it.y + dy, text, size)
 
 
-def stdcell(sch, cell, x, y, vdd='VDD', vss='VSS', name=None, flip=0):
+def stdcell(sch, cell, x, y, vdd='VDD', vss='VSS', name=None, flip=0, rot=0):
     """Place a sky130_fd_sc_hd cell (inv_2, nand2_2, ...) on supplies vdd/vss."""
-    return sch.place(f'sky130_stdcells/{cell}.sym', x, y, flip=flip, name=name or sch._name('x'),
+    return sch.place(f'sky130_stdcells/{cell}.sym', x, y, rot=rot, flip=flip, name=name or sch._name('x'),
                      VGND=vss, VNB=vss, VPB=vdd, VPWR=vdd, prefix='sky130_fd_sc_hd__')
 
 

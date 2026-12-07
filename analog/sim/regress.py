@@ -130,6 +130,12 @@ def main(argv):
         print('unknown module(s):', ', '.join(sorted(unknown)), '\navailable:', ', '.join(discover()))
         return 2
     os.makedirs(simkit.DOCS, exist_ok=True)
+    # schematics must be drawn (wired), not label-connected: analog/xschem/gen/README.md
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
+    import wirecheck
+    if wirecheck.main([]):
+        print('wirecheck: schematic wiring rules violated (see above); fix the generator first')
+        return 1
     bad = []
     for m in mods:
         mod = load(m)

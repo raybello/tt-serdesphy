@@ -1,7 +1,8 @@
-"""Shared helpers for the tt-serdesphy schematic generators (label-connected sheets).
+"""Shared helpers for the tt-serdesphy schematic generators.
 
-Every device pin gets a net label, so a sheet is a readable grid of devices whose
-connectivity is checked by netlisting (simkit.netlist) and, later, LVS.
+Sheets are DRAWN: devices joined by wires so mirrors, buses and feedback paths are visible
+(README.md in this directory). xsch.Sch.write() refuses a sheet that breaks the wiring rules
+(analog/tools/wirecheck.py); connectivity is checked by netlisting (simkit.netlist) and LVS.
 """
 import os
 import sys
@@ -13,38 +14,42 @@ from xsch import Inst, Sch, mim, mos, poly_r, stdcell, write_symbol  # noqa: E40
 XDIR = os.path.normpath(os.path.join(HERE, '..'))
 
 
-def dev(s, kind, x, y, W, L, D, G, S, mult=1, name=None, body=None, vt=''):
-    """sky130 1.8 V MOS with every terminal labelled; body defaults to the rail."""
-    m = mos(s, kind, x, y, W=W, L=L, mult=mult, name=name, vt=vt,
-            body=body or ('VSS' if kind == 'n' else 'VDD'))
-    s.connect(m, D=D, G=G, S=S)
-    return m
+# --- drawn-schematic helpers (README.md: devices are wired, not label-connected) -----------------
+def fet(s, kind, xc, y, W, L, name, flip=False, mult=1, vt='', nf=1):
+    """MOS placed by its channel column: D / S pins at x = xc (n: D at y-30, S at y+30; p: S above,
+    D below), gate at y facing left (flip=True: facing right, at xc+40). Body tied to its rail."""
+    return mos(s, kind, xc + 20 if flip else xc - 20, y, W=W, L=L, nf=nf, mult=mult, name=name,
+               flip=int(flip), vt=vt, body='VSS' if kind == 'n' else 'VDD')
 
 
-def cell(s, name, x, y, iname=None, vdd='VDD', vss='VSS', **pins):
-    """sky130_fd_sc_hd cell with its pins labelled: cell(s, 'inv_1', x, y, A='a', Y='b')."""
-    c = stdcell(s, name, x, y, vdd=vdd, vss=vss, name=iname)
-    s.connect(c, **pins)
-    return c
+def gate_bus(s, devs, y, diode=None, x_end=None):
+    """Mirror gate line: each gate gets a stub out (away from its channel) and a drop to a horizontal
+    bus at y, so a mirror reads as one copper line. diode: the diode-connected device, whose gate is
+    also tied to its drain over the stub. Returns the bus points (x sorted)."""
+    pts = []
+    for m in devs:
+        gx, gy = m.pin('G')
+        sx = gx - 20 if m.flip == 0 else gx + 20
+        s.route((gx, gy), (sx, gy), (sx, y), vfirst=False)
+        pts.append((sx, y))
+    if diode is not None:
+        gx, gy = diode.pin('G')
+        sx = gx - 20 if diode.flip == 0 else gx + 20
+        dx, dy = diode.pin('D')
+        ytie = dy - 20 if dy < gy else dy + 20
+        s.route((dx, dy), (dx, ytie), (sx, ytie), (sx, gy))
+    pts.sort()
+    end = [(x_end, y)] if x_end is not None else []
+    allp = sorted(set(pts + end))
+    s.bus(allp[0], allp[-1], allp[1:-1])
+    return allp
 
 
-def block(s, sym, x, y, iname, **pins):
-    """Instance of one of this repo's symbols (analog/xschem/<sym>.sym), pins labelled."""
-    b = s.place(f'{sym}.sym', x, y, name=iname)
-    s.connect(b, **pins)
-    return b
-
-
-def header(s, pins, title, x=-400, y=-300):
-    """Title text + one port per pin (stacked at x, y), each labelled with its own net."""
-    s.pin_order = pins
-    s.text(x + 340, y - 120, title, 0.4)
-    for i, p in enumerate(pins):
-        s.port((x, y + 30 * i), p)
-        s.label((x, y + 30 * i), p, right=True)
-
-
-def save(s, name, left, right, top=('VDD',), bottom=('VSS',), width=200):
-    s.write(os.path.join(XDIR, f'{name}.sch'))
-    write_symbol(os.path.join(XDIR, f'{name}.sym'), left=list(left), right=list(right), top=list(top),
-                 bottom=list(bottom), width=width)
+def moscap_tie(s, m, dx=110, dy=20):
+    """MOS capacitor: drain wired round to the source (both on the rail below). Returns the source-side
+    junction for the caller's rail tap."""
+    (x, dy), (_, sy) = m.pin('D'), m.pin('S')
+    j = (x, sy + dy)
+    s.route((x, dy), (x + dx, dy), (x + dx, j[1]), j)
+    s.route((x, sy), j)
+    return j
