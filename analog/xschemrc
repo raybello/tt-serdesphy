@@ -1,0 +1,8 @@
+# xschem setup for the analog tree (OOK-style root: analog/{xschem,layout,sim,tools}).
+# xschem reads ./xschemrc only from its current directory; tools/osic-x launches it in analog/.
+set ana_root [file dirname [file normalize [info script]]]
+if {[info exists env(PDK_ROOT)]} { set ana_pdk_root $env(PDK_ROOT) } else { set ana_pdk_root /foss/pdks }
+set env(PDK) sky130A
+source $ana_pdk_root/sky130A/libs.tech/xschem/xschemrc
+append XSCHEM_LIBRARY_PATH :[file join $ana_root xschem]
+set netlist_dir [file join $ana_root build]
