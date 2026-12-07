@@ -95,11 +95,13 @@ module serdesphy_ana_rx_differential_receiver (
     // clock (the CDR's phase samplers need the real edge positions). Equal inputs hold the last state.
     reg serial_data_async;
     initial serial_data_async = 1'b0;
+    /* verilator lint_off LATCH */
     always @(*) begin
         if (!enable || iso_en || !rst_n) serial_data_async = 1'b0;
         else if (rxp_mux && !rxn_mux)   serial_data_async = 1'b1;
         else if (!rxp_mux && rxn_mux)   serial_data_async = 1'b0;
     end
+    /* verilator lint_on LATCH */
     assign serial_data = serial_data_async;
 `else
     assign serial_data = serial_data_reg;
