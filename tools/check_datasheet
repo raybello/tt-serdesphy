@@ -1,0 +1,31 @@
+#!/bin/bash
+# Build the Tiny Tapeout datasheet locally exactly as the GitHub "docs" action does
+# (tt-support-tools main: tt_tool.py --check-docs, then --create-pdf: pandoc -> Typst 0.13.1),
+# so a docs/info.md change can be checked before pushing. Output: build/tt/datasheet.pdf
+#   tools/check_datasheet
+# First run sets up build/tt (Typst binary, tt-support-tools, a venv on the image's klayout/gdstk).
+set -e
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO"
+tools/osic bash -c '
+set -e
+cd build && mkdir -p tt && cd tt
+arch=$(uname -m)
+[ -x typst ] || { curl -sSfL "https://github.com/typst/typst/releases/download/v0.13.1/typst-${arch}-unknown-linux-musl.tar.xz" | tar xJ
+                  mv typst-*-unknown-linux-musl/typst . ; rm -rf typst-*-unknown-linux-musl; }
+[ -d tt ] || git -c advice.detachedHead=false clone -q --depth 1 https://github.com/TinyTapeout/tt-support-tools.git tt
+if [ ! -x venv/bin/python ]; then
+  python3 -m venv --system-site-packages venv
+  grep -v -i -E "^(klayout|gdstk)" tt/requirements.txt > req.txt
+  ./venv/bin/pip install -q -r req.txt >/dev/null 2>&1
+fi
+cd ../..
+ln -sfn build/tt/tt tt                     # the Typst template imports /tt/docs/...
+trap "rm -f tt docs/doc.typ" EXIT
+export PATH=$PWD/build/tt:$PATH
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"   # sshfs ownership
+build/tt/venv/bin/python tt/tt_tool.py --check-docs
+build/tt/venv/bin/python tt/tt_tool.py --create-pdf
+pdf=$(ls -t *.pdf 2>/dev/null | head -1)
+[ -n "$pdf" ] && mv "$pdf" build/tt/datasheet.pdf && echo "datasheet: build/tt/datasheet.pdf"
+'

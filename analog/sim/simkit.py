@@ -203,6 +203,40 @@ def spec_band(ax, lo=None, hi=None, axis='y', label='spec', color='tab:green'):
 
 
 # --- report
+def fmtv(v, f='{:.3g}'):
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return 'n/a'
+    return f.format(v) if isinstance(v, (int, float)) else str(v)
+
+
+def results_table(metrics, marks=('✅', '❌')):
+    """Markdown table of metrics (dicts as Report.metric stores them / metrics.json holds them).
+    marks: (pass, fail) symbols; docs/info.md uses words (the datasheet PDF font has no emoji)."""
+    L = ['| Parameter | Condition | Measured | Spec | Check |', '|:-----|:----|:---|:---|:-|']
+    for m in metrics:
+        f = m.get('fmt', '{:.3g}')
+        spec = ('≥ ' + fmtv(m['lo'], f) if m['hi'] is None else
+                '≤ ' + fmtv(m['hi'], f) if m['lo'] is None else
+                f"{fmtv(m['lo'], f)} … {fmtv(m['hi'], f)}") if (m['lo'] is not None or m['hi'] is not None) else '—'
+        mark = {True: marks[0], False: marks[1], None: ''}[m['ok']]
+        val = fmtv(m['value'], f) + (f" {m['unit']}" if m['unit'] else '')
+        spec += f" {m['unit']}" if spec != '—' and m['unit'] else ''
+        note = f" ({m['note']})" if m.get('note') else ''
+        cells = [str(c).replace('|', '\\|') for c in (f"{m['name']}{note}", m['cond'], val, spec)]
+        L.append(f"| {cells[0]} | {cells[1]} | {cells[2]} | {cells[3]} | {mark} |")
+    return L
+
+
+def compress_png(path, width=1000, colors=32):
+    """Shrink a matplotlib PNG in place: resize to <= width px, quantise to a small palette."""
+    from PIL import Image
+    im = Image.open(path).convert('RGB')
+    w, h = im.size
+    if w > width:
+        im = im.resize((width, round(h * width / w)), Image.LANCZOS)
+    im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
+
+
 class Report:
     """Collects one module's results and writes docs/modules/<module>.md."""
 
@@ -228,12 +262,18 @@ class Report:
                                  fmt=fmt, note=note))
         return ok
 
-    def figure(self, fig, name, caption, headline=False):
+    def figure(self, fig, name, caption, headline=False, title=None):
+        """Save a figure (compressed: <= 1000 px wide, 32-colour palette PNG, ~20-40 kB, so every plot
+        can be embedded in docs/info.md within TT's datasheet image budget)."""
         path = os.path.join(self.figdir, name + '.png')
+        if title is None:
+            sup = fig._suptitle.get_text() if getattr(fig, '_suptitle', None) else ''
+            title = sup or next((a.get_title() for a in fig.axes if a.get_title()), name.replace('_', ' '))
         fig.savefig(path)
         import matplotlib.pyplot as plt
         plt.close(fig)
-        self.figures.append((name, caption))
+        compress_png(path)
+        self.figures.append((name, caption, title))
         if headline or self.headline is None:
             self.headline = name if headline or self.headline is None else self.headline
         return path
@@ -244,11 +284,6 @@ class Report:
     @property
     def passed(self):
         return all(m['ok'] is not False for m in self.metrics)
-
-    def _fmtv(self, v, f):
-        if v is None or (isinstance(v, float) and np.isnan(v)):
-            return 'n/a'
-        return f.format(v) if isinstance(v, (int, float)) else str(v)
 
     def write(self, elapsed):
         stamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
@@ -262,32 +297,20 @@ class Report:
         if self.summary:
             L += [self.summary, '']
         if self.metrics:
-            L += ['## Results', '', '| Parameter | Condition | Measured | Spec | |', '|---|---|---|---|---|']
-            for m in self.metrics:
-                spec = ('≥ ' + self._fmtv(m['lo'], m['fmt']) if m['hi'] is None else
-                        '≤ ' + self._fmtv(m['hi'], m['fmt']) if m['lo'] is None else
-                        f"{self._fmtv(m['lo'], m['fmt'])} … {self._fmtv(m['hi'], m['fmt'])}") \
-                    if (m['lo'] is not None or m['hi'] is not None) else '—'
-                mark = {True: '✅', False: '❌', None: ''}[m['ok']]
-                val = self._fmtv(m['value'], m['fmt']) + (f" {m['unit']}" if m['unit'] else '')
-                spec += f" {m['unit']}" if spec != '—' and m['unit'] else ''
-                note = f" ({m['note']})" if m['note'] else ''
-                cells = [f"{m['name']}{note}", m['cond'], val, spec]
-                cells = [str(c).replace('|', '\\|') for c in cells]
-                L.append(f"| {cells[0]} | {cells[1]} | {cells[2]} | {cells[3]} | {mark} |")
-            L.append('')
+            L += ['## Results', ''] + results_table(self.metrics) + ['']
         for b in self.blocks:
             L += [b, '']
         if self.figures:
             L += ['## Plots', '']
-            for name, cap in self.figures:
-                L += [f'![{name}]({self.module}/{name}.png)', '', f'*{cap}*', '']
+            for name, cap, title in self.figures:
+                L += [f'### {title}', '', f'![{name}]({self.module}/{name}.png)', '', f'*{cap}*', '']
         with open(os.path.join(DOCS, f'{self.module}.md'), 'w') as fh:
             fh.write('\n'.join(L))
         data = dict(module=self.module, title=self.title, passed=self.passed, run=stamp, elapsed_s=elapsed,
-                    headline=self.headline,
-                    metrics=[{k: (v if not isinstance(v, (np.floating,)) else float(v)) for k, v in m.items()
-                              if k != 'fmt'} for m in self.metrics])
+                    headline=self.headline, summary=self.summary, notes=self.blocks,
+                    figures=[dict(name=n, caption=c, title=t) for n, c, t in self.figures],
+                    metrics=[{k: (v if not isinstance(v, (np.floating,)) else float(v)) for k, v in m.items()}
+                             for m in self.metrics])
         with open(os.path.join(self.figdir, 'metrics.json'), 'w') as fh:
             json.dump(data, fh, indent=1, default=float)
         return data
