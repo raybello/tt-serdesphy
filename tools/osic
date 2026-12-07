@@ -1,0 +1,34 @@
+#!/bin/bash
+# Run a command inside the IIC-OSIC-TOOLS image (sky130A), from anywhere in the repo.
+#   tools/osic ngspice -b build/tb_vco.spice
+#   tools/osic bash analog/scripts/check.sh pll_vco
+#   tools/osic bash              # interactive shell (headless, no X)
+# The repo is mounted at /foss/designs and the working directory is mapped to the
+# same place inside. If the GUI container from tools/osic-x is running, the command
+# runs in it (fast, no container start-up); otherwise in a throwaway container.
+# Already inside the image (CI, a pod): runs directly.
+# Exits with the command's own status.
+set -u
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+. "$REPO/tools/osic.conf"
+here=$(pwd -P)
+case "$here" in
+  "$REPO"*) inner="$OSIC_MOUNT${here#"$REPO"}" ;;
+  *) echo "tools/osic: run from inside $REPO" >&2; exit 1 ;;
+esac
+[ $# -gt 0 ] || set -- bash
+# ngspice only reads .spiceinit from its working directory: keep build/'s in step
+for d in "$REPO/build" "$REPO/analog/build"; do mkdir -p "$d"; cp "$REPO/.spiceinit" "$d/.spiceinit"; done
+cmd=$(printf '%q ' "$@")
+
+if [ -n "${IIC_OSIC_TOOLS_VERSION:-}" ] && ! command -v docker >/dev/null; then
+  exec env -u FOSS_INIT_DONE -u PDKPATH -u SPICE_USERINIT_DIR -u KLAYOUT_PATH -u STD_CELL_LIBRARY \
+    bash -lc "source $(printf '%q' "$REPO/.designinit"); $cmd"
+fi
+
+tty=(-i); [ -t 0 ] && [ -t 1 ] && tty=(-it)
+if [ "$(docker inspect -f '{{.State.Running}}' "$OSIC_CONTAINER" 2>/dev/null)" = true ]; then
+  exec docker exec "${tty[@]}" -e IIC_OSIC_TOOLS_QUIET=1 -w "$inner" "$OSIC_CONTAINER" bash -lc "$cmd"
+fi
+exec docker run --rm "${tty[@]}" --user 1000:1000 -e IIC_OSIC_TOOLS_QUIET=1 \
+  -v "$REPO:$OSIC_MOUNT" -w "$inner" --entrypoint /bin/bash "$OSIC_IMAGE:$OSIC_TAG" -lc "$cmd"

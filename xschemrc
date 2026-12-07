@@ -1,0 +1,2 @@
+# Repo-root xschemrc: same setup as analog/xschemrc (symbols in analog/xschem, netlists in analog/build).
+source [file join [file dirname [file normalize [info script]]] analog xschemrc]

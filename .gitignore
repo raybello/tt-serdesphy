@@ -24,3 +24,8 @@ uvm_tb/regression/report.html
 uvm_tb/regression/results/
 actions/
 
+
+# analog flow outputs (tools/osic, xschem netlists, DRC/LVS/PEX work dirs)
+build/
+# CI build output of the GitHub Pages site (gds workflow: schematic viewer)
+site/

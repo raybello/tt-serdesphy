@@ -1,0 +1,8 @@
+# Sourced last by the IIC-OSIC-TOOLS container's shell init when this repo is
+# mounted as /foss/designs (tools/osic, tools/osic-x). The image's default PDK
+# is ihp-sg13g2; this project is sky130A (Tiny Tapeout sky130 shuttles).
+export PDK=sky130A
+export PDKPATH=$PDK_ROOT/$PDK
+export STD_CELL_LIBRARY=sky130_fd_sc_hd
+export SPICE_USERINIT_DIR=$PDKPATH/libs.tech/ngspice
+export KLAYOUT_PATH=$PDKPATH/libs.tech/klayout

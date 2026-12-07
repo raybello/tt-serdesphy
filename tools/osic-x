@@ -1,0 +1,77 @@
+#!/bin/bash
+# IIC-OSIC-TOOLS with X11 windows on the macOS desktop (XQuartz), for this repo.
+#   tools/osic-x start                         # start XQuartz + the container (an xterm opens)
+#   tools/osic-x xschem xschem/<cell>.sch       # open a GUI tool, detached (any command works)
+#   tools/osic-x klayout -e analog/layout/<cell>.gds
+#   tools/osic-x magic                          # magic with the sky130A rcfile
+#   tools/osic-x shell                          # shell in the running container (this terminal)
+#   tools/osic-x status | stop | rm
+# The repo is mounted at /foss/designs, so .designinit (sky130A) is sourced by the image.
+# Container creation is delegated to third_party/iic-osic-tools/start_x.sh, pinned to the
+# image tag in tools/osic.conf. Needs XQuartz with
+# "Allow connections from network clients" on (Settings > Security), then a restart of XQuartz.
+set -u
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+. "$REPO/tools/osic.conf"
+UPSTREAM=$REPO/third_party/iic-osic-tools
+
+state() { docker inspect -f '{{.State.Running}}' "$OSIC_CONTAINER" 2>/dev/null; }
+
+xquartz_up() {
+  [[ "$OSTYPE" == darwin* ]] || return 0
+  if [ "$(defaults read org.xquartz.X11 nolisten_tcp 2>/dev/null)" != 0 ]; then
+    defaults write org.xquartz.X11 nolisten_tcp 0
+    echo "tools/osic-x: enabled XQuartz network clients; quit XQuartz (if running) and rerun." >&2
+    exit 1
+  fi
+  if ! pgrep -qx Xquartz; then
+    open -a XQuartz
+    for _ in $(seq 30); do pgrep -qx Xquartz && break; sleep 0.5; done
+    sleep 2
+  fi
+  # the container reaches XQuartz over TCP via host.docker.internal; from Colima / Docker
+  # Desktop that arrives as localhost
+  /opt/X11/bin/xhost +localhost >/dev/null 2>&1 || echo "tools/osic-x: xhost failed (is DISPLAY set?)" >&2
+}
+
+start() {
+  xquartz_up
+  case "$(state)" in
+    true) return 0 ;;
+    false) docker start "$OSIC_CONTAINER" >/dev/null; return ;;
+  esac
+  [ -x "$UPSTREAM/start_x.sh" ] || { echo "run: git submodule update --init third_party/iic-osic-tools" >&2; exit 1; }
+  # A /dev/null config so a personal ~/.config/iic-osic-tools/env can't change this setup.
+  IIC_OSIC_TOOLS_CONF=/dev/null IIC_OSIC_TOOLS_QUIET=1 \
+  DESIGNS="$REPO" DOCKER_USER="${OSIC_IMAGE%%/*}" DOCKER_IMAGE="${OSIC_IMAGE#*/}" DOCKER_TAG="$OSIC_TAG" \
+  CONTAINER_NAME="$OSIC_CONTAINER" DOCKER_EXTRA_PARAMS="--shm-size=1g" \
+    "$UPSTREAM/start_x.sh"
+}
+
+# working directory inside the container that matches the caller's
+here=$(pwd -P)
+case "$here" in "$REPO"*) inner="$OSIC_MOUNT${here#"$REPO"}" ;; *) inner=$OSIC_MOUNT ;; esac
+
+case "${1:-start}" in
+  start) start ;;
+  status) echo "container $OSIC_CONTAINER: $(state || echo absent)  image $OSIC_IMAGE:$OSIC_TAG" ;;
+  stop) docker stop "$OSIC_CONTAINER" >/dev/null && echo stopped ;;
+  rm) docker rm -f "$OSIC_CONTAINER" >/dev/null && echo removed ;;
+  shell) start; tty=(-i); [ -t 0 ] && tty=(-it)
+         exec docker exec "${tty[@]}" -w "$inner" "$OSIC_CONTAINER" bash -l ;;
+  magic) shift; start
+         exec docker exec -d -w "$inner" "$OSIC_CONTAINER" bash -lc \
+           "magic -rcfile \$PDKPATH/libs.tech/magic/sky130A.magicrc $(printf '%q ' "$@")" ;;
+  klayout) shift; start
+         # sky130A technology + layer colours/names (a bare GDS selects no technology),
+         # full hierarchy shown on open (-c: per-launch config with the mode preset)
+         cfg=$REPO/build/klayout/klayoutrc; mkdir -p "${cfg%/*}"
+         [ -f "$cfg" ] || printf '<?xml version="1.0" encoding="utf-8"?>\n<config>\n <full-hierarchy-new-cell>true</full-hierarchy-new-cell>\n <initial-hier-depth>99</initial-hier-depth>\n</config>\n' > "$cfg"
+         exec docker exec -d -w "$inner" "$OSIC_CONTAINER" bash -lc \
+           "klayout -c $OSIC_MOUNT/build/klayout/klayoutrc -nn \$KLAYOUT_PATH/tech/sky130A.lyt -l \$KLAYOUT_PATH/tech/sky130A.lyp $(printf '%q ' "$@")" ;;
+  -h|--help|help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) start
+     # xschem reads ./xschemrc: launch it from the repo root unless told otherwise
+     [ "$1" = xschem ] && inner=$OSIC_MOUNT
+     exec docker exec -d -w "$inner" "$OSIC_CONTAINER" bash -lc "$(printf '%q ' "$@")" ;;
+esac

@@ -1,0 +1,13 @@
+* ngspice startup flags. ngspice reads .spiceinit only from its working
+* directory, so tools/osic copies this file into build/ on every run.
+* (Taken from mattvenn/ook-asic-radio, where the reasons were worked out.)
+*
+* Do NOT add `set ngbehavior=hsa` (the image's ~/.spiceinit default): it
+* changes the default element scale factor and breaks bin selection for the
+* binned HV FET models (sky130_fd_pr__nfet_g5v0d10v5).
+set skywaterpdk
+set ng_nomodcheck
+set num_threads=4
+option noinit
+* Not 'option klu' globally: ngspice refuses .noise with KLU. Add it per deck
+* for big transients.
