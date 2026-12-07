@@ -1,5 +1,7 @@
 # PLL Implementation Plan
 
+> **Status (2026-12-07):** the VCO is designed (5-stage current-starved ring, 4-bit current-DAC trim, degenerated V→I fine control) and must also deliver the **ten phases** the phase-picking CDR samples with ([`cdr/README.md`](../cdr/README.md)). Schematic generator `analog/xschem/gen/pll_vco.py`; simulated results, plots and pass/fail: [`docs/modules/pll_vco.md`](../../modules/pll_vco.md) (`tools/regress pll_vco`).
+
 Covers `src/analog/ana_pll/` in full: `serdesphy_ana_pll.v` (top),
 `serdesphy_ana_phase_frequency_detector.v`, `serdesphy_ana_pll_charge_pump.v`,
 `serdesphy_ana_pll_loop_filter.v`, `serdesphy_ana_pll_vco.v`,

@@ -1,5 +1,7 @@
 # CDR Frequency Offset Acquisition Testing
 
+> **Superseded in part (2026-12-07):** the CDR is now a phase picker on the PLL's ten phases with no CDR VCO (decision D5, [`implementation/cdr/README.md`](implementation/cdr/README.md)). This document records the behavioral RTL as it was; the CDR VCO and `clk_240m_cdr` it describes are being removed.
+
 This document describes how to test the CDR's frequency offset acquisition capability (resolution of Known Behavioral Model Limitation L1).
 
 ## Overview

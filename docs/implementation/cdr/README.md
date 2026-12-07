@@ -1,174 +1,91 @@
-# CDR + CDR VCO Implementation Plan
+# CDR implementation plan: phase picking on the PLL's ten phases
 
-Covers `src/analog/ana_rx/serdesphy_ana_cdr.v` and
-`src/analog/ana_rx/serdesphy_ana_cdr_vco.v`. This is the most complex of the
-four priority analog blocks — tackle it last, after the PLL VCO work
-(`pll/README.md`) has proven out the dual-flow framework for a ring
-oscillator, since the CDR VCO is architecturally very similar.
+> **Architecture decision (D5, 2026-12-07):** the receiver has no VCO of its own. It
+> oversamples the data with the ten phases of the PLL's 5-stage ring and selects the sample
+> nearest the eye centre digitally. This replaces the earlier plan (Alexander bang-bang
+> phase detector + charge pump + a second ring VCO). Reasons: two ring oscillators at nearly
+> the same 240 MHz on one substrate and supply pull and injection-lock each other; a second
+> VCO doubles the analog risk and area; and a digital picker is fully verifiable in the UVM
+> regression. Datasheet: [`docs/info.md`](../../info.md) §4.1, §4.3, §5.6.
 
-## 1. Spec requirements (`docs/info.md` §4.3, §5.6)
+## 1. Requirements
 
-| Parameter | Value |
-|---|---|
-| Architecture | Bang-bang phase detector, Alexander (3x oversampling / early-late) |
-| Acquisition range | ±2000 ppm |
-| Lock time | 50–100 µs |
-| Tracking bandwidth | ~1 MHz |
-| Phase error (RMS) | 5–10 UI... wait, check spec: 5-10 (units listed as "UI" in §4.3 but this is almost certainly a documentation typo for a sub-UI fraction, e.g. milli-UI or a percentage — a phase error of 5-10 whole unit intervals would mean the CDR isn't tracking at all. **Flag this for the datasheet author to correct** (likely intended: 0.05-0.10 UI, consistent with the CDR_LOCK criterion below). |
-| `CDR_GAIN[2:0]` | loop gain, recommended range 0x3-0x6, default 0x4 |
-| `CDR_FAST_LOCK` | faster acquisition mode |
-| `CDR_LOCK` criterion (§5.7) | phase error <0.1 UI for >64 consecutive bits |
+| Parameter | Value | Source |
+|---|---|---|
+| Line rate | 240 Mbps Manchester chips (UI = 4.167 ns) | §1 |
+| Phase resolution | T/10 = 0.1 UI (417 ps) | ring with 5 stages, both edges |
+| Frequency tracking | ≥ ±2000 ppm | §4.3 |
+| Lock time | ≤ 5 µs from CDR_RST release | §4.3 |
+| Update interval | 8 / 16 / 32 / 64 bits (`CDR_GAIN` 3–6) | §5.6 |
+| `CDR_LOCK` | picked phase moved by ≤ ±1 step over 16 consecutive update intervals | §5.7 |
+| Clocking | only the ten samplers see PH\[9:0\]; everything after runs on CLK_240M = PH0 | §4.1 |
 
-## 2. Current state (behavioral RTL)
+## 2. Architecture
 
-`serdesphy_ana_cdr.v` samples `serial_data` on two consecutive `clk_240m_rx`
-edges (`serial_data_prev`/current) to form an early/late pair — a genuine, if
-minimal, Alexander-style sampling structure. `cdr_gain` scales a fixed
-±offset applied to a mid-scale `phase_detector` register
-(`8'h80 ± cdr_gain`), and `cdr_fast_lock` doubles the correction applied to
-`vco_control` during acquisition. Lock is declared by a fixed cycle counter
-(600 cycles fast-lock / 1200 normal), **not** by measuring actual phase-error
-convergence — so today's `CDR_LOCK` timing is unrelated to `CDR_GAIN` in any
-physically meaningful way, and the §5.7 "<0.1 UI for 64 consecutive bits"
-criterion isn't implemented at all.
+```
+ RXP/RXN ─► term + limiting amp ─► CML→CMOS ─► d ──┬─► DFF @PH0 ─┐
+                                                   ├─► DFF @PH1 ─┤   two-stage retimer   10-bit snapshot S[9:0]
+                                                   │    ...      ├─► (PHk → PH(k+5) → PH0) ─────────────────────► CDR logic @ CLK_240M
+                                                   └─► DFF @PH9 ─┘
+ PLL ring taps ph0..ph4 (+ complements) ─► PH[9:0] in rising-edge order:
+   PH0=ph0, PH1=~ph1, PH2=ph2, PH3=~ph3, PH4=ph4, PH5=~ph0, PH6=ph1, PH7=~ph2, PH8=ph3, PH9=~ph4
+```
 
-`serdesphy_ana_cdr_vco.v` is architecturally identical to the PLL VCO
-(`pll/README.md` §2): fixed ~240 MHz in simulation, ignores `cdr_control`,
-constant-0 placeholder for synthesis.
+**Analog-side std cells (laid out with the analog generators, plan D6):** the ten samplers
+(`dfxtp`), the phase-complement inverters, and the first retiming stage. Their clock-to-Q and
+setup/hold at each phase are checked at transistor level (module `rx_samplers`), because the
+phase spacing is only 417 ps.
 
-**The most important current-state fact, already called out as Finding 2.2
-in `01-spec-vs-implementation.md`:** the CDR VCO's output (`cdr_clk_240m`) is
-used internally within `serdesphy_pma.v` to clock the RX receiver and the
-phase detector, but the clock actually exported as `clk_240m_rx` to the rest
-of the chip is hard-wired to the **TX PLL's** clock instead
-(`serdesphy_pma.v:224`). This must be fixed before any of this block's real
-circuit work is meaningful end-to-end — otherwise a real CDR VCO would be
-built and characterized but its output would never actually reach the RX
-digital logic.
+**Digital macro (CLK_240M):**
 
-## 3. Proposed circuit topology (SKY130)
+1. **Edge detector:** `e[k] = S[k] ^ S[k+1]` (and `S[9] ^ S_prev[0]` across the snapshot
+   boundary). Manchester guarantees at least one transition per bit, so every snapshot has
+   an edge position.
+2. **Phase error:** for each detected edge at position *k*, the ideal sampling phase is
+   *k + 5 (mod 10)*. The error against the current pick *p* is
+   `err = ((k + 5 − p + 5) mod 10) − 5` in −5…+4. `err > 0` votes *late*, `err < 0` *early*.
+3. **Vote integrator:** signed counter over the update interval set by `CDR_GAIN`
+   (8 · 2^(CDR_GAIN−3) bits, clamped to 8…64). At the end of the interval: if
+   `|votes| ≥ interval/4`, move *p* one step toward the votes. `CDR_FAST_LOCK` forces the
+   8-bit interval until the first `CDR_LOCK`.
+4. **Bit selection and slip:** the bit is `S[p]`. When *p* wraps 9→0 the same bit would be
+   taken twice (output 0 bits that cycle); when it wraps 0→9 one bit would be missed (output
+   2 bits: `S[9]` of the previous snapshot and `S[0]`). A 2-bit elastic buffer turns this into
+   the steady 1-bit stream for the deserializer, plus `bit_valid`.
+5. **Lock detector:** a history of the last 16 update decisions. `CDR_LOCK` when the net
+   movement over them is ≤ 1 step; it clears on 4 consecutive moves in one direction.
+6. **Debug:** `CDR_STEP` (uio\[5\]) toggles on every move;
+   `DEBUG_ENABLE.DBG_PD` puts the raw early/late votes on DBG_DIG.
 
-- **CDR VCO**: same ring-oscillator approach as the PLL VCO
-  (`pll/README.md` §3) — reuse that design's stage topology and layout
-  pattern rather than developing a second, different VCO circuit from
-  scratch. The two VCOs *can* share a design (same schematic, same layout
-  cell, different instantiation/bias point) unless the CDR's tracking
-  bandwidth requirement (~1 MHz, meaning it needs to respond faster
-  per-update than the PLL, which only needs to settle once at power-up)
-  pushes toward a different Kvco or a different number of stages — check
-  this early rather than assuming reuse works, but default to reuse as the
-  starting point.
-- **Alexander (bang-bang) phase detector**: the classic 3-flip-flop
-  structure — sample data at the recovered clock edge and at the mid-bit
-  (90°-shifted) edge, XOR-compare consecutive data samples against the
-  mid-bit sample to produce early/late decisions. This needs a
-  quadrature (0°/90°) version of the recovered clock, which the current
-  behavioral model doesn't have (it approximates "early/late" from two
-  consecutive full-rate samples instead) — real quadrature generation
-  typically comes from tapping two stages of the ring VCO directly (a
-  natural byproduct of a ring topology, unlike an LC VCO), which is one
-  more reason to keep the CDR VCO a ring design consistent with the PLL.
-- **Digital loop filter / charge pump equivalent**: bang-bang PDs are
-  inherently digital-output (early/late, not a continuous error signal), so
-  the "charge pump" here is typically a simple up/down counter or
-  digitally-implemented low-pass (matching `CDR_GAIN`'s step size) feeding
-  either a digital-to-analog interface into an analog VCO control node, or a
-  fully digital "control word" if going the digitally-controlled-oscillator
-  (DCO) route instead of a classic analog-tuned VCO. **Recommendation**:
-  given `CDR_GAIN`, `CDR_FAST_LOCK`, and `VCO_TRIM`-style controls are
-  already digital register fields (§5.6), a mostly-digital loop (bang-bang
-  PD → digital accumulator → small DAC or binary-weighted-capacitor-bank DCO
-  control) is a lower-risk, more Tiny-Tapeout-appropriate architecture than a
-  full analog charge-pump CDR, and it keeps consistent tooling (mostly
-  digital design + a small DAC/varactor-bank analog tail) rather than a
-  second fully analog charge-pump/loop-filter design in addition to the
-  PLL's.
-- **Lock detector**: needs the real §5.7 criterion — phase error magnitude
-  below a threshold for 64 consecutive bit periods. Implementable digitally
-  as a saturating up/down counter driven by the bang-bang PD's early/late
-  decisions (increment on "in-window", reset or decrement on "out-of-window"
-  early/late), asserting lock once the counter saturates — a natural
-  extension of the existing digital PD structure, replacing the current
-  fixed-cycle-count placeholder.
+Tracking limit: one step (0.1 UI) per update interval → 0.1/interval UI per bit. At the
+default 16-bit interval that is 6250 ppm; at 64 bits 1560 ppm. So `CDR_GAIN = 0x6` does **not**
+meet ±2000 ppm: the datasheet recommends 0x3–0x5 for links between two boards.
 
-## 4. Design & verification procedure
+## 3. Verification
 
-1. **Fix the digital plumbing first** (see `01-spec-vs-implementation.md`
-   §4.2): remove `assign clk_240m_cdr = pll_clk_240m;`, wire the real
-   `cdr_clk_240m` through, and build (or reuse the orphaned
-   `serdesphy_deserializer_if.v` as a starting point for) the CDC boundary
-   between the recovered-clock domain and `clk_24m`. Do this before
-   investing in the circuit-level work below — it's cheap, and it determines
-   what the circuit actually needs to interface with (e.g. whether a
-   quadrature output is exposed to the digital side at all, or stays
-   internal to the analog CDR block).
-2. **Reuse the PLL VCO's schematic/layout as the CDR VCO's starting point**
-   (per §3) — capture in xschem under
-   `src/analog/ana_rx/serdesphy_ana_cdr_vco/schematic/`, add quadrature taps
-   if the Alexander PD design needs them.
-3. **Phase detector + digital loop verification (ngspice + digital
-   co-simulation)**:
-   - This block is a genuinely mixed-signal loop (analog VCO + mostly
-     digital PD/accumulator) — plan for a mixed-signal cosimulation setup
-     (e.g. ngspice's XSPICE digital primitives, or a Verilog-AMS/co-sim
-     bridge if the toolchain supports it) rather than trying to do the whole
-     loop in pure SPICE or pure RTL. If that tooling isn't readily available,
-     an acceptable fallback is characterizing the VCO and PD as separate
-     SPICE blocks, and validating loop-level lock/tracking behavior in the
-     upgraded behavioral model (§5 below) cross-checked against
-     block-level SPICE specs, rather than a full transistor-level
-     closed-loop transient.
-   - Acquisition range: sweep an input data pattern with a synthetic
-     frequency offset (±2000 ppm relative to the VCO's free-running
-     frequency) and confirm the loop acquires lock within 50–100 µs.
-   - Tracking bandwidth: inject a slow sinusoidal phase modulation on the
-     input data and find the -3dB tracking bandwidth, target ~1 MHz.
-   - Lock/unlock behavior against the corrected §5.7 criterion (0.1 UI /
-     64 bits) — including confirming the datasheet's "5-10 UI" phase-error
-     spec (see §1 above) gets corrected before it's used as a design target
-     anywhere else.
-4. **Layout (magic)**: VCO layout inherits from the PLL VCO's pattern
-   (§3); phase detector is mostly digital standard-cell-style logic, low
-   layout risk. Watch clock-tree matching between the quadrature taps if
-   used — skew between the 0°/90° recovered clocks directly becomes phase
-   detector offset.
-5. **DRC/LVS/PEX**, then **re-run the acquisition-range and tracking-
-   bandwidth testbenches against the PEX netlist**.
-6. **Cross-check against the behavioral model** via `compare_views.py`,
-   after the behavioral upgrade in §5.
+| Level | What | Where |
+|---|---|---|
+| Algorithm (behavioral RTL) | Rewrite `serdesphy_ana_cdr.v` as the picker above; replace `serdesphy_ana_cdr_vco.v` by the 10-phase output of the PLL VCO model. UVM: lock from every initial phase; ±0, ±500, ±2000, ±5000 ppm offset of the *far-end* transmitter (a remote-TX model in the harness, not a CDR VCO offset); random jitter up to 0.15 UI RMS; BER on PRBS-7; lock time vs `CDR_GAIN`. | `uvm_tb/` |
+| Samplers (transistor) | 10 × dfxtp on the extracted VCO phases: setup/hold windows, metastability resolution within one PH-to-PH0 retime, sample-to-sample skew | `analog/sim/rx_samplers` → [`docs/modules/rx_samplers.md`](../../modules/) |
+| Phase spacing | from the VCO: spacing error and duty at every corner | [`docs/modules/pll_vco.md`](../../modules/pll_vco.md) |
+| Mixed signal | Verilator picker RTL in ngspice (`d_cosim`) with transistor VCO + samplers + limiting amp; loopback BER with transient noise | `analog/sim/mixed` (plan §6.3) |
+| Gate level | 240 MHz domain STA at ss/1.60 V/100 °C and a GL run of the picker | `openlane/serdesphy_digital` |
 
-## 5. Upgrade path for the behavioral model (do this in parallel, cheaply)
+## 4. Migration from the current RTL
 
-Same rationale as `pll/README.md` §5 — cheap RTL-only improvements that
-unblock better full-chip verification before the circuit exists:
+- Remove `serdesphy_ana_cdr_vco.v`; `serdesphy_ana_pll_vco.v` gains a `ph[9:0]` output
+  (ideal phases derived from its period).
+- `serdesphy_ana_cdr.v` becomes the samplers + retimer model (10 × flops on `ph[k]`),
+  `serdesphy_cdr_picker.v` (new, digital, in `src/digital/rx/`) the logic above.
+- `clk_240m_cdr` disappears: the RX digital runs on `clk_240m` with `bit_valid`.
+- `CDR_FREQ_OFFSET_PPM` moves from the CDR VCO to a remote-transmitter model in the test
+  harness (`docs/cdr-frequency-offset-testing.md` to be updated with the RTL change).
 
-- Give `serdesphy_ana_cdr_vco.v` a real Kvco-style frequency response to
-  `cdr_control` (can literally share the model added to the PLL VCO).
-- Add a configurable frequency-offset injection point on the CDR's data
-  input path (a testbench knob, not a chip-visible signal) so `±2000 ppm`
-  acquisition can actually be exercised in simulation.
-- Replace the fixed-cycle-count lock detector with the real §5.7 criterion
-  (phase error window + 64-consecutive-bit saturating counter) — this is
-  useful even before the circuit exists, since it makes `CDR_LOCK`'s
-  simulated behavior actually depend on `CDR_GAIN`/`CDR_FAST_LOCK`, which it
-  currently doesn't in any meaningful way.
-- **Do this only after the clock-domain fix in §4 step 1** — there's limited
-  value in making the lock-detection logic more realistic while the block
-  it's supposed to be qualifying (the recovered clock) is still silently
-  substituted with the TX PLL's clock.
+## 5. Milestones
 
-## 6. Milestones / sign-off checklist
-
-- [ ] Digital clock-domain fix landed (`clk_240m_cdr` no longer aliased to the PLL clock; real CDC boundary in place)
-- [ ] Behavioral model upgraded per §5 (Kvco model, frequency-offset injection, real lock criterion)
-- [ ] Datasheet phase-error spec typo (§4.3, "5-10 UI") corrected/clarified with the author
-- [ ] CDR VCO schematic captured (reusing PLL VCO topology), quadrature taps added if needed
-- [ ] Phase detector schematic/logic captured
-- [ ] Acquisition range (±2000 ppm) verified across corners
-- [ ] Tracking bandwidth (~1 MHz) verified across corners
-- [ ] Lock detector verified against corrected §5.7 criterion
-- [ ] Layout complete in magic, DRC clean
-- [ ] LVS clean
-- [ ] Post-PEX re-simulation confirms acquisition/tracking spec still met
-- [ ] Co-design checkpoint with `rx_receiver/README.md` closed (input jitter/timing budget)
-- [ ] `view.json` status → `golden`, `target_for_tapeout: "circuit"`
+- [x] Architecture decided and datasheet updated (§4.1, §4.3, §5.6, §5.7)
+- [x] VCO with 10 ordered phases within ±0.05 UI of k·T/10 (module `pll_vco`: 0.028 UI; the complements carry the 52.8 % tap duty)
+- [ ] Picker RTL + UVM tests (offset, jitter, lock time)
+- [ ] Sampler/retimer schematic + transistor-level timing sims
+- [ ] Mixed-signal loopback BER
+- [ ] Sampler layout (std-cell row in the analog generator flow), LVS, PEX re-sim

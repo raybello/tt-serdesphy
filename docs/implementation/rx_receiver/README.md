@@ -117,8 +117,8 @@ for the receiver's actual analog behavior.
   within this receiver's valid input range, for both the external-link case
   and the internal loopback case (which may have different effective
   attenuation/loading than the external 100 Ω link).
-- **With `cdr_vco/README.md`**: this receiver's output timing/jitter
-  directly feeds the CDR's bang-bang phase detector — any additional delay
+- **With `cdr/README.md`**: this receiver's output timing/jitter
+  directly feeds the ten phase samplers of the CDR — any additional delay
   or jitter contributed by the limiting amplifier's own bandwidth should be
   budgeted into the CDR's phase-error tolerance, not discovered late.
 

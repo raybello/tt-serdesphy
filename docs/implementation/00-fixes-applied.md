@@ -1,5 +1,7 @@
 # Fixes Applied
 
+> **Superseded in part (2026-12-07):** the CDR is now a phase picker on the PLL's ten phases with no CDR VCO (decision D5, [`implementation/cdr/README.md`](cdr/README.md)). This document records the behavioral RTL as it was; the CDR VCO and `clk_240m_cdr` it describes are being removed.
+
 This documents every RTL/testbench change made while implementing the
 `01-spec-vs-implementation.md` findings and wiring up the missing modules,
 in the order they were found and fixed. Several of these were only

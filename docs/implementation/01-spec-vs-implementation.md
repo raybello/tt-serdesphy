@@ -1,5 +1,7 @@
 # SPEC vs Implementation Audit
 
+> **Superseded in part (2026-12-07):** the CDR is now a phase picker on the PLL's ten phases with no CDR VCO (decision D5, [`implementation/cdr/README.md`](cdr/README.md)). This document records the behavioral RTL as it was; the CDR VCO and `clk_240m_cdr` it describes are being removed.
+
 Source of truth: `docs/info.md` (datasheet v0.0.1). RTL reviewed: everything
 under `src/` (45 Verilog files, digital + analog-behavioral).
 

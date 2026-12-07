@@ -13,10 +13,11 @@ layout → GDS) without breaking the digital simulation/synthesis flow.
 | [`01-spec-vs-implementation.md`](01-spec-vs-implementation.md) | Full audit: what's implemented, what's wired, what's stubbed, what's outright disconnected, and concrete bugs found while cross-checking `docs/info.md` against `src/`. Start here. |
 | [`00-fixes-applied.md`](00-fixes-applied.md) | Everything actually fixed since the audit above, file by file, verified against the live `uvm_tb` simulator - including several additional real, pre-existing bugs only discoverable by wiring the fixes together and running end-to-end traffic. Also documents what's now solidly verified vs. what remains genuinely open. **Read this one second**, right after the audit. |
 | [`02-analog-digital-dual-flow-framework.md`](02-analog-digital-dual-flow-framework.md) | Directory layout, tooling (xschem/ngspice for schematic+SPICE, magic/klayout for layout+DRC/LVS), and build-system framework for maintaining a behavioral RTL view and a real circuit/GDS view of every analog block side by side. |
+| [`03-ook-integration-plan.md`](03-ook-integration-plan.md) | Plan for bringing the mattvenn/ook-asic-radio analog flow (generators, DRC/LVS/PEX, mixed-signal sim, TT analog tile) into this project: what to reuse, decisions, block plans, verification, phases. Tool setup: [`../analog_env.md`](../analog_env.md). |
 | [`pll/README.md`](pll/README.md) | Detailed implementation plan for the TX PLL (ring-VCO based, 24→240 MHz). |
 | [`tx_driver/README.md`](tx_driver/README.md) | Detailed implementation plan for the CML TX differential driver. |
 | [`rx_receiver/README.md`](rx_receiver/README.md) | Detailed implementation plan for the RX differential receiver / limiting amplifier. |
-| [`cdr_vco/README.md`](cdr_vco/README.md) | Detailed implementation plan for the CDR (Alexander bang-bang PD) and its VCO. |
+| [`cdr/README.md`](cdr/README.md) | CDR implementation plan: phase picking on the PLL's ten phases (no CDR VCO; decision D5). |
 
 ## TL;DR of the audit
 

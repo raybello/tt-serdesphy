@@ -227,7 +227,7 @@ own plan docs:
    proof of the whole framework (schematic → GDS → LVS-clean) before tackling
    the harder blocks.
 3. **RX differential receiver** (`rx_receiver/README.md`).
-4. **CDR + CDR VCO** (`cdr_vco/README.md`) — most complex, depends on
+4. **CDR** (`cdr/README.md`, phase picker on the PLL phases; no CDR VCO since D5) — most complex, depends on
    patterns established by the PLL VCO work.
 
 Supporting cells (`bias_generator`, `loopback_switch`, `analog_debug_buffer`)
