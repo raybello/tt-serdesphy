@@ -24,6 +24,8 @@ module serdesphy_rx_top (
     // Serial input interface from analog deserializer
     input  wire       rx_serial_data,   // Serial data from deserializer
     input  wire       rx_serial_valid,  // Serial data valid
+    input  wire       rx_serial_data2,  // Second bit when the CDR delivers two this cycle
+    input  wire [1:0] rx_serial_nbits,  // Bits delivered this cycle by the CDR (0, 1 or 2)
     input  wire       rx_serial_error,  // Serial data error
     
     // External RX data interface
@@ -275,7 +277,21 @@ module serdesphy_rx_top (
             manchester_word_reg <= 16'h0000;
             manchester_word_valid <= 1'b0;
         end else if (clk_240m_rx_en && rx_en) begin
-            if (rx_serial_valid && !rx_serial_error) begin
+            // The phase-picking CDR delivers 1 bit per cycle, 0 when its phase wraps later and 2
+            // when it wraps earlier (docs/implementation/cdr/README.md). With 2, the window is
+            // checked after each bit so no word position is skipped.
+            if (rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd2) begin
+                serial_shift_reg <= {serial_shift_reg[13:0], rx_serial_data, rx_serial_data2};
+                if (valid_manchester_word({serial_shift_reg[14:0], rx_serial_data})) begin
+                    manchester_word_reg   <= {serial_shift_reg[14:0], rx_serial_data};   // ends on bit 1 of 2
+                    manchester_word_valid <= 1'b1;
+                end else if (valid_manchester_word({serial_shift_reg[13:0], rx_serial_data, rx_serial_data2})) begin
+                    manchester_word_reg   <= {serial_shift_reg[13:0], rx_serial_data, rx_serial_data2};
+                    manchester_word_valid <= 1'b1;
+                end else begin
+                    manchester_word_valid <= 1'b0;
+                end
+            end else if (rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd1) begin
                 serial_shift_reg <= {serial_shift_reg[14:0], rx_serial_data};
                 if (valid_manchester_word({serial_shift_reg[14:0], rx_serial_data})) begin
                     manchester_word_reg   <= {serial_shift_reg[14:0], rx_serial_data};

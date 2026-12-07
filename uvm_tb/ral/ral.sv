@@ -219,3 +219,31 @@ class debug_enable_reg extends uvm_reg;
     rsvd.configure(this, 5, 3, "RO", 0, 5'h0, 1, 0, 0);
   endfunction
 endclass : debug_enable_reg
+
+// ANA_CONFIG (0x08): analog controls, docs/info.md 5.9. Reset 0x42 (TX_SWING = 2, VCO_AUTOTRIM = 1).
+class ana_config_reg extends uvm_reg;
+  rand uvm_reg_field tx_swing;
+  rand uvm_reg_field dbg_ana_sel;
+  rand uvm_reg_field vctrl_ext_en;
+  rand uvm_reg_field vco_autotrim;
+  uvm_reg_field      rsvd;
+
+  `uvm_object_utils(ana_config_reg)
+
+  function new(string name = "ana_config_reg");
+    super.new(name, 8, UVM_NO_COVERAGE);
+  endfunction
+
+  virtual function void build();
+    tx_swing     = uvm_reg_field::type_id::create("tx_swing");
+    dbg_ana_sel  = uvm_reg_field::type_id::create("dbg_ana_sel");
+    vctrl_ext_en = uvm_reg_field::type_id::create("vctrl_ext_en");
+    vco_autotrim = uvm_reg_field::type_id::create("vco_autotrim");
+    rsvd         = uvm_reg_field::type_id::create("rsvd");
+    tx_swing.configure(this, 2, 0, "RW", 0, 2'h2, 1, 1, 0);
+    dbg_ana_sel.configure(this, 3, 2, "RW", 0, 3'h0, 1, 1, 0);
+    vctrl_ext_en.configure(this, 1, 5, "RW", 0, 1'b0, 1, 1, 0);
+    vco_autotrim.configure(this, 1, 6, "RW", 0, 1'b1, 1, 1, 0);
+    rsvd.configure(this, 1, 7, "RO", 0, 1'b0, 1, 0, 0);
+  endfunction
+endclass : ana_config_reg

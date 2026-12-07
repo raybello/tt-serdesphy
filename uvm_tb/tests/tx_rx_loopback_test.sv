@@ -174,13 +174,8 @@ class tx_rx_loopback_test extends uvm_test;
       // remain low)".
       watch_for_prbs_err(100_000);
       if (last_got)
-        // Known behavioral-model limitation: the CDR's phase detector only
-        // sees corrections while PRBS bursts have transitions, leaving a
-        // residual exact-byte mismatch rate between bursts
-        // (docs/implementation/00-fixes-applied.md section 6). Track it as a
-        // warning until the CDR holds phase through idle gaps.
-        `uvm_warning("TXRX_LB",
-                     "KNOWN LIMITATION: PRBS_ERR asserted during loopback monitoring (CDR phase-tracking gap, docs section 6)")
+        // The phase-picking CDR holds phase through idle gaps: a PRBS error is a real failure.
+        `uvm_error("TXRX_LB", "PRBS_ERR asserted during loopback monitoring window - data integrity failure")
       else
         `uvm_info("TXRX_LB", "PRBS_ERR stayed low for 100us of loopback traffic - data integrity OK", UVM_LOW)
     end

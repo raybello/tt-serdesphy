@@ -44,22 +44,26 @@ phase spacing is only 417 ps.
 2. **Phase error:** for each detected edge at position *k*, the ideal sampling phase is
    *k + 5 (mod 10)*. The error against the current pick *p* is
    `err = ((k + 5 − p + 5) mod 10) − 5` in −5…+4. `err > 0` votes *late*, `err < 0` *early*.
-3. **Vote integrator:** signed counter over the update interval set by `CDR_GAIN`
-   (8 · 2^(CDR_GAIN−3) bits, clamped to 8…64). At the end of the interval: if
-   `|votes| ≥ interval/4`, move *p* one step toward the votes. `CDR_FAST_LOCK` forces the
-   8-bit interval until the first `CDR_LOCK`.
-4. **Bit selection and slip:** the bit is `S[p]`. When *p* wraps 9→0 the same bit would be
-   taken twice (output 0 bits that cycle); when it wraps 0→9 one bit would be missed (output
-   2 bits: `S[9]` of the previous snapshot and `S[0]`). A 2-bit elastic buffer turns this into
-   the steady 1-bit stream for the deserializer, plus `bit_valid`.
-5. **Lock detector:** a history of the last 16 update decisions. `CDR_LOCK` when the net
-   movement over them is ≤ 1 step; it clears on 4 consecutive moves in one direction.
+3. **Vote accumulator:** each edge adds its vote; when the net count reaches K the pick moves one
+   step toward it and the count restarts. K = 2 << (`CDR_GAIN` − 3) with `CDR_GAIN` clamped to 3…6
+   (2, 4, 8, 16); `CDR_FAST_LOCK` uses K = 2 until the first lock. Tracking scales with edges, not
+   time, so sparse (bursty) traffic still tracks and an idle line simply holds the phase.
+   *Re-acquire:* after ≥ 16 periods without an edge the next 8 edges use K = 1.
+4. **Bit selection and slip:** the bit is `S[p]`. When *p* wraps 9→0 the next sample would repeat a
+   chip, so that cycle delivers no bit; when it wraps 0→9 last cycle's `S[9]` would be skipped, so
+   that cycle delivers two (`nbits` = 2: last `S[9]`, then this `S[9]`). `rx_top` shifts in 0, 1 or
+   2 bits per cycle and checks the Manchester word window after each bit.
+5. **Lock detector:** per 256-cycle window, an edge is *good* when it lands within ±1.5 phases of
+   where the current pick expects it. `CDR_LOCK` when ≥ 16 edges were seen and ≥ 7/8 were good;
+   cleared when < 3/4 were good or the window held < 4 edges (an idle line never reads as locked).
+   Steady steps while following a frequency offset don't affect it.
 6. **Debug:** `CDR_STEP` (uio\[5\]) toggles on every move;
    `DEBUG_ENABLE.DBG_PD` puts the raw early/late votes on DBG_DIG.
 
-Tracking limit: one step (0.1 UI) per update interval → 0.1/interval UI per bit. At the
-default 16-bit interval that is 6250 ppm; at 64 bits 1560 ppm. So `CDR_GAIN = 0x6` does **not**
-meet ±2000 ppm: the datasheet recommends 0x3–0x5 for links between two boards.
+Tracking limits (measured, `uvm_tb/unit/run_cdr_unit.sh`, 60 ps edge jitter): continuous traffic
+error-free at ±5000 ppm; bursty traffic (16-chip words between idle gaps) error-free while
+longest gap × offset ≤ ~0.25 UI (120-chip gaps at ±2000 ppm, 40 at ±5000 ppm). During an idle gap
+there are no edges, so the phase cannot be corrected and drifts by gap × offset.
 
 ## 3. Verification
 
@@ -75,17 +79,21 @@ meet ±2000 ppm: the datasheet recommends 0x3–0x5 for links between two boards
 
 - Remove `serdesphy_ana_cdr_vco.v`; `serdesphy_ana_pll_vco.v` gains a `ph[9:0]` output
   (ideal phases derived from its period).
-- `serdesphy_ana_cdr.v` becomes the samplers + retimer model (10 × flops on `ph[k]`),
-  `serdesphy_cdr_picker.v` (new, digital, in `src/digital/rx/`) the logic above.
+- `serdesphy_ana_cdr.v` (Alexander) is removed; `src/analog/ana_rx/serdesphy_ana_cdr_samplers.v`
+  models the ten samplers (sample k at k·T/10 after each clock edge) and
+  `src/digital/rx/serdesphy_cdr_picker.v` is the synthesizable logic above, instantiated in the PMA
+  model for now (it moves into the hardened digital macro at tile integration).
 - `clk_240m_cdr` disappears: the RX digital runs on `clk_240m` with `bit_valid`.
-- `CDR_FREQ_OFFSET_PPM` moves from the CDR VCO to a remote-transmitter model in the test
-  harness (`docs/cdr-frequency-offset-testing.md` to be updated with the RTL change).
+- `CDR_FREQ_OFFSET_PPM`: the old CDR VCO model now stands in for the *receiving chip's* own PLL
+  (free-running at 240 MHz × (1 + ppm)) and clocks the samplers and RX logic, so the single-chip UVM
+  harness sees the frequency difference of a two-board link. `cdr_freq_offset_test` runs at ±2000 ppm
+  in the nightly regression.
 
 ## 5. Milestones
 
 - [x] Architecture decided and datasheet updated (§4.1, §4.3, §5.6, §5.7)
 - [x] VCO with 10 ordered phases within ±0.05 UI of k·T/10 (module `pll_vco`: 0.028 UI; the complements carry the 52.8 % tap duty)
-- [ ] Picker RTL + UVM tests (offset, jitter, lock time)
+- [x] Picker RTL + unit regression (offsets to ±5000 ppm, jitter, bursty traffic) + UVM (loopback, PRBS, FIFO, ±2000 ppm offset)
 - [ ] Sampler/retimer schematic + transistor-level timing sims
 - [ ] Mixed-signal loopback BER
 - [ ] Sampler layout (std-cell row in the analog generator flow), LVS, PEX re-sim

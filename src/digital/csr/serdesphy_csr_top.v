@@ -47,6 +47,12 @@ module serdesphy_csr_top (
     output wire        dbg_fifo,         // Debug FIFO status
     output wire        dbg_ana,          // Analog debug output
 
+    // ANA_CONFIG (0x08) fields to the analog blocks
+    output wire [1:0]  tx_swing,         // CML tail current select
+    output wire [2:0]  dbg_ana_sel,      // DBG_ANA mux source
+    output wire        vctrl_ext_en,     // connect VCTRL_EXT to the VCO control node
+    output wire        vco_autotrim,     // VCO trim calibration after PLL_RST release
+
     // Status inputs from PHY blocks (for STATUS register 0x06)
     input  wire        tx_fifo_full,     // TX FIFO full flag
     input  wire        tx_fifo_empty,    // TX FIFO empty flag
@@ -77,6 +83,7 @@ module serdesphy_csr_top (
     wire [7:0] reg_cdr_config;    // 0x05
     wire [7:0] reg_status;        // 0x06 (read-only)
     wire [7:0] reg_debug_enable;  // 0x07
+    wire [7:0] reg_ana_config;    // 0x08
 
     // Write notification (optional use)
     wire       reg_write_strobe;
@@ -130,6 +137,7 @@ module serdesphy_csr_top (
         .reg_cdr_config   (reg_cdr_config),
         .reg_status       (reg_status),
         .reg_debug_enable (reg_debug_enable),
+        .reg_ana_config   (reg_ana_config),
 
         // Write notification
         .reg_write_strobe (reg_write_strobe),
@@ -176,6 +184,11 @@ module serdesphy_csr_top (
     assign cdr_rst       = reg_cdr_config[4];
 
     // DEBUG_ENABLE (0x07)
+    assign tx_swing     = reg_ana_config[1:0];
+    assign dbg_ana_sel  = reg_ana_config[4:2];
+    assign vctrl_ext_en = reg_ana_config[5];
+    assign vco_autotrim = reg_ana_config[6];
+
     assign dbg_vctrl = reg_debug_enable[0];
     assign dbg_pd    = reg_debug_enable[1];
     assign dbg_fifo  = reg_debug_enable[2];

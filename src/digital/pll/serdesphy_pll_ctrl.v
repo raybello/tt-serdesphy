@@ -63,6 +63,7 @@ module serdesphy_pll_ctrl (
     reg [15:0] unlock_counter;
     reg        pll_lock_reg;
     reg        pll_ready_reg;
+    reg        cal_done_reg;     // declared before its first use (pll_healthy below)
 
     // The analog PLL's lock signal is already a frequency-window decision; do
     // not stack a second, narrower loop-filter window on top of it (that was
@@ -159,7 +160,6 @@ module serdesphy_pll_ctrl (
     reg [4:0]  mid_trim;
     reg [15:0] cal_timer;
     reg [2:0]  cal_iteration;
-    reg        cal_done_reg;
     reg        pll_cp_ok_prev;
 
     always @(posedge clk_ref_24m or negedge rst_n) begin

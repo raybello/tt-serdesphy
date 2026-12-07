@@ -69,6 +69,7 @@ Run everything from the repo root unless a row says `cd analog`. EDA tools run i
 | `tools/regress pll_vco` | The same for one module (any list of modules works) |
 | `tools/regress --list` | List the modules that have tests (`analog/sim/<module>/test_<module>.py`) |
 | `SIM_WORKERS=2 tools/regress ...` | Limit parallel ngspice jobs (default: all container CPUs) |
+| `tools/check_datasheet` | Build the Tiny Tapeout datasheet PDF locally exactly as the `docs` action does (pandoc + Typst 0.13.1) → `build/tt/datasheet.pdf`; run after `tools/regress` changes `docs/info.md` |
 
 Runtime on 6 CPUs: the full `tools/regress` takes about an hour (`pll_vco` ~20 min for its 282-deck PVT sweep, `pll_loop` ~15 min of transistor-level lock transients); the other modules take 3–7 min each.
 | `cd analog && ../tools/osic python3 xschem/gen/<gen>.py` | Regenerate schematics + symbols from a generator (`pll_vco.py`; OOK's `tx.py`, `bias.py`, `chain.py`, `dbg.py`, `decap.py`, `lpf.py`, `comp.py`) |
@@ -100,9 +101,12 @@ all DRC/LVS clean here); `decap` waits for this project's floorplan.
 |---|---|
 | `python3 uvm_tb/scripts/build.py` | Verilate the UVM testbench (`-b <name>` for a named build, `--clean`, `--no-trace`) |
 | `python3 uvm_tb/scripts/run.py -t <test> [-s <seed>]` | Run one test (tests in `uvm_tb/tests/`, e.g. `basic_test`, `pll_lock_test`, `tx_rx_loopback_test`); log and waves in `uvm_tb/sim/<test>_<seed>/` |
-| `python3 uvm_tb/scripts/regress.py -f uvm_tb/regression/config/nightly.csv` | Full regression → `uvm_tb/regression/report.html` |
+| `python3 uvm_tb/scripts/regress.py -f uvm_tb/regression/config/nightly.csv` | Full regression → `uvm_tb/regression/report.html`; includes `cdr_freq_offset_test` on builds with the far chip's clock at ±2000 ppm |
+| `python3 uvm_tb/scripts/build.py -b off2k -o +define+CDR_FREQ_OFFSET_PPM=2000.0` then `run.py -t cdr_freq_offset_test -b off2k` | One frequency-offset build and run (any ppm) |
+| `tools/osic bash uvm_tb/unit/run_cdr_unit.sh` | CDR unit regression (iverilog): samplers + phase picker at 0 / ±2000 / ±5000 ppm with 60 ps jitter, continuous and bursty traffic; every chip or word checked |
+| `cd test && make` (in the tools image: `tools/osic bash -c 'cd test && make'`) | Tiny Tapeout cocotb smoke tests (digital-flow pin map) |
 
-`test/` holds the Tiny Tapeout cocotb template; the UVM testbench is the regression suite.
+`test/` holds the Tiny Tapeout cocotb tests (they run on the interim digital-flow pin map); the UVM testbench (`SERDESPHY_ANALOG_TILE` pin map, `ua[]` pins) is the regression suite.
 
 ### 7. Digital: hardening and FPGA
 

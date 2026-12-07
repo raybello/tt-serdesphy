@@ -1,6 +1,6 @@
 # CDR Frequency Offset Acquisition Testing
 
-> **Superseded in part (2026-12-07):** the CDR is now a phase picker on the PLL's ten phases with no CDR VCO (decision D5, [`implementation/cdr/README.md`](implementation/cdr/README.md)). This document records the behavioral RTL as it was; the CDR VCO and `clk_240m_cdr` it describes are being removed.
+> **Updated 2026-12-07:** the CDR is now a phase picker on the PLL's ten phases (decision D5, [`implementation/cdr/README.md`](implementation/cdr/README.md)). `CDR_FREQ_OFFSET_PPM` now sets the frequency of the *receiving chip's* PLL (`serdesphy_ana_cdr_vco.v` free-running at 240 MHz × (1 + ppm)), which clocks the samplers and the RX logic, so the single-chip harness sees a two-board link. `cdr_freq_offset_test` passes at ±2000 ppm with clean PRBS and runs in the nightly regression; the CDR's unit regression (`uvm_tb/unit/run_cdr_unit.sh`) covers ±5000 ppm and bursty traffic. The text below describes the earlier VCO-based CDR.
 
 This document describes how to test the CDR's frequency offset acquisition capability (resolution of Known Behavioral Model Limitation L1).
 

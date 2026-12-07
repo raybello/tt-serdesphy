@@ -69,6 +69,12 @@ module serdesphy_pma #(
     output wire       deserializer_active,// Deserializer active status
     output wire       deserializer_status,// Deserializer status
     output wire       deserializer_data,  // Serial data from deserializer
+    output wire       deserializer_data2, // Second bit when the CDR delivers two this cycle
+    output wire [1:0] deserializer_nbits, // Bits delivered this cycle by the CDR (0, 1 or 2)
+    output wire       cdr_step,           // Toggles on every CDR phase move (debug pin)
+    output wire [3:0] cdr_pick,           // Current CDR sampling phase (debug)
+    output wire       cdr_vote_early,     // CDR early vote this cycle (debug)
+    output wire       cdr_vote_late,      // CDR late vote this cycle (debug)
 
     // Differential TX Outputs
     output wire       txp,                // TX positive differential output
@@ -82,7 +88,12 @@ module serdesphy_pma #(
     input  wire       lpbk_en,            // Loopback enable
 
     // Debug Interface
-    input  wire       dbg_ana             // Debug analog control
+    input  wire       dbg_ana,            // Debug analog control
+
+    // ANA_CONFIG (no behavioral effect: they set analog currents and switches on silicon)
+    input  wire [1:0] tx_swing,           // CML tail current
+    input  wire [2:0] dbg_ana_sel,        // DBG_ANA mux source
+    input  wire       vctrl_ext_en        // VCTRL_EXT forces the VCO control node
 );
 
     // =========================================================================
@@ -120,7 +131,6 @@ module serdesphy_pma #(
     // RX path signals
     wire       rx_serial_data;
     wire       rx_signal_detected;
-    wire [7:0] cdr_vco_control;
     wire       cdr_lock_int;
     wire       cdr_clk_240m;
     wire       cdr_vco_ready;
@@ -214,44 +224,71 @@ module serdesphy_pma #(
         .signal_detected(rx_signal_detected)
     );
 
-    // CDR - Clock Data Recovery
-    serdesphy_ana_cdr u_cdr (
-        .clk_240m_rx    (cdr_clk_240m),
-        .rst_n          (rst_n && analog_reset_n),
-        .cdr_rst        (cdr_rst),
-        .enable         (deserializer_enable && analog_en),
-        .cdr_gain       (cdr_gain),
-        .cdr_fast_lock  (cdr_fast_lock),
-        .serial_data    (rx_serial_data),
-        .vco_control    (cdr_vco_control),
-        .cdr_lock       (cdr_lock_int),
-        .phase_detector ()  // Not connected - internal debug
-    );
-
-    // CDR VCO - Generates recovered clock with configurable frequency offset
-    serdesphy_ana_cdr_vco #(
-        .FREQ_OFFSET_PPM(CDR_FREQ_OFFSET_PPM)
-    ) u_cdr_vco (
-        .rst_n          (rst_n && analog_reset_n),
-        .enable         (deserializer_enable && analog_en),
-        .cdr_control    (cdr_vco_control),
-        .vco_out        (cdr_clk_240m),
-        .vco_ready      (cdr_vco_ready)
-    );
-
-    // clk_240m_cdr is the CDR VCO's own (now phase-tracking - see
-    // serdesphy_ana_cdr_vco.v) recovered clock, independent of the TX
-    // PLL's clock. See docs/implementation/01-spec-vs-implementation.md
-    // Finding 2.2: this used to be hard-wired to pll_clk_240m instead,
-    // which meant no real clock recovery ever happened in simulation.
+    // =========================================================================
+    // RX clock and phase-picking CDR (docs/implementation/cdr/README.md, decision D5)
+    // =========================================================================
+    // The receiver has no VCO of its own: ten samplers clocked by the PLL's ten phases oversample
+    // the data and the picker selects the sample nearest the eye centre. In this single-chip model
+    // the RX side runs on the PLL clock. Frequency-offset tests (CDR_FREQ_OFFSET_PPM != 0) stand in
+    // a free-running oscillator at 240 MHz x (1 + ppm) for the receiving chip's own PLL, so the
+    // link sees the frequency difference between two boards.
+    generate
+        if (CDR_FREQ_OFFSET_PPM != 0.0) begin : g_rx_far_pll
+            serdesphy_ana_cdr_vco #(
+                .FREQ_OFFSET_PPM(CDR_FREQ_OFFSET_PPM)
+            ) u_rx_far_pll (
+                .rst_n          (rst_n && analog_reset_n),
+                .enable         (deserializer_enable && analog_en),
+                .cdr_control    (8'd128),          // free-running: the far chip's own locked PLL
+                .vco_out        (cdr_clk_240m),
+                .vco_ready      (cdr_vco_ready)
+            );
+        end else begin : g_rx_pll
+            assign cdr_clk_240m  = pll_clk_240m;
+            assign cdr_vco_ready = 1'b1;
+        end
+    endgenerate
     assign clk_240m_cdr = cdr_clk_240m;
 
+    // Ten phase samplers (analog-side std cells on silicon)
+    wire [9:0] cdr_snap;
+    serdesphy_ana_cdr_samplers u_cdr_samplers (
+        .clk     (cdr_clk_240m),
+        .rst_n   (rst_n && analog_reset_n),
+        .enable  (deserializer_enable && analog_en),
+        .data    (rx_serial_data),
+        .snap    (cdr_snap)
+    );
+
+    // Phase picker (digital; part of the hardened macro in the tile)
+    wire [1:0] cdr_nbits;
+    wire       cdr_bit0, cdr_bit1;
+    serdesphy_cdr_picker u_cdr_picker (
+        .clk           (cdr_clk_240m),
+        .rst_n         (rst_n && analog_reset_n),
+        .cdr_rst       (cdr_rst),
+        .enable        (deserializer_enable && analog_en),
+        .cdr_gain      (cdr_gain),
+        .cdr_fast_lock (cdr_fast_lock),
+        .snap          (cdr_snap),
+        .nbits         (cdr_nbits),
+        .bit0          (cdr_bit0),
+        .bit1          (cdr_bit1),
+        .cdr_lock      (cdr_lock_int),
+        .step_toggle   (cdr_step),
+        .pick          (cdr_pick),
+        .vote_early    (cdr_vote_early),
+        .vote_late     (cdr_vote_late)
+    );
+
     // Deserializer status
-    assign deserializer_ready = deserializer_enable && analog_en && cdr_vco_ready;
-    assign deserializer_lock = cdr_lock_int;
-    assign deserializer_error = 1'b0;
+    assign deserializer_ready  = deserializer_enable && analog_en && cdr_vco_ready;
+    assign deserializer_lock   = cdr_lock_int;
+    assign deserializer_error  = 1'b0;
     assign deserializer_active = deserializer_enable && analog_en && rx_signal_detected;
     assign deserializer_status = cdr_lock_int;
-    assign deserializer_data = rx_serial_data;
+    assign deserializer_data   = cdr_bit0;
+    assign deserializer_data2  = cdr_bit1;
+    assign deserializer_nbits  = cdr_nbits;
 
 endmodule

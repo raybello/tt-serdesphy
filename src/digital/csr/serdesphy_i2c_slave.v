@@ -45,6 +45,7 @@ module serdesphy_i2c_slave (
     output wire [7:0]  reg_cdr_config,
     input  wire [7:0]  reg_status,
     output wire [7:0]  reg_debug_enable,
+    output wire [7:0]  reg_ana_config,
 
     // Write notification
     output wire        reg_write_strobe,
@@ -190,6 +191,7 @@ module serdesphy_i2c_slave (
         .reg_cdr_config   (reg_cdr_config),
         .reg_status       (reg_status),
         .reg_debug_enable (reg_debug_enable),
+        .reg_ana_config   (reg_ana_config),
         .reg_write_strobe (reg_write_strobe),
         .reg_write_addr   (reg_write_addr)
     );

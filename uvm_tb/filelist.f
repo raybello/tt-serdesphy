@@ -9,6 +9,8 @@
 +incdir+@@REPO_ROOT@@/src/digital/csr
 +incdir+@@REPO_ROOT@@/uvm_tb
 +incdir+@@REPO_ROOT@@/uvm_tb/ral
+// Analog-tile pin map in src/project.v (ua[] pins; see its header)
++define+SERDESPHY_ANALOG_TILE
 
 -DUVM_NO_DPI
 
@@ -29,6 +31,7 @@
 @@REPO_ROOT@@/src/digital/rx/serdesphy_prbs_checker.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_rx_fifo.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_rx_top.v
+@@REPO_ROOT@@/src/digital/rx/serdesphy_cdr_picker.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_word_disassembler.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_manchester_encoder.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_prbs_generator.v
@@ -49,7 +52,7 @@
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_pll_vco.v
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_pll.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_cdr_vco.v
-@@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_cdr.v
+@@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_cdr_samplers.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_deserializer.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_rx_differential_receiver.v
 @@REPO_ROOT@@/src/analog/ana_tx/serdesphy_ana_serializer.v

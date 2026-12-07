@@ -202,9 +202,9 @@ async def mission_mode_traffic(dut):
 
     # --- Wait for CDR lock, then check RX receives data ---
     #
-    # The CDR's balance-window lock detector (serdesphy_ana_cdr.v) requires
-    # a minimum amount of transition activity in EVERY 256-cycle window of
-    # its recovered clock (see MIN_ACTIVITY in that file) - a real, locked
+    # The phase-picking CDR's lock detector (src/digital/rx/serdesphy_cdr_picker.v)
+    # requires at least 16 edges, 7/8 of them near the expected phase, in each
+    # 256-cycle window - a real, locked
     # link keeps seeing Manchester transitions continuously, and silence
     # can never look "locked" by design. The nibble burst above is a brief,
     # one-shot transmission that goes idle right after it finishes, so

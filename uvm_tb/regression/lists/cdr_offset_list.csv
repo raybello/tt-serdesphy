@@ -1,0 +1,2 @@
+<NUM_SIMS>,<TEST_NAME>,<RUN_OPTIONS>,<SIMULATION_NAME>
+1,cdr_freq_offset_test,-s 1,cdr_freq_offset_test

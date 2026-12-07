@@ -78,6 +78,8 @@ descrambling etc.
     // RX Serial Interface from PMA
     input       rx_serial_data,     // Serial data from deserializer
     input       rx_serial_valid,    // Serial data valid
+    input       rx_serial_data2,    // Second bit when the CDR delivers two this cycle
+    input [1:0] rx_serial_nbits,    // Bits delivered this cycle by the CDR (0, 1 or 2)
     input       rx_serial_error,    // Serial data error
     
     // RX Data Interface
@@ -142,6 +144,9 @@ descrambling etc.
     
     // Debug Output
     output wire dbg_ana,            // Debug analog control
+    output wire [1:0] tx_swing,     // ANA_CONFIG: CML tail current select
+    output wire [2:0] dbg_ana_sel,  // ANA_CONFIG: DBG_ANA mux source
+    output wire vctrl_ext_en,       // ANA_CONFIG: VCTRL_EXT forces the VCO control node
     
     // Reset Control Outputs
     output wire       analog_iso_n,       // Analog isolation control (active-low)
@@ -222,6 +227,7 @@ descrambling etc.
 	// Internal signals for PLL calibration
 	wire [3:0] vco_trim_csr;        // VCO trim from CSR register
 	wire [3:0] vco_trim_calibrated; // Calibrated VCO trim from pll_ctrl
+	wire       vco_autotrim;        // ANA_CONFIG.VCO_AUTOTRIM
 	wire       pll_cal_done;
 	wire       pll_cal_active;
 
@@ -234,7 +240,7 @@ descrambling etc.
 		.rst_n           (digital_reset_n),
 		.phy_en          (phy_en_r),
 		.csr_vco_trim    (vco_trim_csr),  // Initial value/manual override (if cal disabled via future CSR)
-		.cal_enable      (1'b1),           // Enable automatic calibration
+		.cal_enable      (vco_autotrim),   // ANA_CONFIG.VCO_AUTOTRIM (default on)
 		.loop_filter_out (pll_vco_control),
 		.pll_lock_raw    (pll_lock_raw),
 		.pll_vco_ok      (pll_vco_ok),
@@ -343,6 +349,10 @@ descrambling etc.
 		.dbg_pd          (dbg_pd),
 		.dbg_fifo        (dbg_fifo),
 		.dbg_ana         (dbg_ana),
+		.tx_swing        (tx_swing),
+		.dbg_ana_sel     (dbg_ana_sel),
+		.vctrl_ext_en    (vctrl_ext_en),
+		.vco_autotrim    (vco_autotrim),
 		
 		// Status inputs (only the ones defined in CSR module)
 		.tx_fifo_full    (tx_fifo_full),
@@ -421,6 +431,8 @@ descrambling etc.
 		.rx_data_sel      (rx_data_sel),
 		.rx_serial_data   (rx_serial_data),
 		.rx_serial_valid  (rx_serial_valid),
+		.rx_serial_data2  (rx_serial_data2),
+		.rx_serial_nbits  (rx_serial_nbits),
 		.rx_serial_error  (rx_serial_error),
 		.rx_data          (rx_data_int),
 		.rx_valid         (rx_valid_int),

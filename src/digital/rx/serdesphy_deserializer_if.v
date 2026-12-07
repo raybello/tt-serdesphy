@@ -19,6 +19,8 @@ module serdesphy_deserializer_if (
     
     // Analog deserializer interface
     input  wire       deserializer_data, // Serial data from analog deserializer
+    input  wire       deserializer_data2,// Second bit when the CDR delivers two this cycle
+    input  wire [1:0] deserializer_nbits,// Bits delivered this cycle by the CDR (0, 1 or 2)
     output wire       deserializer_enable,// Deserializer enable
     output wire       deserializer_clock, // Deserializer clock reference
     output wire       deserializer_reset_n,// Deserializer reset (active-low)
@@ -30,6 +32,8 @@ module serdesphy_deserializer_if (
     
     // Digital interface to rx_top
     output wire       rx_serial_data,   // Serial data to rx_top
+    output wire       rx_serial_data2,  // Second bit to rx_top
+    output wire [1:0] rx_serial_nbits,  // Bits this cycle to rx_top
     output wire       rx_serial_valid,  // Serial data valid to rx_top
     output wire       rx_serial_error,  // Serial data error to rx_top
     
@@ -128,9 +132,18 @@ module serdesphy_deserializer_if (
     // clean single-cycle register, not an actual domain crossing - see
     // docs/implementation/01-spec-vs-implementation.md Finding 2.2.
     reg rx_serial_data_240m;
+    reg rx_serial_data2_240m;
+    reg [1:0] rx_serial_nbits_240m;
     always @(posedge clk_240m_rx or negedge rst_n_240m_rx) begin
-        if (!rst_n_240m_rx) rx_serial_data_240m <= 1'b0;
-        else                rx_serial_data_240m <= deserializer_data;
+        if (!rst_n_240m_rx) begin
+            rx_serial_data_240m  <= 1'b0;
+            rx_serial_data2_240m <= 1'b0;
+            rx_serial_nbits_240m <= 2'd0;
+        end else begin
+            rx_serial_data_240m  <= deserializer_data;
+            rx_serial_data2_240m <= deserializer_data2;
+            rx_serial_nbits_240m <= deserializer_nbits;
+        end
     end
     
     // Deserializer state machine (24MHz domain)
@@ -303,6 +316,8 @@ module serdesphy_deserializer_if (
     assign deserializer_reset_n = deserializer_reset_n_reg;
     
     assign rx_serial_data = deserializer_bypass ? deserializer_data : rx_serial_data_240m;
+    assign rx_serial_data2 = deserializer_bypass ? 1'b0 : rx_serial_data2_240m;
+    assign rx_serial_nbits = deserializer_bypass ? 2'd1 : rx_serial_nbits_240m;
     // Valid every clk_240m_rx cycle once the interface has completed its
     // enable/reset/lock sequencing (matches what rx_top's accumulator
     // needs: a new bit every cycle, not just on detected transitions).

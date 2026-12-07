@@ -22,6 +22,7 @@ module system (
   wire  [7:0] uo_out;
   wire  [7:0] uio_out;
   wire  [7:0] uio_oe;
+  wire  [7:0] ua;            // analog pins (SERDESPHY_ANALOG_TILE pin map)
   integer     pll_freq_edges;
 
   // test_mode/lpbk_en/tx_data/tx_valid are driven by phy_io_agent
@@ -43,12 +44,12 @@ module system (
 
   assign uio_in[0] = vif.sda;
   assign uio_in[1] = vif.scl;
-  assign uio_in[2] = 1'b0;  // txp (output)
-  assign uio_in[3] = 1'b0;  // txn (output)
-  assign uio_in[4] = vif.rxp;
-  assign uio_in[5] = vif.rxn;
-  assign uio_in[6] = vif.lpbk_en;
-  assign uio_in[7] = 1'b0;  // dbg_ana (output)
+  assign uio_in[5:2] = 4'b0000;  // PLL_DIV16, RXBIT_DIV16, FB_DIV, CDR_STEP (outputs)
+  assign uio_in[6]   = vif.lpbk_en;
+  assign uio_in[7]   = 1'b0;     // DBG_DIG (output)
+  // analog pins: RXP/RXN driven here, TXP/TXN read back (ua[0]/ua[1] are driven by the DUT)
+  assign ua[2] = vif.rxp;
+  assign ua[3] = vif.rxn;
 
   // The DUT's SDA line is open-drain: sda_out is always driven 0, so
   // whether it pulls the shared bus low is entirely governed by
@@ -60,8 +61,8 @@ module system (
   assign vif.cdr_lock = uo_out[5];
   assign vif.prbs_err = uo_out[6];
   assign vif.rx_valid = uo_out[7];
-  assign vif.txp      = uio_out[2];
-  assign vif.txn      = uio_out[3];
+  assign vif.txp      = ua[0];
+  assign vif.txn      = ua[1];
 
   // ------------------------------------------------------------------
   // DUT - CDR frequency offset controlled via compile-time parameter
@@ -79,6 +80,7 @@ module system (
       .uio_in (uio_in),
       .uio_out(uio_out),
       .uio_oe (uio_oe),
+      .ua     (ua),
       .ena    (ena),
       .clk    (clk),
       .rst_n  (rst_n)

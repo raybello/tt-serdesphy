@@ -116,6 +116,10 @@ class cdr_freq_offset_test extends uvm_test;
     init_seq = system_init_vseq::type_id::create("init_seq");
     init_seq.start(env.vseqr);
 
+    // csr_init_vseq leaves PLL_RST asserted so software can program VCO_TRIM first
+    // (as tx_rx_loopback_test): release it before waiting for lock.
+    env.regmodel.set_pll_reset(1'b0, null);
+
     // Wait for PLL lock (TX clock reference)
     `uvm_info("CDR_FREQ", "Waiting for PLL lock (TX reference)...", UVM_MEDIUM)
     t0 = $realtime;

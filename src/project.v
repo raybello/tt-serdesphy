@@ -5,6 +5,22 @@
 
 `default_nettype none
 
+/*
+ * Tiny Tapeout top level.
+ *
+ * Two pin maps (docs/implementation/03-ook-integration-plan.md, decision D2):
+ *
+ *  SERDESPHY_ANALOG_TILE defined (the UVM regression): the analog-tile pinout of docs/info.md 3.1.
+ *    ua[0] TXP, ua[1] TXN (CML outputs), ua[2] RXP, ua[3] RXN (inputs), ua[4] DBG_ANA,
+ *    ua[5] VCTRL_EXT; uio[2] PLL_DIV16, uio[3] RXBIT_DIV16, uio[4] FB_DIV, uio[5] CDR_STEP,
+ *    uio[7] DBG_DIG (outputs); uio[0] SDA, uio[1] SCL, uio[6] LPBK_EN.
+ *    In this RTL model the CML pair is a logic level on ua[0]/ua[1]; ua[4]/ua[5] are analog circuits
+ *    (high impedance here).
+ *
+ *  not defined (the interim Tiny Tapeout *digital* flow in CI: gds / gl_test / cocotb test): the
+ *    digital template has no ua port, so TX/RX stay on uio[2..5] and DBG on uio[7] as before.
+ *    This map disappears at tile integration, when this file becomes the analog tile's LVS stub.
+ */
 module tt_um_raybello_serdesphy_top #(
     // CDR frequency offset in ppm for testing frequency acquisition
     // Default 0 = no offset. Override in testbench for offset testing.
@@ -15,38 +31,60 @@ module tt_um_raybello_serdesphy_top #(
     input  wire [7:0] uio_in,   // IOs: Input path
     output wire [7:0] uio_out,  // IOs: Output path
     output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
+`ifdef SERDESPHY_ANALOG_TILE
+    inout  wire [7:0] ua,       // Analog pins, ua[5:0] used
+`endif
     input  wire       ena,      // always 1 when the design is powered, so you can ignore it
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // Internal wires for SDA bidirectional handling
+  // SDA open-drain: sda_out is always 0, sda_oe pulls the bus low
   wire sda_out_internal;
   wire sda_oe_internal;
+  assign uio_out[0] = sda_out_internal;
+  assign uio_oe[0]  = sda_oe_internal;
 
-  // SDA open-drain implementation:
-  // - sda_out is always 0 (pull low when enabled)
-  // - sda_oe controls when to drive low (1 = drive low, 0 = release/input)
-  assign uio_out[0] = sda_out_internal;  // Always 0 from slave
-  assign uio_oe[0]  = sda_oe_internal;   // Enable output when slave drives low
-  
-  // Configure bidirectional pin directions
-  // Outputs: TXP, TXN, DBG_ANA
-  assign uio_oe[2] = 1'b1;   // TXP is output
-  assign uio_oe[3] = 1'b1;   // TXN is output  
-  assign uio_oe[7] = 1'b1;   // DBG_ANA is output
-  
-  // Inputs: SCL, RXP, RXN, LPBK_EN
-  assign uio_oe[1] = 1'b0;   // SCL is input
-  assign uio_oe[4] = 1'b0;   // RXP is input
-  assign uio_oe[5] = 1'b0;   // RXN is input
-  assign uio_oe[6] = 1'b0;   // LPBK_EN is input
-  
-  // Set unused bidirectional outputs to 0
-  assign uio_out[1] = 1'b0;  // SCL (input)
-  assign uio_out[4] = 1'b0;  // RXP (input)
-  assign uio_out[5] = 1'b0;  // RXN (input)
-  assign uio_out[6] = 1'b0;  // LPBK_EN (input)
+  wire txp_w, txn_w, rxp_w, rxn_w, lpbk_en_w;
+  wire dbg_ana_ctl;                       // DEBUG_ENABLE bit 3 (analog debug control)
+  wire pll_div16, rxbit_div16, fb_div, cdr_step, dbg_dig;
+
+  assign uio_oe[1]  = 1'b0;               // SCL (input)
+  assign uio_out[1] = 1'b0;
+  assign uio_oe[6]  = 1'b0;               // LPBK_EN (input)
+  assign uio_out[6] = 1'b0;
+  assign lpbk_en_w  = uio_in[6];
+
+`ifdef SERDESPHY_ANALOG_TILE
+  assign ua[0] = txp_w;
+  assign ua[1] = txn_w;
+  assign ua[4] = 1'bz;
+  assign ua[5] = 1'bz;
+  assign ua[6] = 1'bz;
+  assign ua[7] = 1'bz;
+  assign rxp_w = ua[2];
+  assign rxn_w = ua[3];
+
+  assign uio_oe[5:2]  = 4'b1111;          // PLL_DIV16, RXBIT_DIV16, FB_DIV, CDR_STEP
+  assign uio_out[2]   = pll_div16;
+  assign uio_out[3]   = rxbit_div16;
+  assign uio_out[4]   = fb_div;
+  assign uio_out[5]   = cdr_step;
+  assign uio_oe[7]    = 1'b1;             // DBG_DIG
+  assign uio_out[7]   = dbg_dig;
+  wire _unused_tile = &{dbg_ana_ctl, uio_in[7:2], 1'b0};
+`else
+  assign uio_oe[3:2]  = 2'b11;            // TXP, TXN
+  assign uio_out[2]   = txp_w;
+  assign uio_out[3]   = txn_w;
+  assign uio_oe[5:4]  = 2'b00;            // RXP, RXN
+  assign uio_out[5:4] = 2'b00;
+  assign rxp_w        = uio_in[4];
+  assign rxn_w        = uio_in[5];
+  assign uio_oe[7]    = 1'b1;             // DBG_ANA (debug control level)
+  assign uio_out[7]   = dbg_ana_ctl;
+  wire _unused_dig = &{pll_div16, rxbit_div16, fb_div, cdr_step, dbg_dig, uio_in[3:2], uio_in[7], 1'b0};
+`endif
 
   serdesphy_top #(
     .CDR_FREQ_OFFSET_PPM(CDR_FREQ_OFFSET_PPM)
@@ -55,38 +93,41 @@ module tt_um_raybello_serdesphy_top #(
     .clk_ref_24m(ui_in[0]),     // 24 MHz reference clock
     .rst_n      (ui_in[1]),     // Active-low reset
     .pll_lock   (uo_out[4]),    // PLL lock indicator
-    
+
     // CSR Interface - I2C with separate signals for open-drain handling
-    .sda_in     (uio_in[0]),        // SDA input (from master)
-    .sda_out    (sda_out_internal), // SDA output (always 0, used with oe)
-    .sda_oe     (sda_oe_internal),  // SDA output enable (1 = drive low)
-    .scl        (uio_in[1]),        // I2C clock (input)
-    
+    .sda_in     (uio_in[0]),
+    .sda_out    (sda_out_internal),
+    .sda_oe     (sda_oe_internal),
+    .scl        (uio_in[1]),
+
     // Transmit
-    .tx_data    (ui_in[5:2]),   // TX data bits [3:0]
-    .tx_valid   (ui_in[6]),     // TX data valid strobe
-    .txp        (uio_out[2]),   // TX differential (+)
-    .txn        (uio_out[3]),   // TX differential (-)
-    
+    .tx_data    (ui_in[5:2]),
+    .tx_valid   (ui_in[6]),
+    .txp        (txp_w),
+    .txn        (txn_w),
+
     // Receive
-    .rx_data    (uo_out[3:0]),  // RX data bits [3:0]
-    .rx_valid   (uo_out[7]),    // RX data valid strobe
-    .cdr_lock   (uo_out[5]),    // CDR lock indicator
-    .prbs_err   (uo_out[6]),    // PRBS error flag
-    .rxp        (uio_in[4]),    // RX differential (+)
-    .rxn        (uio_in[5]),    // RX differential (-)
-    
-    // Configuration
-    .test_mode  (ui_in[7]),     // Test mode enable
-    .lpbk_en    (uio_in[6]),    // Analog loopback enable
-    .dbg_ana    (uio_out[7]),   // Analog debug buffer
-    
+    .rx_data    (uo_out[3:0]),
+    .rx_valid   (uo_out[7]),
+    .cdr_lock   (uo_out[5]),
+    .prbs_err   (uo_out[6]),
+    .rxp        (rxp_w),
+    .rxn        (rxn_w),
+
+    // Configuration and debug
+    .test_mode  (ui_in[7]),
+    .lpbk_en    (lpbk_en_w),
+    .dbg_ana    (dbg_ana_ctl),
+    .pll_div16  (pll_div16),
+    .rxbit_div16(rxbit_div16),
+    .fb_div     (fb_div),
+    .cdr_step   (cdr_step),
+    .dbg_dig    (dbg_dig),
+
     // Power Monitoring
-    .dvdd_ok    (ena),          // 1.8V digital supply OK
-    .avdd_ok    (ena)           // 3.3V analog supply OK
-
+    .dvdd_ok    (ena),
+    .avdd_ok    (ena)
   );
-
 
   // List all unused inputs to prevent warnings
   wire _unused = &{clk, rst_n, 1'b0};

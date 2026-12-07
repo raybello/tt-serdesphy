@@ -3,3 +3,5 @@ tt_serdesphy,init_list,INITIALIZATION,--no-trace,,uvm_tb/scripts/build.py, uvm_t
 ,csr_list,CSR,,,,,
 ,prbs_list,PRBS,,,,,
 ,loopback_list,LOOPBACK,,,,,
+tt_serdesphy_p2000ppm,cdr_offset_list,CDR_OFFSET_+2000PPM,--no-trace -o +define+CDR_FREQ_OFFSET_PPM=2000.0,,uvm_tb/scripts/build.py, uvm_tb/scripts/run.py
+tt_serdesphy_m2000ppm,cdr_offset_list,CDR_OFFSET_-2000PPM,--no-trace -o +define+CDR_FREQ_OFFSET_PPM=-2000.0,,uvm_tb/scripts/build.py, uvm_tb/scripts/run.py

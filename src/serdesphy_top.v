@@ -29,6 +29,13 @@ module serdesphy_top #(
 	input 	test_mode,
 	input	lpbk_en,
 	output	dbg_ana,
+
+	// Bring-up debug outputs (uio[2..5], uio[7])
+	output	pll_div16,       // PLL output / 16
+	output	rxbit_div16,     // received-bit count / 16
+	output	fb_div,          // PLL feedback divider output (24 MHz when locked)
+	output	cdr_step,        // toggles on every CDR phase move
+	output	dbg_dig,         // DEBUG_ENABLE-selected digital debug
 	// Additional Status Outputs
 	output 	tx_active,
 	output 	tx_error,
@@ -122,6 +129,15 @@ module serdesphy_top #(
 	wire deserializer_clock;
 	wire deserializer_reset_n;
 	wire deserializer_data;
+	wire deserializer_data2;
+	wire [1:0] deserializer_nbits;
+	wire rx_serial_data2;
+	wire [1:0] rx_serial_nbits;
+	wire [3:0] cdr_pick;
+	wire cdr_vote_early, cdr_vote_late;
+	wire [1:0] tx_swing;
+	wire [2:0] dbg_ana_sel;
+	wire vctrl_ext_en;
 	
 	// PMA to PCS interface signals
 	wire serializer_ready;
@@ -190,6 +206,8 @@ module serdesphy_top #(
 		.rx_en               (rx_en),
 		.deserializer_bypass (test_mode),
 		.deserializer_data   (deserializer_data),
+		.deserializer_data2  (deserializer_data2),
+		.deserializer_nbits  (deserializer_nbits),
 		.deserializer_enable (deserializer_enable),
 		.deserializer_clock  (deserializer_clock),
 		.deserializer_reset_n(deserializer_reset_n),
@@ -198,6 +216,8 @@ module serdesphy_top #(
 		.deserializer_error  (deserializer_error),
 		.rx_serial_data      (rx_serial_data),
 		.rx_serial_valid     (rx_serial_valid),
+		.rx_serial_data2     (rx_serial_data2),
+		.rx_serial_nbits     (rx_serial_nbits),
 		.rx_serial_error     (rx_serial_error),
 		.deserializer_active (),
 		.deserializer_status (),
@@ -267,6 +287,9 @@ module serdesphy_top #(
 		.dbg_vctrl          (dbg_vctrl),
 		.dbg_pd             (dbg_pd),
 		.dbg_fifo           (dbg_fifo),
+		.tx_swing           (tx_swing),
+		.dbg_ana_sel        (dbg_ana_sel),
+		.vctrl_ext_en       (vctrl_ext_en),
 		
 		// TX Data Interface
 		.tx_data            (tx_data),
@@ -280,6 +303,8 @@ module serdesphy_top #(
 		// RX Serial Interface from PMA
 		.rx_serial_data     (rx_serial_data),
 		.rx_serial_valid    (rx_serial_valid),
+		.rx_serial_data2    (rx_serial_data2),
+		.rx_serial_nbits    (rx_serial_nbits),
 		.rx_serial_error    (rx_serial_error),
 		
 		// RX Data Interface
@@ -414,6 +439,15 @@ module serdesphy_top #(
 		.deserializer_active(deserializer_active),
 		.deserializer_status(deserializer_status),
 		.deserializer_data  (deserializer_data),
+		.deserializer_data2 (deserializer_data2),
+		.deserializer_nbits (deserializer_nbits),
+		.cdr_step           (cdr_step),
+		.cdr_pick           (cdr_pick),
+		.cdr_vote_early     (cdr_vote_early),
+		.cdr_vote_late      (cdr_vote_late),
+		.tx_swing           (tx_swing),
+		.dbg_ana_sel        (dbg_ana_sel),
+		.vctrl_ext_en       (vctrl_ext_en),
 
 		// Differential TX Outputs
 		.txp                (txp),
@@ -430,5 +464,33 @@ module serdesphy_top #(
 		.dbg_ana            (dbg_ana)
 	);
 
-	
+	// =========================================================================
+	// Bring-up debug outputs (docs/info.md section 3.1 and 8.2)
+	// =========================================================================
+	reg [3:0] pll_div_cnt;
+	always @(posedge clk_240m_tx or negedge rst_n)
+		if (!rst_n) pll_div_cnt <= 4'd0;
+		else        pll_div_cnt <= pll_div_cnt + 4'd1;
+	assign pll_div16 = pll_div_cnt[3];
+
+	// model of the PLL's /10 feedback divider (on silicon: pll_div's output)
+	reg [2:0] fb_cnt;
+	reg       fb_q;
+	always @(posedge clk_240m_tx or negedge rst_n)
+		if (!rst_n) begin fb_cnt <= 3'd0; fb_q <= 1'b0; end
+		else if (fb_cnt == 3'd4) begin fb_cnt <= 3'd0; fb_q <= ~fb_q; end
+		else fb_cnt <= fb_cnt + 3'd1;
+	assign fb_div = fb_q;
+
+	// received bits / 16: counts what the CDR delivers, so it differs from PLL_DIV16 by the link's
+	// frequency offset
+	reg [3:0] rxbit_cnt;
+	always @(posedge clk_240m_rx or negedge rst_n)
+		if (!rst_n) rxbit_cnt <= 4'd0;
+		else if (rx_serial_valid) rxbit_cnt <= rxbit_cnt + {2'b00, rx_serial_nbits};
+	assign rxbit_div16 = rxbit_cnt[3];
+
+	// DEBUG_ENABLE: DBG_PD -> CDR late votes, DBG_FIFO -> any FIFO full
+	assign dbg_dig = dbg_pd ? cdr_vote_late : dbg_fifo ? (tx_fifo_full | rx_fifo_full) : 1'b0;
+
 endmodule

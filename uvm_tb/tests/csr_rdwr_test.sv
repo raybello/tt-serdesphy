@@ -62,6 +62,29 @@ class csr_rdwr_test extends uvm_test;
       `uvm_error("CSR_RDWR",
                  $sformatf("debug_enable.dbg_pd readback mismatch: exp=1 got=%0d", rdata))
 
+    // ANA_CONFIG (0x08): reset value, reserved-bit masking, field readback, and no alias onto
+    // PHY_ENABLE (with the old 3-bit address decode 0x08 wrote PHY_ENABLE)
+    begin
+      uvm_reg_data_t phy_before, phy_after, ana;
+      env.regmodel.read_reg_by_addr(system_pkg::REG_ANA_CONFIG, ana, null);
+      if (ana[7:0] != 8'h42)
+        `uvm_error("CSR_RDWR", $sformatf("ANA_CONFIG reset value: exp=0x42 got=0x%02h", ana[7:0]))
+      env.regmodel.read_reg_by_addr(system_pkg::REG_PHY_ENABLE, phy_before, null);
+      env.regmodel.write_reg_by_addr(system_pkg::REG_ANA_CONFIG, 8'hFF, null);
+      env.regmodel.read_reg_by_addr(system_pkg::REG_ANA_CONFIG, ana, null);
+      if (ana[7:0] != 8'h7F)
+        `uvm_error("CSR_RDWR", $sformatf("ANA_CONFIG after writing 0xFF: exp=0x7F (bit 7 reserved) got=0x%02h", ana[7:0]))
+      env.regmodel.read_reg_by_addr(system_pkg::REG_PHY_ENABLE, phy_after, null);
+      if (phy_after[7:0] != phy_before[7:0])
+        `uvm_error("CSR_RDWR", $sformatf("writing ANA_CONFIG changed PHY_ENABLE: 0x%02h -> 0x%02h (address alias)",
+                                         phy_before[7:0], phy_after[7:0]))
+      env.regmodel.write_csr("ana_config", "dbg_ana_sel", 3'h5, null);
+      env.regmodel.read_csr("ana_config", "dbg_ana_sel", rdata, null);
+      if (rdata != 3'h5)
+        `uvm_error("CSR_RDWR", $sformatf("ana_config.dbg_ana_sel readback mismatch: exp=5 got=%0d", rdata))
+      env.regmodel.write_reg_by_addr(system_pkg::REG_ANA_CONFIG, 8'h42, null);   // back to reset
+    end
+
     // STATUS is read-only - just log it.
     env.regmodel.read_csr("status", "pll_lock", rdata, null);
     `uvm_info("CSR_RDWR", $sformatf("STATUS.pll_lock = %0d", rdata), UVM_LOW)

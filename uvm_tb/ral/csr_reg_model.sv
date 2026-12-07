@@ -21,6 +21,7 @@ class serdesphy_reg_block extends uvm_reg_block;
   rand cdr_config_reg   cdr_config;
   status_reg            status;
   rand debug_enable_reg debug_enable;
+  rand ana_config_reg   ana_config;
 
   uvm_reg_map csr_map;
 
@@ -39,6 +40,7 @@ class serdesphy_reg_block extends uvm_reg_block;
     cdr_config   = cdr_config_reg::type_id::create("cdr_config");
     status       = status_reg::type_id::create("status");
     debug_enable = debug_enable_reg::type_id::create("debug_enable");
+    ana_config   = ana_config_reg::type_id::create("ana_config");
 
     phy_enable.configure(this, null, "");
     tx_config.configure(this, null, "");
@@ -48,6 +50,7 @@ class serdesphy_reg_block extends uvm_reg_block;
     cdr_config.configure(this, null, "");
     status.configure(this, null, "");
     debug_enable.configure(this, null, "");
+    ana_config.configure(this, null, "");
 
     phy_enable.build();
     tx_config.build();
@@ -57,6 +60,7 @@ class serdesphy_reg_block extends uvm_reg_block;
     cdr_config.build();
     status.build();
     debug_enable.build();
+    ana_config.build();
 
     csr_map = create_map("csr_map", 0, 1, UVM_LITTLE_ENDIAN);
     csr_map.add_reg(phy_enable, system_pkg::REG_PHY_ENABLE, "RW");
@@ -67,6 +71,7 @@ class serdesphy_reg_block extends uvm_reg_block;
     csr_map.add_reg(cdr_config, system_pkg::REG_CDR_CONFIG, "RW");
     csr_map.add_reg(status, system_pkg::REG_STATUS, "RO");
     csr_map.add_reg(debug_enable, system_pkg::REG_DEBUG_ENABLE, "RW");
+    csr_map.add_reg(ana_config,   system_pkg::REG_ANA_CONFIG,   "RW");
 
     lock_model();
   endfunction : build

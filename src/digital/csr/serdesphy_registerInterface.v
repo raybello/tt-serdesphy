@@ -6,8 +6,8 @@
 //// Modified for SerDes PHY CSR register bank                    ////
 ////                                                              ////
 //// Module Description:                                          ////
-//// 8-register bank for SerDes PHY configuration and status      ////
-//// Registers 0x00-0x05, 0x07 are read-write                     ////
+//// 9-register bank for SerDes PHY configuration and status      ////
+//// Registers 0x00-0x05, 0x07, 0x08 are read-write               ////
 //// Register 0x06 is read-only (status)                          ////
 ////                                                              ////
 //// Register Map:                                                ////
@@ -19,6 +19,7 @@
 //// 0x05 - CDR_CONFIG:  CDR gain, fast lock, reset               ////
 //// 0x06 - STATUS:      Read-only status (locks, FIFOs, errors)  ////
 //// 0x07 - DEBUG_EN:    Debug output enables                     ////
+//// 0x08 - ANA_CONFIG:  TX swing, analog debug mux, VCTRL force  ////
 ////                                                              ////
 //// Original Author: Steve Fielding, sfielding@base2designs.com  ////
 //// Copyright (C) 2008 Steve Fielding and OPENCORES.ORG          ////
@@ -51,6 +52,7 @@ module serdesphy_registerInterface (
     output reg  [7:0]  reg_cdr_config,    // 0x05
     input  wire [7:0]  reg_status,        // 0x06 (read-only, from external)
     output reg  [7:0]  reg_debug_enable,  // 0x07
+    output reg  [7:0]  reg_ana_config,    // 0x08
 
     // Write strobe for external notification
     output reg         reg_write_strobe,
@@ -62,15 +64,17 @@ module serdesphy_registerInterface (
         if (!rst_n) begin
             dataOut <= 8'h00;
         end else begin
-            case (addr[2:0])  // Only use lower 3 bits for 8 registers
-                3'h0: dataOut <= reg_phy_enable;
-                3'h1: dataOut <= reg_tx_config;
-                3'h2: dataOut <= reg_rx_config;
-                3'h3: dataOut <= reg_data_select;
-                3'h4: dataOut <= reg_pll_config;
-                3'h5: dataOut <= reg_cdr_config;
-                3'h6: dataOut <= reg_status;      // Read-only status
-                3'h7: dataOut <= reg_debug_enable;
+            // 4-bit decode: 0x08 is ANA_CONFIG (with a 3-bit decode it used to alias PHY_ENABLE)
+            case (addr[3:0])
+                4'h0: dataOut <= reg_phy_enable;
+                4'h1: dataOut <= reg_tx_config;
+                4'h2: dataOut <= reg_rx_config;
+                4'h3: dataOut <= reg_data_select;
+                4'h4: dataOut <= reg_pll_config;
+                4'h5: dataOut <= reg_cdr_config;
+                4'h6: dataOut <= reg_status;      // Read-only status
+                4'h7: dataOut <= reg_debug_enable;
+                4'h8: dataOut <= reg_ana_config;
                 default: dataOut <= 8'h00;
             endcase
         end
@@ -96,6 +100,7 @@ module serdesphy_registerInterface (
             reg_pll_config   <= 8'h68;
             reg_cdr_config   <= 8'h14;
             reg_debug_enable <= 8'h00;
+            reg_ana_config   <= 8'h42;   // TX_SWING = 2, VCO_AUTOTRIM = 1
             reg_write_strobe <= 1'b0;
             reg_write_addr   <= 8'h00;
         end else begin
@@ -105,15 +110,16 @@ module serdesphy_registerInterface (
                 reg_write_strobe <= 1'b1;
                 reg_write_addr   <= addr;
 
-                case (addr[2:0])
-                    3'h0: reg_phy_enable   <= {6'h00, dataIn[1:0]};
-                    3'h1: reg_tx_config    <= {4'h0, dataIn[3:0]};
-                    3'h2: reg_rx_config    <= {4'h0, dataIn[3:0]};
-                    3'h3: reg_data_select  <= {6'h00, dataIn[1:0]};
-                    3'h4: reg_pll_config   <= dataIn;  // all 8 bits defined
-                    3'h5: reg_cdr_config   <= {3'h0, dataIn[4:0]};
-                    // 3'h6: Status register is read-only, writes ignored
-                    3'h7: reg_debug_enable <= {5'h00, dataIn[2:0]};
+                case (addr[3:0])
+                    4'h0: reg_phy_enable   <= {6'h00, dataIn[1:0]};
+                    4'h1: reg_tx_config    <= {4'h0, dataIn[3:0]};
+                    4'h2: reg_rx_config    <= {4'h0, dataIn[3:0]};
+                    4'h3: reg_data_select  <= {6'h00, dataIn[1:0]};
+                    4'h4: reg_pll_config   <= dataIn;  // all 8 bits defined
+                    4'h5: reg_cdr_config   <= {3'h0, dataIn[4:0]};
+                    // 4'h6: Status register is read-only, writes ignored
+                    4'h7: reg_debug_enable <= {5'h00, dataIn[2:0]};
+                    4'h8: reg_ana_config   <= {1'b0, dataIn[6:0]};
                     default: ;  // Ignore writes to undefined addresses
                 endcase
             end
