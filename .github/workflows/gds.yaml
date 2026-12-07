@@ -86,6 +86,29 @@ jobs:
           name: viewer-site
           path: site/viewer
 
+  # Interactive viewer for every analog schematic (analog/xschem/*.sch): xschem in the
+  # IIC-OSIC-TOOLS image (pinned in tools/osic.conf) exports each sheet to SVG and netlists it;
+  # analog/tools/schematic_site.py writes the page. Published at <pages>/schematics/.
+  schematics:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Build schematic viewer
+        run: |
+          TAG=$(sed -n 's/^: "${OSIC_TAG:=\(.*\)}"$/\1/p' tools/osic.conf)
+          echo "IIC-OSIC-TOOLS $TAG"
+          docker run --rm --user 0:0 -e IIC_OSIC_TOOLS_QUIET=1 \
+            -e GITHUB_REPOSITORY="$GITHUB_REPOSITORY" -e GITHUB_REF_NAME=main \
+            -v "$PWD:/foss/designs" -w /foss/designs --entrypoint /bin/bash \
+            "hpretl/iic-osic-tools:$TAG" -lc "python3 analog/tools/schematic_site.py site/schematics"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schematics-site
+          path: site/schematics
+
   # Runs right after viewer, before publishing: this is the UVM
   # regression suite (independent of the GDS/viewer content itself, but
   # sequenced here rather than in parallel so the whole gds -> viewer ->
@@ -156,7 +179,7 @@ jobs:
         run: exit 1
 
   publish:
-    needs: regression
+    needs: [regression, schematics]
     # github-pages environment protection only allows main to deploy
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -178,6 +201,13 @@ jobs:
         with:
           name: viewer-site
           path: site/viewer
+
+      - name: Download schematic viewer
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: schematics-site
+          path: site/schematics
 
       - name: Download regression report
         continue-on-error: true

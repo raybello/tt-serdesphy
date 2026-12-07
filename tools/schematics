@@ -1,0 +1,7 @@
+#!/bin/bash
+# Build the interactive schematic viewer (the GitHub Pages /schematics/ section) locally:
+#   tools/schematics            -> build/site/schematics/ ; then serve and open it
+# CI builds the same page in .github/workflows/gds.yaml (job "schematics").
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO" && tools/osic python3 analog/tools/schematic_site.py build/site/schematics || exit 1
+echo "view: python3 -m http.server -d $REPO/build/site 8000   then open http://localhost:8000/schematics/"

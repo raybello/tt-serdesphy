@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analog Schematics</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --fg: #1a1a1a; --muted: #656d76; --border: #d0d7de; --panel: #f6f8fa;
+    --hover: #eaeef2; --accent: #0969da; --accent-fg: #ffffff; --hl: #d1242f; --chip: #ddf4ff;
+    --canvas: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #30363d; --panel: #161b22;
+      --hover: #21262d; --accent: #4493f8; --accent-fg: #0d1117; --hl: #ff7b72; --chip: #12263f;
+      --canvas: #ffffff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #30363d; --panel: #161b22;
+    --hover: #21262d; --accent: #4493f8; --accent-fg: #0d1117; --hl: #ff7b72; --chip: #12263f;
+    --canvas: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         display: grid; grid-template-rows: auto 1fr; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border);
+           flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header nav { display: flex; gap: 14px; margin-left: auto; font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+  aside { border-right: 1px solid var(--border); background: var(--panel); overflow-y: auto; padding: 12px; }
+  aside input { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+                background: var(--bg); color: var(--fg); font: inherit; }
+  aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+             margin: 16px 4px 6px; font-weight: 600; }
+  aside button.cell { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit;
+                      font: inherit; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  aside button.cell:hover { background: var(--hover); }
+  aside button.cell[aria-current="true"] { background: var(--accent); color: var(--accent-fg); }
+  aside button.cell[aria-current="true"] .sub { color: inherit; opacity: .85; }
+  .cell .nm { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .cell .sub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden;
+               text-overflow: ellipsis; }
+  main { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border);
+         flex-wrap: wrap; }
+  .crumbs { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; margin-right: auto; }
+  .crumbs button { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+  .crumbs span.sep { color: var(--muted); margin: 0 6px; }
+  .tools button, .tools a.btn { border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+                                border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tools button:hover, .tools a.btn:hover { background: var(--hover); text-decoration: none; }
+  .tools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .info { padding: 10px 14px; border-bottom: 1px solid var(--border); display: grid; gap: 6px; font-size: 13px; }
+  .info .title { font-size: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { background: var(--chip); border-radius: 12px; padding: 1px 9px; font-family: ui-monospace, monospace;
+          font-size: 12px; cursor: pointer; border: 0; color: var(--fg); }
+  .chip.on { background: var(--hl); color: #fff; }
+  .muted { color: var(--muted); }
+  .stage { position: relative; min-height: 0; display: grid; grid-template-columns: 1fr; }
+  .stage.with-net { grid-template-columns: 1fr minmax(280px, 40%); }
+  #canvas { position: relative; overflow: hidden; background: var(--canvas); cursor: grab; touch-action: none;
+            min-height: 300px; }
+  #canvas.drag { cursor: grabbing; }
+  #canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #canvas svg text.net { cursor: pointer; }
+  #canvas svg text.net:hover { text-decoration: underline; }
+  #canvas svg text.hl { fill: #d1242f !important; font-weight: 700; }
+  #canvas svg text.child { fill: #0969da !important; cursor: pointer; font-weight: 700; text-decoration: underline; }
+  #status { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); color: #1a1a1a;
+            border: 1px solid #d0d7de; border-radius: 6px; padding: 3px 9px; font-size: 12px; pointer-events: none; }
+  #netlist { border-left: 1px solid var(--border); overflow: auto; background: var(--panel); margin: 0;
+             padding: 12px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--border); max-height: 34vh; }
+    .stage.with-net { grid-template-columns: 1fr; grid-template-rows: 1fr 40%; }
+    #netlist { border-left: 0; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>tt-serdesphy · analog schematics</h1>
+  <span class="muted" id="meta"></span>
+  <nav><a href="../">Home</a><a href="../documentation/">Documentation</a><a id="repo-link" href="#">Repository</a></nav>
+</header>
+<div class="layout">
+  <aside>
+    <input id="search" type="search" placeholder="Search cells, nets, ports…" aria-label="Search schematics">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div class="bar">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="tools">
+        <button id="fit" title="Fit to window (F)">Fit</button>
+        <button id="zin" title="Zoom in (+)">+</button>
+        <button id="zout" title="Zoom out (−)">−</button>
+        <button id="net" aria-pressed="false" title="Show the SPICE netlist (N)">Netlist</button>
+        <a class="btn" id="l-sch" target="_blank" rel="noopener">Source</a>
+        <a class="btn" id="l-gen" target="_blank" rel="noopener">Generator</a>
+        <a class="btn" id="l-mod" target="_blank" rel="noopener">Test results</a>
+        <a class="btn" id="l-xv" target="_blank" rel="noopener" title="Live view in xschem-viewer.com">xschem-viewer</a>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+    <div class="stage" id="stage">
+      <div id="canvas"><div id="status">Drag to pan · scroll to zoom · click a net label to trace it · click a blue cell name to open it</div></div>
+      <pre id="netlist" hidden></pre>
+    </div>
+  </main>
+</div>
+<script>
+const DATA = /*CELLS_JSON*/null;
+const cells = Object.fromEntries(DATA.cells.map(c => [c.name, c]));
+const gh = (path) => `https://github.com/${DATA.repo}/blob/${DATA.branch}/${path}`;
+const raw = (path) => `https://raw.githubusercontent.com/${DATA.repo}/${DATA.branch}/${path}`;
+const $ = (id) => document.getElementById(id);
+const NET_FILL = '#0099cc';
+let path = [];          // hierarchy breadcrumb (cell names)
+let view = null;        // {x, y, w, h} viewBox
+let base = null;        // full-sheet box
+let svg = null;
+let activeNet = null;
+
+$('repo-link').href = `https://github.com/${DATA.repo}`;
+$('meta').textContent = `${DATA.cells.length} schematics · sky130A` + (DATA.tools ? ` · IIC-OSIC-TOOLS ${DATA.tools}` : '');
+
+function renderList(filter = '') {
+  const f = filter.trim().toLowerCase();
+  const list = $('list');
+  list.innerHTML = '';
+  const groups = [...new Set(DATA.cells.map(c => c.group))];
+  for (const g of groups) {
+    const items = DATA.cells.filter(c => c.group === g && (!f || c.name.includes(f) ||
+      (c.title || '').toLowerCase().includes(f) || c.ports.some(p => p.toLowerCase().includes(f))));
+    if (!items.length) continue;
+    const h = document.createElement('h2');
+    h.textContent = g;
+    list.appendChild(h);
+    for (const c of items) {
+      const b = document.createElement('button');
+      b.className = 'cell';
+      b.innerHTML = `<span class="nm"></span><span class="sub"></span>`;
+      b.querySelector('.nm').textContent = c.name;
+      b.querySelector('.sub').textContent = c.title || `${c.devices} devices`;
+      b.title = c.title;
+      b.setAttribute('aria-current', String(path[path.length - 1] === c.name));
+      b.onclick = () => open([c.name]);
+      list.appendChild(b);
+    }
+  }
+}
+
+function renderCrumbs() {
+  const el = $('crumbs');
+  el.innerHTML = '';
+  path.forEach((n, i) => {
+    if (i) { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; el.appendChild(s); }
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.onclick = () => open(path.slice(0, i + 1));
+    el.appendChild(b);
+  });
+}
+
+function renderInfo(c) {
+  const el = $('info');
+  el.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'title';
+  t.textContent = c.title || c.name;
+  el.appendChild(t);
+  const row = (label, items, fn) => {
+    if (!items.length) return;
+    const d = document.createElement('div');
+    d.className = 'chips';
+    d.innerHTML = `<span class="muted">${label}</span>`;
+    for (const it of items) {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = it;
+      b.onclick = () => fn(it, b);
+      d.appendChild(b);
+    }
+    el.appendChild(d);
+  };
+  row('Ports', c.ports, (p) => highlight(p));
+  row('Contains', c.children, (k) => open([...path, k]));
+  row('Used in', c.parents, (k) => open([k]));
+  const m = document.createElement('div');
+  m.className = 'muted';
+  m.textContent = `${c.devices} devices/instances · ${c.group}`;
+  el.appendChild(m);
+  const link = (id, href) => { const a = $(id); a.hidden = !href; if (href) a.href = href; };
+  link('l-sch', gh(`analog/xschem/${c.name}.sch`));
+  link('l-gen', c.generator ? gh(`analog/xschem/gen/${c.generator}`) : null);
+  link('l-mod', c.module ? gh(`docs/modules/${c.module}.md`) : null);
+  link('l-xv', `https://xschem-viewer.com/?file=${encodeURIComponent(gh(`analog/xschem/${c.name}.sch`))}`);
+}
+
+function setView(v) {
+  view = v;
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+}
+
+function fit() { if (base) setView({ ...base }); }
+
+function zoom(factor, cx, cy) {
+  const r = $('canvas').getBoundingClientRect();
+  const px = cx === undefined ? 0.5 : (cx - r.left) / r.width;
+  const py = cy === undefined ? 0.5 : (cy - r.top) / r.height;
+  // the rendered box keeps the aspect ratio of the canvas (preserveAspectRatio xMidYMid meet)
+  const s = Math.max(view.w / r.width, view.h / r.height);
+  const vw = r.width * s, vh = r.height * s;
+  const ox = view.x - (vw - view.w) / 2, oy = view.y - (vh - view.h) / 2;
+  const fx = ox + px * vw, fy = oy + py * vh;
+  const nw = view.w / factor, nh = view.h / factor;
+  if (nw > base.w * 8 || nw < base.w / 60) return;
+  setView({ x: fx - (fx - view.x) / factor, y: fy - (fy - view.y) / factor, w: nw, h: nh });
+}
+
+function highlight(net) {
+  activeNet = activeNet === net ? null : net;
+  let n = 0;
+  svg.querySelectorAll('text.net').forEach(t => {
+    const on = activeNet && t.textContent.trim() === activeNet;
+    t.classList.toggle('hl', on);
+    if (on) n++;
+  });
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.textContent === activeNet));
+  $('status').textContent = activeNet ? `net ${activeNet}: ${n} label${n === 1 ? '' : 's'} highlighted (click again to clear)`
+                                      : 'Drag to pan · scroll to zoom · click a net label to trace it';
+}
+
+async function open(newPath, push = true) {
+  path = newPath;
+  const name = path[path.length - 1];
+  const c = cells[name];
+  if (!c) return;
+  activeNet = null;
+  renderList($('search').value);
+  renderCrumbs();
+  renderInfo(c);
+  if (push) history.replaceState(null, '', '#' + path.join('/'));
+  document.title = `${name} · Analog Schematics`;
+  const canvas = $('canvas');
+  canvas.querySelectorAll('svg').forEach(s => s.remove());
+  if (!c.svg) { $('status').textContent = 'No drawing exported for this sheet.'; return; }
+  const txt = await (await fetch(`svg/${name}.svg`)).text();
+  const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+  svg = document.importNode(doc.documentElement, true);
+  const w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  base = { x: 0, y: 0, w, h };
+  canvas.insertBefore(svg, $('status'));
+  fit();
+  const kids = new Set(c.children);
+  svg.querySelectorAll('text').forEach(t => {
+    const s = t.textContent.trim();
+    if (kids.has(s)) {
+      t.classList.add('child');
+      t.addEventListener('click', (e) => { e.stopPropagation(); open([...path, s]); });
+    } else if ((t.getAttribute('fill') || '').toLowerCase() === NET_FILL) {
+      t.classList.add('net');
+      t.addEventListener('click', (e) => { e.stopPropagation(); highlight(s); });
+    }
+  });
+  highlight(null);
+  if (!$('netlist').hidden) loadNetlist();
+}
+
+async function loadNetlist() {
+  const name = path[path.length - 1];
+  const r = await fetch(`spice/${name}.spice`);
+  $('netlist').textContent = r.ok ? await r.text() : '(no netlist)';
+}
+
+// pan / zoom
+(() => {
+  const canvas = $('canvas');
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('text.net, text.child') || !view) return;
+    drag = { x: e.clientX, y: e.clientY, v: { ...view } };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('drag');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const r = canvas.getBoundingClientRect();
+    const s = Math.max(drag.v.w / r.width, drag.v.h / r.height);
+    setView({ ...drag.v, x: drag.v.x - (e.clientX - drag.x) * s, y: drag.v.y - (e.clientY - drag.y) * s });
+  });
+  const end = () => { drag = null; canvas.classList.remove('drag'); };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('wheel', (e) => { if (!view) return; e.preventDefault();
+    zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
+  canvas.addEventListener('dblclick', (e) => { if (view) zoom(2, e.clientX, e.clientY); });
+})();
+
+$('fit').onclick = fit;
+$('zin').onclick = () => zoom(1.4);
+$('zout').onclick = () => zoom(1 / 1.4);
+$('net').onclick = () => {
+  const on = $('netlist').hidden;
+  $('netlist').hidden = !on;
+  $('net').setAttribute('aria-pressed', String(on));
+  $('stage').classList.toggle('with-net', on);
+  if (on) loadNetlist();
+};
+$('search').addEventListener('input', (e) => renderList(e.target.value));
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'f' || e.key === 'F') fit();
+  else if (e.key === '+' || e.key === '=') zoom(1.4);
+  else if (e.key === '-') zoom(1 / 1.4);
+  else if (e.key === 'n' || e.key === 'N') $('net').click();
+  else if (e.key === 'Escape') highlight(activeNet);
+});
+window.addEventListener('hashchange', () => {
+  const p = location.hash.slice(1).split('/').filter(n => cells[n]);
+  if (p.length && p.join('/') !== path.join('/')) open(p, false);
+});
+
+const start = location.hash.slice(1).split('/').filter(n => cells[n]);
+open(start.length ? start : [DATA.cells[0].name]);
+</script>
+</body>
+</html>
