@@ -1,0 +1,40 @@
+{
+ "module": "pll_div",
+ "title": "PLL feedback divider \u00f710 (pll_div)",
+ "passed": true,
+ "run": "2026-12-07 21:26",
+ "elapsed_s": 147.12540769577026,
+ "headline": "div_waveform",
+ "metrics": [
+  {
+   "name": "division ratio at 240 MHz",
+   "value": 10.000008,
+   "unit": "",
+   "lo": 9.99,
+   "hi": 10.01,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "output duty cycle",
+   "value": 49.97327634234725,
+   "unit": "%",
+   "lo": 48,
+   "hi": 52,
+   "cond": "tt, 240 MHz",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "max clock with \u00f710 correct (worst corner)",
+   "value": 1500.0,
+   "unit": "MHz",
+   "lo": 450.0,
+   "hi": null,
+   "cond": "ss 85 \u00b0C / ss \u221240 \u00b0C 1.62 V",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

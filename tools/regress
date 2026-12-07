@@ -1,0 +1,9 @@
+#!/bin/bash
+# Run the analog module tests (all, or the ones named) in the tools image, regenerate
+# docs/modules/<module>.md with plots and metrics, and refresh the status table in docs/info.md.
+#   tools/regress                 all modules
+#   tools/regress pll_vco         one module
+#   tools/regress --list
+# SIM_WORKERS=<n> limits parallel ngspice jobs (default: all CPUs of the container).
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO" && exec tools/osic python3 analog/sim/regress.py "$@"

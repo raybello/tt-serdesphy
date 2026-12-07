@@ -1,0 +1,80 @@
+{
+ "module": "pll_pfd",
+ "title": "PLL phase-frequency detector (pll_pfd)",
+ "passed": true,
+ "run": "2026-12-07 21:18",
+ "elapsed_s": 398.09609746932983,
+ "headline": "pfd_transfer",
+ "metrics": [
+  {
+   "name": "small-signal gain around 0 (normalised)",
+   "value": 1.010873917748918,
+   "unit": "",
+   "lo": 0.9,
+   "hi": 1.1,
+   "cond": "tt, |\u0394t| \u2264 200 ps",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "linearity error over \u00b10.8 T",
+   "value": 0.01165079988438844,
+   "unit": "% of T",
+   "lo": null,
+   "hi": 3,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "reset pulse width at \u0394t = 0",
+   "value": 461.8862255887011,
+   "unit": "ps",
+   "lo": 150,
+   "hi": 800,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "reset pulse min over corners",
+   "value": 318.36240447689966,
+   "unit": "ps",
+   "lo": 150,
+   "hi": null,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "reset pulse max over corners",
+   "value": 722.5235419761119,
+   "unit": "ps",
+   "lo": null,
+   "hi": 800,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "frequency detection sign correct",
+   "value": 1.0,
+   "unit": "",
+   "lo": 1,
+   "hi": null,
+   "cond": "16\u201332 MHz feedback",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "outputs low while rst_n = 0 (max V)",
+   "value": 0.00118391,
+   "unit": "V",
+   "lo": null,
+   "hi": 0.1,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

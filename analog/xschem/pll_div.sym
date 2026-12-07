@@ -1,0 +1,31 @@
+v {xschem version=3.4.5 file_version=1.2
+}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -100 -50 100 -50 {}
+L 4 -100 50 100 50 {}
+L 4 -100 -50 -100 50 {}
+L 4 100 -50 100 50 {}
+L 7 -120 -20 -100 -20 {}
+B 5 -122.5 -22.5 -117.5 -17.5 {name=clk dir=inout sim_pinnumber=1}
+T {clk} -95 -26 0 0 0.2 0.2 {}
+L 7 -120 20 -100 20 {}
+B 5 -122.5 17.5 -117.5 22.5 {name=rst_n dir=inout sim_pinnumber=2}
+T {rst_n} -95 14 0 0 0.2 0.2 {}
+L 7 100 -20 120 -20 {}
+B 5 117.5 -22.5 122.5 -17.5 {name=fb dir=inout sim_pinnumber=3}
+T {fb} 95 -26 0 1 0.2 0.2 {}
+L 7 -70 -70 -70 -50 {}
+B 5 -72.5 -72.5 -67.5 -67.5 {name=VDD dir=inout sim_pinnumber=4}
+T {VDD} -76 -45 0 0 0.2 0.2 {}
+L 7 -70 50 -70 70 {}
+B 5 -72.5 67.5 -67.5 72.5 {name=VSS dir=inout sim_pinnumber=5}
+T {VSS} -76 30 0 0 0.2 0.2 {}
+T {@symname} -40 -6 0 0 0.3 0.3 {}
+T {@name} 70 -70 0 0 0.2 0.2 {}

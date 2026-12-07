@@ -1,0 +1,352 @@
+"""simkit: the analog test framework (runs inside the IIC-OSIC-TOOLS image).
+
+Every analog module has a test file analog/sim/<module>/test_<module>.py with
+
+    TITLE = '...'; SUMMARY = '...'          # shown in docs
+    def run(r: Report): ...                  # sims -> r.metric(...), r.figure(...), r.text(...)
+
+`tools/regress [module ...]` (= analog/sim/regress.py) runs them, writes
+docs/modules/<module>.md (+ figures, metrics JSON) and refreshes the analog status
+table in docs/info.md. Nothing in docs/modules/ is hand-edited.
+
+Pieces here:
+  netlist(cell)            xschem -> .subckt text of a generated schematic (analog/xschem/<cell>.sch)
+  Deck / run_decks(...)    ngspice batch runs in parallel, each in its own dir with .spiceinit
+  results(log)             'RESULT key value' lines -> dict (decks print them with echo)
+  wrdata(path)             ngspice wrdata text -> numpy columns
+  CORNERS, PVT             process / temperature / supply sets (plan D8)
+  style(), annotate(), spec_band()   one plot style for every figure
+  Report                   metrics with spec limits + figures + text -> markdown
+"""
+import concurrent.futures as cf
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+
+import numpy as np
+
+ANA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # analog/
+REPO = os.path.dirname(ANA)
+BUILD = os.path.join(ANA, 'build', 'sim')
+DOCS = os.path.join(REPO, 'docs', 'modules')
+PDK_ROOT = os.environ.get('PDK_ROOT', '/foss/pdks')
+PDK = os.path.join(PDK_ROOT, 'sky130A')
+MODELS = f'.lib {PDK}/libs.tech/combined/sky130.lib.spice {{corner}}'
+STDCELLS = f'.include {PDK}/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice'
+WORKERS = int(os.environ.get('SIM_WORKERS', os.cpu_count() or 4))
+
+# --- PVT (plan D8). Corner = (process, temp C, VDD V)
+PROCESSES = ['tt', 'ss', 'ff', 'sf', 'fs']
+TEMPS = [-40, 27, 85]
+SUPPLIES = [1.62, 1.80, 1.98]
+NOMINAL = ('tt', 27, 1.80)
+# full grid for range-type specs; 'edges' = every process at the temp/supply extremes that matter
+PVT_FULL = [(p, t, v) for p in PROCESSES for t in TEMPS for v in SUPPLIES]
+PVT_EDGES = [NOMINAL] + [(p, t, v) for p in PROCESSES for (t, v) in ((-40, 1.98), (85, 1.62), (27, 1.80))
+                         if (p, t, v) != NOMINAL]
+
+
+def ctag(c):
+    p, t, v = c
+    return f'{p}_{"m" if t < 0 else ""}{abs(t)}C_{v:.2f}V'.replace('.', 'p')
+
+
+def clabel(c):
+    return f'{c[0]} {c[1]}°C {c[2]:.2f} V'
+
+
+# --- netlisting
+_netlist_cache = {}
+
+
+def netlist(cell, params=None):
+    """.subckt text of analog/xschem/<cell>.sch (xschem, top as subckt). params: {name: value}
+    appended to the .subckt line as defaults (the top-level netlist drops them)."""
+    if cell not in _netlist_cache:
+        out = os.path.join(BUILD, '_netlist')
+        os.makedirs(out, exist_ok=True)
+        p = subprocess.run(['xschem', '-n', '-s', '-q', '--tcl', 'set top_subckt 1', '-o', out,
+                            f'xschem/{cell}.sch'], cwd=ANA, capture_output=True, text=True)
+        path = os.path.join(out, f'{cell}.spice')
+        if not os.path.exists(path):
+            raise RuntimeError(f'xschem netlist of {cell} failed:\n{p.stdout}\n{p.stderr}')
+        s = open(path).read()
+        if 'IS MISSING' in s:
+            raise RuntimeError(f'{cell}: symbol missing in netlist ({path})')
+        # the top cell (commented out by xschem's top_subckt mode) plus every child subckt
+        blocks = re.findall(r'^\**\.subckt .*?^\**\.ends', s, re.S | re.M)
+        top = [b for b in blocks if re.match(rf'^\**\.subckt {cell} ', b)]
+        kids = [b for b in blocks if b not in top]
+        s = '\n\n'.join(re.sub(r'^\**\.(subckt|ends)', r'.\1', b, flags=re.M) for b in top + kids)
+        _netlist_cache[cell] = s
+    s = _netlist_cache[cell]
+    if params:
+        extra = ' '.join(f'{k}={v}' for k, v in params.items())
+        s = re.sub(rf'^(\.subckt {cell} [^\n]*)', rf'\1 {extra}', s, count=1, flags=re.M)
+    return s + '\n'
+
+
+def ports(cell):
+    """Port names of a generated cell's .subckt, in netlist order."""
+    head = re.search(rf'^\.subckt {cell} ([^\n]*)', netlist(cell), re.M).group(1)
+    return [t for t in head.split() if '=' not in t]
+
+
+def inst(name, cell, **conn):
+    """Instance line connected by port name (a port not given connects to the net of
+    its own name), so testbenches never depend on the symbol's pin order."""
+    pl = ports(cell)
+    unknown = set(conn) - set(pl)
+    if unknown:
+        raise ValueError(f'{cell} has no port(s) {sorted(unknown)}; ports: {pl}')
+    return f"{name} {' '.join(conn.get(p, p) for p in pl)} {cell}"
+
+
+# --- ngspice
+class Deck:
+    def __init__(self, name, text, tag=None):
+        self.name, self.text, self.tag = name, text, tag
+
+
+def _run_one(group, d, threads):
+    wd = os.path.join(BUILD, group, d.name)
+    for _ in range(5):          # the host mount (Colima) can lag a concurrent mkdir / rm
+        try:
+            os.makedirs(wd, exist_ok=True)
+            break
+        except FileNotFoundError:
+            import time
+            time.sleep(0.2)
+    with open(os.path.join(REPO, '.spiceinit')) as fh:
+        init = re.sub(r'set num_threads=\d+', f'set num_threads={threads}', fh.read())
+    with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
+        fh.write(init)
+    with open(os.path.join(wd, 'deck.spice'), 'w') as fh:
+        fh.write(d.text)
+    p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=wd, capture_output=True, text=True)
+    log = p.stdout + p.stderr
+    with open(os.path.join(wd, 'deck.log'), 'w') as fh:
+        fh.write(log)
+    return d, wd, log
+
+
+def run_decks(group, decks, threads=1, workers=None):
+    """Run decks in parallel; returns [(deck, workdir, log)] in input order."""
+    workers = workers or max(1, WORKERS // threads)
+    os.makedirs(os.path.join(BUILD, group), exist_ok=True)
+    with cf.ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(lambda d: _run_one(group, d, threads), decks))
+
+
+def results(log):
+    """'RESULT key value [key value ...]' lines -> list of dicts (one per line)."""
+    out = []
+    for line in log.splitlines():
+        if line.startswith('RESULT '):
+            t = line.split()[1:]
+            row = {}
+            for k, v in zip(t[0::2], t[1::2]):
+                try:
+                    row[k] = float(v)
+                except ValueError:
+                    row[k] = v
+            out.append(row)
+    return out
+
+
+def wrdata(path):
+    """ngspice 'wrdata' file -> 2-D array (columns as written: x y x y ...)."""
+    return np.loadtxt(path, ndmin=2)
+
+
+def crossings(t, y, level, rising=True):
+    """Interpolated times where y crosses level."""
+    a, b = y[:-1], y[1:]
+    idx = np.where((a < level) & (b >= level))[0] if rising else np.where((a > level) & (b <= level))[0]
+    return t[idx] + (level - a[idx]) * (t[idx + 1] - t[idx]) / (b[idx] - a[idx])
+
+
+# --- plotting
+def style():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        'figure.dpi': 110, 'savefig.dpi': 130, 'figure.figsize': (8.0, 4.8),
+        'axes.grid': True, 'grid.alpha': 0.3, 'axes.titlesize': 11.5, 'axes.titleweight': 'bold',
+        'axes.labelsize': 10, 'legend.fontsize': 8, 'xtick.labelsize': 9, 'ytick.labelsize': 9,
+        'axes.spines.top': False, 'axes.spines.right': False, 'savefig.bbox': 'tight',
+    })
+    return plt
+
+
+def annotate(ax, x, y, text, dx=20, dy=20, color='black', fs=8.5):
+    ax.annotate(text, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=fs, color=color,
+                arrowprops=dict(arrowstyle='->', color=color, lw=0.8),
+                bbox=dict(boxstyle='round,pad=0.25', fc='white', ec=color, lw=0.6, alpha=0.9))
+
+
+def spec_band(ax, lo=None, hi=None, axis='y', label='spec', color='tab:green'):
+    """Shade the allowed region (lo..hi) and draw its limits dashed."""
+    span = ax.axhspan if axis == 'y' else ax.axvspan
+    line = ax.axhline if axis == 'y' else ax.axvline
+    lim = ax.get_ylim() if axis == 'y' else ax.get_xlim()
+    a = lo if lo is not None else lim[0]
+    b = hi if hi is not None else lim[1]
+    span(a, b, color=color, alpha=0.08, label=label)
+    for v in (lo, hi):
+        if v is not None:
+            line(v, color=color, ls='--', lw=1)
+
+
+# --- report
+class Report:
+    """Collects one module's results and writes docs/modules/<module>.md."""
+
+    def __init__(self, module, title, summary=''):
+        self.module, self.title, self.summary = module, title, summary
+        self.metrics, self.figures, self.blocks = [], [], []
+        self.figdir = os.path.join(DOCS, module)
+        if os.path.isdir(self.figdir):
+            shutil.rmtree(self.figdir)
+        os.makedirs(self.figdir)
+        self.headline = None
+
+    def metric(self, name, value, unit='', lo=None, hi=None, cond='', fmt='{:.3g}', note=''):
+        """A measured value with an optional spec window [lo, hi]. Pass/fail is automatic."""
+        if isinstance(value, (np.floating, np.integer, np.bool_)):
+            value = value.item()
+        ok = None
+        if value is None or (isinstance(value, float) and np.isnan(value)):
+            ok = False if (lo is not None or hi is not None) else None
+        elif lo is not None or hi is not None:
+            ok = bool((lo is None or value >= lo) and (hi is None or value <= hi))
+        self.metrics.append(dict(name=name, value=value, unit=unit, lo=lo, hi=hi, cond=cond, ok=ok,
+                                 fmt=fmt, note=note))
+        return ok
+
+    def figure(self, fig, name, caption, headline=False):
+        path = os.path.join(self.figdir, name + '.png')
+        fig.savefig(path)
+        import matplotlib.pyplot as plt
+        plt.close(fig)
+        self.figures.append((name, caption))
+        if headline or self.headline is None:
+            self.headline = name if headline or self.headline is None else self.headline
+        return path
+
+    def text(self, md):
+        self.blocks.append(md)
+
+    @property
+    def passed(self):
+        return all(m['ok'] is not False for m in self.metrics)
+
+    def _fmtv(self, v, f):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return 'n/a'
+        return f.format(v) if isinstance(v, (int, float)) else str(v)
+
+    def write(self, elapsed):
+        stamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
+        n_ok = sum(m['ok'] is True for m in self.metrics)
+        n_bad = sum(m['ok'] is False for m in self.metrics)
+        L = [f'# {self.title}', '',
+             f'<!-- Generated by `tools/regress {self.module}` ({stamp}). Do not edit: change '
+             f'analog/sim/{self.module}/test_{self.module}.py and rerun. -->', '',
+             f'**Status: {"PASS" if self.passed else "FAIL"}** ({n_ok} specs met, {n_bad} failed) · '
+             f'run {stamp} · {elapsed:.0f} s · tools `{os.environ.get("IIC_OSIC_TOOLS_VERSION", "?")}`', '']
+        if self.summary:
+            L += [self.summary, '']
+        if self.metrics:
+            L += ['## Results', '', '| Parameter | Condition | Measured | Spec | |', '|---|---|---|---|---|']
+            for m in self.metrics:
+                spec = ('≥ ' + self._fmtv(m['lo'], m['fmt']) if m['hi'] is None else
+                        '≤ ' + self._fmtv(m['hi'], m['fmt']) if m['lo'] is None else
+                        f"{self._fmtv(m['lo'], m['fmt'])} … {self._fmtv(m['hi'], m['fmt'])}") \
+                    if (m['lo'] is not None or m['hi'] is not None) else '—'
+                mark = {True: '✅', False: '❌', None: ''}[m['ok']]
+                val = self._fmtv(m['value'], m['fmt']) + (f" {m['unit']}" if m['unit'] else '')
+                spec += f" {m['unit']}" if spec != '—' and m['unit'] else ''
+                note = f" ({m['note']})" if m['note'] else ''
+                cells = [f"{m['name']}{note}", m['cond'], val, spec]
+                cells = [str(c).replace('|', '\\|') for c in cells]
+                L.append(f"| {cells[0]} | {cells[1]} | {cells[2]} | {cells[3]} | {mark} |")
+            L.append('')
+        for b in self.blocks:
+            L += [b, '']
+        if self.figures:
+            L += ['## Plots', '']
+            for name, cap in self.figures:
+                L += [f'![{name}]({self.module}/{name}.png)', '', f'*{cap}*', '']
+        with open(os.path.join(DOCS, f'{self.module}.md'), 'w') as fh:
+            fh.write('\n'.join(L))
+        data = dict(module=self.module, title=self.title, passed=self.passed, run=stamp, elapsed_s=elapsed,
+                    headline=self.headline,
+                    metrics=[{k: (v if not isinstance(v, (np.floating,)) else float(v)) for k, v in m.items()
+                              if k != 'fmt'} for m in self.metrics])
+        with open(os.path.join(self.figdir, 'metrics.json'), 'w') as fh:
+            json.dump(data, fh, indent=1, default=float)
+        return data
+
+
+# --- serial-link helpers (PRBS stimulus, eye diagrams)
+def prbs7(n, seed=0x7F):
+    """n bits of PRBS-7 (x^7 + x^6 + 1), as the RTL generator."""
+    s, out = seed & 0x7F, []
+    for _ in range(n):
+        b = ((s >> 6) ^ (s >> 5)) & 1
+        s = ((s << 1) | b) & 0x7F
+        out.append(b)
+    return out
+
+
+def manchester(bits):
+    """IEEE 802.3 convention as the datasheet: 0 -> high-low, 1 -> low-high (two chips per bit)."""
+    return [c for b in bits for c in ((0, 1) if b else (1, 0))]
+
+
+def pwl(symbols, ui, tr, lo, hi, t0=0.0):
+    """PWL source text for a symbol stream (one symbol per ui, edges of tr)."""
+    pts = [(0.0, lo if not symbols[0] else hi)]
+    level = symbols[0]
+    for k, b in enumerate(symbols[1:], 1):
+        if b != level:
+            t = t0 + k * ui
+            pts += [(t, hi if level else lo), (t + tr, hi if b else lo)]
+            level = b
+    return 'pwl(' + ' '.join(f'{t:.4e} {v:g}' for t, v in pts) + ')'
+
+
+def eye(t, v, ui, t_start, thr=0.0, n_grid=200):
+    """Fold v(t) (after t_start) on two UIs. Returns (phase_grid_ui, traces, height, width_ui, centre_ui).
+    Height: smallest opening at the best sampling phase; width: horizontal opening at thr."""
+    m = t >= t_start
+    t, v = t[m] - t_start, v[m]
+    nui = int(t[-1] // ui) - 1
+    grid = np.linspace(0, 2 * ui, n_grid)
+    traces = [np.interp(k * ui + grid, t, v) for k in range(0, nui - 1)]
+    tr = np.array(traces)
+    best = (0, 0.0)
+    for j in range(n_grid // 2):
+        col = tr[:, j + n_grid // 4]
+        hi, lo = col[col > thr], col[col <= thr]
+        h = (hi.min() - lo.max()) if len(hi) and len(lo) else 0.0
+        if h > best[1]:
+            best = (j + n_grid // 4, h)
+    # width: span of phases around the best centre where the eye stays open by > 10 % of the swing
+    swing = np.percentile(tr, 95) - np.percentile(tr, 5)
+    def open_at(j):
+        col = tr[:, j]
+        hi, lo = col[col > thr], col[col <= thr]
+        return len(hi) and len(lo) and (hi.min() - lo.max()) > 0.1 * swing
+    a = b = best[0]
+    while a > 0 and open_at(a - 1):
+        a -= 1
+    while b < n_grid - 1 and open_at(b + 1):
+        b += 1
+    width = (grid[b] - grid[a]) / ui if best[1] > 0 else 0.0
+    return grid / ui, tr, best[1], width, grid[best[0]] / ui

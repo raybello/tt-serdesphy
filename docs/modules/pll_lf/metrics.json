@@ -1,0 +1,120 @@
+{
+ "module": "pll_lf",
+ "title": "PLL loop filter and loop dynamics (pll_lf)",
+ "passed": true,
+ "run": "2026-12-07 21:24",
+ "elapsed_s": 185.08520555496216,
+ "headline": "lf_bode",
+ "metrics": [
+  {
+   "name": "C1 + C2 at vctrl 0.9 V",
+   "value": 17.331192651496025,
+   "unit": "pF",
+   "lo": 15,
+   "hi": 22,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "C at 0.7 V / C at 0.9 V",
+   "value": 0.9403039655958865,
+   "unit": "",
+   "lo": 0.85,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "crossover, code 2 (default)",
+   "value": 1.6902458483789673,
+   "unit": "MHz",
+   "lo": 0.5,
+   "hi": 2.4,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "phase margin, code 2",
+   "value": 61.10075221406595,
+   "unit": "\u00b0",
+   "lo": 50,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "closed-loop \u22123 dB bandwidth, code 2",
+   "value": 2.66072506,
+   "unit": "MHz",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "phase margin, code 0",
+   "value": 42.36955987584889,
+   "unit": "\u00b0",
+   "lo": 40,
+   "hi": null,
+   "cond": "tt, fc 0.57 MHz",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "phase margin, code 1",
+   "value": 53.6709915375491,
+   "unit": "\u00b0",
+   "lo": 40,
+   "hi": null,
+   "cond": "tt, fc 0.95 MHz",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "phase margin, code 3",
+   "value": 60.545186277357445,
+   "unit": "\u00b0",
+   "lo": 40,
+   "hi": null,
+   "cond": "tt, fc 3.11 MHz",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "crossover, code 3 (fastest)",
+   "value": 3.107373830518355,
+   "unit": "MHz",
+   "lo": null,
+   "hi": 4.0,
+   "cond": "tt",
+   "ok": true,
+   "note": "f_ref/6: below the sampled-loop limit (~f_ref/\u03c0) with margin; code 3 is for fast acquisition"
+  },
+  {
+   "name": "worst phase margin, code 2, filter corners \u00d7 Kvco \u00b130 %",
+   "value": 57.75937343986597,
+   "unit": "\u00b0",
+   "lo": 45,
+   "hi": null,
+   "cond": "fs 85\u00b0C 1.62 V, Kvco \u00d70.7",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "crossover range, code 2, same set",
+   "value": "1.24 \u2026 2.14",
+   "unit": "MHz",
+   "lo": null,
+   "hi": null,
+   "cond": "corners \u00d7 Kvco \u00b130 %",
+   "ok": null,
+   "note": ""
+  }
+ ]
+}

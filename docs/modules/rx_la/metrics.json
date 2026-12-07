@@ -1,0 +1,120 @@
+{
+ "module": "rx_la",
+ "title": "RX limiting amplifier (rx_la)",
+ "passed": true,
+ "run": "2026-12-07 21:41",
+ "elapsed_s": 134.68196415901184,
+ "headline": "la_sensitivity",
+ "metrics": [
+  {
+   "name": "mid-band gain (min over corners)",
+   "value": 37.2511157,
+   "unit": "dB",
+   "lo": 35,
+   "hi": null,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "upper \u22123 dB frequency (min over corners)",
+   "value": 488.021348,
+   "unit": "MHz",
+   "lo": 300,
+   "hi": null,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "lower \u22123 dB frequency (max over corners)",
+   "value": 3.6840315,
+   "unit": "MHz",
+   "lo": null,
+   "hi": 15,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV p-p",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "tt, 92 chips",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV",
+   "value": 0.10745244920989266,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.2,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 800 mV",
+   "value": 0.07441232721177815,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.2,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "latency pin \u2192 out",
+   "value": 0.75,
+   "unit": "ns",
+   "lo": null,
+   "hi": null,
+   "cond": "tt, 200 mV",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "supply current",
+   "value": 0.673257,
+   "unit": "mA",
+   "lo": null,
+   "hi": 3,
+   "cond": "tt, incl. iref",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "smallest error-free input",
+   "value": 5.0,
+   "unit": "mV p-p",
+   "lo": null,
+   "hi": 25,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV, worst corner",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV, worst corner",
+   "value": 0.12492640176320359,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.25,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

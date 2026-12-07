@@ -1,0 +1,220 @@
+{
+ "module": "pll_cp",
+ "title": "PLL charge pump (pll_cp)",
+ "passed": true,
+ "run": "2026-12-07 21:21",
+ "elapsed_s": 176.86811137199402,
+ "headline": "cp_currents",
+ "metrics": [
+  {
+   "name": "I_up at 0.9 V, code 0",
+   "value": 9.9069034,
+   "unit": "\u00b5A",
+   "lo": 9.0,
+   "hi": 11.000000000000002,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 0",
+   "value": 10.025102,
+   "unit": "\u00b5A",
+   "lo": 9.0,
+   "hi": 11.000000000000002,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 0",
+   "value": "0.20 \u2026 1.68",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 1",
+   "value": 19.733937599999997,
+   "unit": "\u00b5A",
+   "lo": 18.0,
+   "hi": 22.000000000000004,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 1",
+   "value": 20.0303024,
+   "unit": "\u00b5A",
+   "lo": 18.0,
+   "hi": 22.000000000000004,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 1",
+   "value": "0.20 \u2026 1.64",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 2",
+   "value": 39.2506665,
+   "unit": "\u00b5A",
+   "lo": 36.0,
+   "hi": 44.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 2",
+   "value": 39.9954189,
+   "unit": "\u00b5A",
+   "lo": 36.0,
+   "hi": 44.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 2",
+   "value": "0.22 \u2026 1.60",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "compliance low edge, code 2",
+   "value": 0.22,
+   "unit": "V",
+   "lo": null,
+   "hi": 0.5,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "compliance high edge, code 2",
+   "value": 1.6,
+   "unit": "V",
+   "lo": 1.3,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 3",
+   "value": 77.816637,
+   "unit": "\u00b5A",
+   "lo": 72.0,
+   "hi": 88.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 3",
+   "value": 79.74256340000001,
+   "unit": "\u00b5A",
+   "lo": 72.0,
+   "hi": 88.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 3",
+   "value": "0.24 \u2026 1.50",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "max |mismatch| in 0.5\u20131.3 V, all codes",
+   "value": 3.6109215362699985,
+   "unit": "%",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "worst |mismatch| over PVT, code 2",
+   "value": 6.666514653176798,
+   "unit": "%",
+   "lo": null,
+   "hi": 10,
+   "cond": "45 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "current spread over PVT, code 2",
+   "value": "38.5 \u2026 40.2",
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": null,
+   "cond": "45 corners",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "min current over PVT, code 2",
+   "value": 38.5421678,
+   "unit": "\u00b5A",
+   "lo": 36,
+   "hi": null,
+   "cond": "45 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "max current over PVT, code 2",
+   "value": 40.1947707,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 44,
+   "cond": "45 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "idle output current at 0.9 V (up = dn = 0)",
+   "value": 3.9273074e-07,
+   "unit": "nA",
+   "lo": null,
+   "hi": 50,
+   "cond": "tt, code 2",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "static phase offset from CP (max |\u00b7|)",
+   "value": 18.394199999999998,
+   "unit": "ps",
+   "lo": null,
+   "hi": 50,
+   "cond": "tt, code 2, vctrl 0.5\u20131.3 V",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

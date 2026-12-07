@@ -1,0 +1,180 @@
+{
+ "module": "tx_cml",
+ "title": "TX CML driver (tx_cml)",
+ "passed": true,
+ "run": "2026-12-07 21:39",
+ "elapsed_s": 149.5803883075714,
+ "headline": "tx_eyes",
+ "metrics": [
+  {
+   "name": "far-end eye height, TX_SWING 0",
+   "value": 196.74883823176583,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "far-end swing (p-p, diff), TX_SWING 0",
+   "value": 197.418693428,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "supply current, TX_SWING 0",
+   "value": 4.14791,
+   "unit": "mA",
+   "lo": null,
+   "hi": 10,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "far-end eye height, TX_SWING 1",
+   "value": 261.62114159108717,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "far-end swing (p-p, diff), TX_SWING 1",
+   "value": 263.08408018,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "supply current, TX_SWING 1",
+   "value": 5.33202,
+   "unit": "mA",
+   "lo": null,
+   "hi": 10,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "far-end eye height, TX_SWING 2",
+   "value": 323.94023532961774,
+   "unit": "mV",
+   "lo": 100,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "far-end swing (p-p, diff), TX_SWING 2",
+   "value": 326.2728408,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "supply current, TX_SWING 2",
+   "value": 6.459020000000001,
+   "unit": "mA",
+   "lo": null,
+   "hi": 10,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "far-end eye height, TX_SWING 3",
+   "value": 380.7534357274588,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "far-end swing (p-p, diff), TX_SWING 3",
+   "value": 383.97192674,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "supply current, TX_SWING 3",
+   "value": 7.47813,
+   "unit": "mA",
+   "lo": null,
+   "hi": 10,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "far-end eye width, TX_SWING 2",
+   "value": 0.9748743718592966,
+   "unit": "UI",
+   "lo": 0.75,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "eye height at the TX pin, TX_SWING 2",
+   "value": 328.23190398572433,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "note": ""
+  },
+  {
+   "name": "worst far-end eye height over corners, TX_SWING 2",
+   "value": 258.27297705615376,
+   "unit": "mV",
+   "lo": 100,
+   "hi": null,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "worst far-end eye width over corners, TX_SWING 2",
+   "value": 0.9648241206030149,
+   "unit": "UI",
+   "lo": 0.7,
+   "hi": null,
+   "cond": "15 corners",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "supply current, en = 0 (excl. iref)",
+   "value": 0.00019999999999874448,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}
