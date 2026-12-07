@@ -2,18 +2,33 @@
  "module": "rx_la",
  "title": "RX limiting amplifier (rx_la)",
  "passed": true,
- "run": "2026-12-07 21:41",
- "elapsed_s": 134.68196415901184,
+ "run": "2026-12-07 23:11",
+ "elapsed_s": 135.39961552619934,
  "headline": "la_sensitivity",
+ "summary": "AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 \u03a9 termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../../analog/xschem/gen/serdes_rx.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "la_ac",
+   "caption": "Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop.",
+   "title": "Limiting amplifier small-signal gain (incl. pad path)"
+  },
+  {
+   "name": "la_sensitivity",
+   "caption": "Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target.",
+   "title": "Output edge jitter vs. input (tt)"
+  }
+ ],
  "metrics": [
   {
    "name": "mid-band gain (min over corners)",
-   "value": 37.2511157,
+   "value": 36.7004723,
    "unit": "dB",
    "lo": 35,
    "hi": null,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -24,16 +39,18 @@
    "hi": null,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "lower \u22123 dB frequency (max over corners)",
-   "value": 3.6840315,
+   "value": 5.22279539,
    "unit": "MHz",
    "lo": null,
    "hi": 15,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -44,46 +61,51 @@
    "hi": 0,
    "cond": "tt, 92 chips",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "edge jitter p-p at 25 mV",
-   "value": 0.10745244920989266,
+   "value": 0.09811076015622085,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.3f}",
    "note": ""
   },
   {
    "name": "edge jitter p-p at 800 mV",
-   "value": 0.07441232721177815,
+   "value": 0.07445807654618257,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.3f}",
    "note": ""
   },
   {
    "name": "latency pin \u2192 out",
-   "value": 0.75,
+   "value": 0.76,
    "unit": "ns",
    "lo": null,
    "hi": null,
    "cond": "tt, 200 mV",
    "ok": null,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
    "name": "supply current",
-   "value": 0.673257,
+   "value": 0.7017720000000001,
    "unit": "mA",
    "lo": null,
    "hi": 3,
    "cond": "tt, incl. iref",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -94,6 +116,7 @@
    "hi": 25,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -104,16 +127,18 @@
    "hi": 0,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "edge jitter p-p at 25 mV, worst corner",
-   "value": 0.12492640176320359,
+   "value": 0.11663995872408862,
    "unit": "UI",
    "lo": null,
    "hi": 0.25,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.3f}",
    "note": ""
   }
  ]

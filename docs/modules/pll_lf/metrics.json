@@ -2,9 +2,30 @@
  "module": "pll_lf",
  "title": "PLL loop filter and loop dynamics (pll_lf)",
  "passed": true,
- "run": "2026-12-07 21:24",
- "elapsed_s": 185.08520555496216,
+ "run": "2026-12-07 22:54",
+ "elapsed_s": 205.44546627998352,
  "headline": "lf_bode",
+ "summary": "Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capacitor) to ground, with C2 (MIM) directly on vctrl. Sized for a ~2 MHz loop bandwidth and ~60\u00b0 phase margin at the default 40 \u00b5A pump current. The loop analysis uses the *measured* filter impedance, the VCO gain from [pll_vco](pll_vco.md) and the pump currents from [pll_cp](pll_cp.md). Schematic: [`analog/xschem/pll_lf.sch`](../../analog/xschem/pll_lf.sch).",
+ "notes": [
+  "### Component values (tt)\n- R \u2248 0.5 k\u03a9 (real part of Z at 50 MHz), C1 + C2 \u2248 17.3 pF at 0.9 V\n- Loop inputs: Kvco = 157 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.3, 77.8 \u00b5A (pll_cp), N = 10, f_ref = 24 MHz."
+ ],
+ "figures": [
+  {
+   "name": "lf_cv",
+   "caption": "The thin-oxide MOS capacitor only has its full value in inversion: below ~0.6 V the capacitance (and so the loop zero) moves. The auto-trimmed lock point stays in 0.7\u20131.1 V.",
+   "title": "Loop-filter capacitance vs. bias (MOS C1)"
+  },
+  {
+   "name": "lf_bode",
+   "caption": "Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/\u03c0.",
+   "title": "Loop gain with the measured filter (tt), Kvco 157 MHz/V, N = 10"
+  },
+  {
+   "name": "lf_closed",
+   "caption": "Closed-loop response: peaking reflects the phase margin; the bandwidth sets lock time and how much VCO noise the loop removes.",
+   "title": "Closed-loop transfer (reference phase \u2192 VCO phase / N)"
+  }
+ ],
  "metrics": [
   {
    "name": "C1 + C2 at vctrl 0.9 V",
@@ -14,6 +35,7 @@
    "hi": 22,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -24,6 +46,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -34,6 +57,7 @@
    "hi": 2.4,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -44,6 +68,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -54,6 +79,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -64,6 +90,7 @@
    "hi": null,
    "cond": "tt, fc 0.57 MHz",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -74,6 +101,7 @@
    "hi": null,
    "cond": "tt, fc 0.95 MHz",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -84,6 +112,7 @@
    "hi": null,
    "cond": "tt, fc 3.11 MHz",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -94,6 +123,7 @@
    "hi": 4.0,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": "f_ref/6: below the sampled-loop limit (~f_ref/\u03c0) with margin; code 3 is for fast acquisition"
   },
   {
@@ -104,6 +134,7 @@
    "hi": null,
    "cond": "fs 85\u00b0C 1.62 V, Kvco \u00d70.7",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -114,6 +145,7 @@
    "hi": null,
    "cond": "corners \u00d7 Kvco \u00b130 %",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   }
  ]

@@ -111,6 +111,29 @@ class Deck:
         self.name, self.text, self.tag = name, text, tag
 
 
+def check_deck(text):
+    """ngspice instance names are case-insensitive: 'VD' and 'Vd' collide ('device already exists').
+    Raise a clear error for top-level duplicates instead of a failed simulation."""
+    seen, depth, control = {}, 0, False
+    for line in text.splitlines():
+        t = line.strip()
+        low = t.lower()
+        if low.startswith('.control'):
+            control = True
+        elif low.startswith('.endc'):
+            control = False
+        elif low.startswith('.subckt'):
+            depth += 1
+        elif low.startswith('.ends'):
+            depth -= 1
+        elif not control and depth == 0 and t and t[0].isalpha():
+            name = t.split()[0]
+            if name.lower() in seen:
+                raise ValueError(f'deck has two instances named {seen[name.lower()]!r} and {name!r} '
+                                 '(ngspice names are case-insensitive)')
+            seen[name.lower()] = name
+
+
 def _run_one(group, d, threads):
     wd = os.path.join(BUILD, group, d.name)
     for _ in range(5):          # the host mount (Colima) can lag a concurrent mkdir / rm
@@ -124,6 +147,7 @@ def _run_one(group, d, threads):
         init = re.sub(r'set num_threads=\d+', f'set num_threads={threads}', fh.read())
     with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
         fh.write(init)
+    check_deck(d.text)
     with open(os.path.join(wd, 'deck.spice'), 'w') as fh:
         fh.write(d.text)
     p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=wd, capture_output=True, text=True)

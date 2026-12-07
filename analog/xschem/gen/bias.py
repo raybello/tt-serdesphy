@@ -32,6 +32,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
 from xsch import Sch, inv, mim, mos, poly_r, ports, write_symbol, value_notes
 
+# tt-serdesphy change: low-Vt PMOS in the reference, its OTA and the output mirrors. With standard pfets
+# (|Vt| ~1.1-1.2 V cold) the regulating NMOS and the OTA lose all headroom at -40 C / 1.62 V and the output
+# falls ~40 % (docs/modules/bias.md); ook-asic-radio only needed 10-50 C / 1.71-1.89 V.
+PVT = 'lvt'
+
 XDIR = os.path.normpath(os.path.join(HERE, '..'))
 BIAS_PARAMS = {'rref': '10k', 'rdiv': '200k', 'rtail': '250k', 'wpu': 2, 'cc': '1p'}
 OUTS = (('ib_chain', 60), ('ib_det', 2), ('ib_comp', 1))
@@ -77,7 +82,7 @@ def bias_gen():
     s.bus(rd[2].pin('M'), m.pin('D'), [(-850, -120)])
     s.label((-850, -120), 'dsw')
     # OTA tail bias: PMOS diode Mpb fed through rtail (+ en switch) to VSS
-    mpb = mos(s, 'p', 80, -500, W=4, L=1, name='Mpb', body='VDD')
+    mpb = mos(s, 'p', 80, -500, W=4, L=1, name='Mpb', body='VDD', vt=PVT)
     r = poly_r(s, 100, -350, 'rtail', 'xhigh', '0p35', name='Rtail')
     s.connect(r, B='VSS')
     m = mos(s, 'n', 80, -200, W=1, L=0.15, name='Mtsw', body='VSS')
@@ -87,13 +92,13 @@ def bias_gen():
     s.bus(r.pin('M'), m.pin('D'), [(100, -270)])
     s.label((100, -270), 'tsw', right=True)
     vdd.append(mpb.pin('S')); vss.append(m.pin('S'))
-    mpt = mos(s, 'p', -280, -500, W=4, L=1, name='Mpt', body='VDD', flip=1)
+    mpt = mos(s, 'p', -280, -500, W=4, L=1, name='Mpt', body='VDD', vt=PVT, flip=1)
     s.bus(mpt.pin('G'), mpb.pin('G'), [(0, -500)])
     s.route((100, -440), (0, -440), (0, -500))
     vdd.append(mpt.pin('S'))
     # PMOS input pair: M1 gate vref (diode side), M2 gate x (output side)
-    m1 = mos(s, 'p', -420, -350, W=4, L=1, name='M1', body='VDD')
-    m2 = mos(s, 'p', -180, -350, W=4, L=1, name='M2', body='VDD', flip=1)
+    m1 = mos(s, 'p', -420, -350, W=4, L=1, name='M1', body='VDD', vt=PVT)
+    m2 = mos(s, 'p', -180, -350, W=4, L=1, name='M2', body='VDD', vt=PVT, flip=1)
     s.route((-480, -280), m1.pin('G'), vfirst=True)
     s.label(m2.pin('G'), 'x', right=True)
     s.route(m1.pin('S'), (-400, -420))
@@ -130,7 +135,7 @@ def bias_gen():
     s.bus(rr[0].pin('M'), rr[1].pin('P'), [(500, -90)])
     s.label((500, -90), 'xr', right=True)
     vss.append(rr[1].pin('M'))
-    mpr = mos(s, 'p', 520, -500, W="'wpu'", L=1, mult=NREF, name='Mpr', body='VDD', flip=1)
+    mpr = mos(s, 'p', 520, -500, W="'wpu'", L=1, mult=NREF, name='Mpr', body='VDD', vt=PVT, flip=1)
     mpu = mos(s, 'p', 280, -450, W=1, L=0.15, name='Mpu', body='VDD')    # en = 0: mirror gate to VDD
     s.label(mpu.pin('G'), 'en')
     s.bus(mpr.pin('D'), mn.pin('D'), [(500, -400)])
@@ -141,7 +146,7 @@ def bias_gen():
     gates = [(600, -500)]
     for i, (out, k) in enumerate(OUTS):
         x = 700 + i * 200
-        p = mos(s, 'p', x - 20, -500, W="'wpu'", L=1, mult=k, name=f'Mo_{out}', body='VDD')
+        p = mos(s, 'p', x - 20, -500, W="'wpu'", L=1, mult=k, name=f'Mo_{out}', body='VDD', vt=PVT)
         if i == 0:
             gates.append(p.pin('G'))
         else:
@@ -151,7 +156,7 @@ def bias_gen():
         vdd.append(p.pin('S'))
     s.bus(mpr.pin('G'), gates[-1], gates[:-1])
     # the layout's mirror array has dummy fingers at its row ends (all terminals on VDD)
-    p = mos(s, 'p', 1280, -500, W="'wpu'", L=1, mult=NDUM, name='Mdum', body='VDD')
+    p = mos(s, 'p', 1280, -500, W="'wpu'", L=1, mult=NDUM, name='Mdum', body='VDD', vt=PVT)
     s.connect(p, D='VDD', G='VDD')
     vdd.append(p.pin('S'))
     s.rail(YV, XL, 1300, vdd, 'VDD', port=True)

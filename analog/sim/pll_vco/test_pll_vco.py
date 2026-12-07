@@ -144,7 +144,7 @@ def run(r):
     r.metric('Kvco at lock point', kl, 'MHz/V', 50, 300, 'trim 8, tt 27 °C 1.80 V', fmt='{:.0f}')
 
     # ---- 3. PVT coverage: every corner, codes 0/4/8/12/15, iref nominal and +-20 %
-    pvt = [(c, ir) for c in sk.PVT_FULL for ir in (IREF,)] + [(nom, IREF * 0.8), (nom, IREF * 1.2)]
+    pvt = [(c, ir) for c in sk.PVT_FULL for ir in (IREF,)] + [(nom, IREF * 0.7), (nom, IREF * 1.3)]  # the bias spread (bias.md)
     codes = [0, 3, 6, 9, 12, 15]
     res = sweep('pll_vco/pvt', [((c, code, ir), c, code, ir) for c, ir in pvt for code in codes], VCS_PVT)
     rows = []
@@ -179,11 +179,11 @@ def run(r):
     ax.plot([], [], 'k_', label='trim 9, vctrl 0.9 V')
     ax.vlines([], 0, 0, color='tab:green', lw=4, label='240 MHz lockable with ≥ 0.1 V vctrl margin')
     ax.legend(loc='upper right')
-    r.figure(fig, 'vco_pvt_coverage', 'Tuning span at all 45 process/temperature/supply corners plus ±20 % bias current. '
+    r.figure(fig, 'vco_pvt_coverage', 'Tuning span at all 45 process/temperature/supply corners plus ±30 % bias current (the bias generator\'s spread). '
              'Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare.')
     r.metric('worst-case lock margin over PVT', worst['margin'], 'V', 0.1, None, labels[rows.index(worst)], fmt='{:.2f}')
     r.metric('corners lockable at 240 MHz', sum(q['margin'] >= 0.1 for q in rows), f'of {len(rows)}', len(rows), None,
-             '45 PVT + iref ±20 %', fmt='{:.0f}')
+             '45 PVT + iref ±30 %', fmt='{:.0f}')
     # trim-code map
     fig, ax = plt.subplots(figsize=(8, 3.6))
     tv = [(t, v) for t in sk.TEMPS for v in sk.SUPPLIES]
@@ -286,7 +286,7 @@ def run(r):
     r.metric('supply current, en = 0 (excl. iref)', (-row['ivd'] - IREF) * 1e6, 'µA', None, 1.0, 'tt 27 °C', fmt='{:.2f}')
 
     r.text('### Notes\n'
-           '- Ideal 10 µA `iref`; the bias generator\'s spread is covered by the ±20 % columns of the coverage plot.\n'
+           '- Ideal 10 µA `iref`; the bias generator\'s spread (7–13 µA, bias.md) is covered by the ±30 % columns of the coverage plot.\n'
            '- Phase outputs are loaded with 5 fF each; layout parasitics will lower all frequencies '
            '(re-run with `--pex` once the layout exists).\n'
            '- Rising-edge order for the CDR: ph0, ~ph1, ph2, ~ph3, ph4, ~ph0, ph1, ~ph2, ph3, ~ph4.')

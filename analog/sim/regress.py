@@ -27,7 +27,7 @@ BEGIN, END = '<!-- AUTO:analog-status BEGIN -->', '<!-- AUTO:analog-status END -
 
 # documentation order (signal flow); modules not listed sort after these
 ORDER = ['bias', 'pll_vco', 'pll_pfd', 'pll_cp', 'pll_lf', 'pll_div', 'pll_loop', 'tx_cml', 'rx_la', 'rx_samplers',
-         'debug_mux']
+         'debug_mux', 'pll_jitter', 'mismatch']
 
 
 # headline metrics per module for the docs/info.md table (first three spec'd metrics otherwise)

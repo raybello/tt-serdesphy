@@ -2,9 +2,23 @@
  "module": "pll_div",
  "title": "PLL feedback divider \u00f710 (pll_div)",
  "passed": true,
- "run": "2026-12-07 21:26",
- "elapsed_s": 147.12540769577026,
+ "run": "2026-12-07 22:57",
+ "elapsed_s": 158.37366604804993,
  "headline": "div_waveform",
+ "summary": "Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into the first input): divides the VCO by exactly 10 with a 50 % duty output and recovers from reset in one count. Schematic: [`analog/xschem/pll_div.sch`](../../analog/xschem/pll_div.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "div_waveform",
+   "caption": "Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, high for five.",
+   "title": "\u00f710 at 240 MHz (tt): ratio 10.000, duty 50.0 %"
+  },
+  {
+   "name": "div_fmax",
+   "caption": "Measured division ratio as the clock speeds up. The counter must divide by exactly 10 beyond the VCO's highest frequency at the slowest corner.",
+   "title": "Divider ratio vs. clock frequency"
+  }
+ ],
  "metrics": [
   {
    "name": "division ratio at 240 MHz",
@@ -14,6 +28,7 @@
    "hi": 10.01,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.3f}",
    "note": ""
   },
   {
@@ -24,6 +39,7 @@
    "hi": 52,
    "cond": "tt, 240 MHz",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -34,6 +50,7 @@
    "hi": null,
    "cond": "ss 85 \u00b0C / ss \u221240 \u00b0C 1.62 V",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   }
  ]

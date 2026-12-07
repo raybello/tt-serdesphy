@@ -2,9 +2,33 @@
  "module": "pll_cp",
  "title": "PLL charge pump (pll_cp)",
  "passed": true,
- "run": "2026-12-07 21:21",
- "elapsed_s": 176.86811137199402,
+ "run": "2026-12-07 22:51",
+ "elapsed_s": 187.14898300170898,
  "headline": "cp_currents",
+ "summary": "Current-steering charge pump with 10 / 20 / 40 / 80 \u00b5A settings (`CP_CURRENT`, thermometer `isel[2:0]`). The down current comes from switched NMOS mirror legs, the up current from an identical replica set mirrored 1:1 through a PMOS diode; idle current is steered into a dummy node that a unity-gain buffer (complementary low-Vt OTAs) holds at vctrl, so the sources never switch off and switching causes no charge sharing. Schematic: [`analog/xschem/pll_cp.sch`](../../analog/xschem/pll_cp.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "cp_currents",
+   "caption": "Up (solid) and down (dashed) currents for every CP_CURRENT code. The flat region must cover the VCO's control range (blue).",
+   "title": "Charge-pump currents vs. output voltage (tt, 27 \u00b0C, 1.80 V)"
+  },
+  {
+   "name": "cp_mismatch",
+   "caption": "Mismatch between up and down currents. In lock, mismatch is cancelled by a static phase offset and leaks a reference spur onto vctrl, so it is kept small over the control range.",
+   "title": "Up/down current mismatch (tt)"
+  },
+  {
+   "name": "cp_pvt",
+   "caption": "Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it.",
+   "title": "Code 2 (40 \u00b5A) across PVT, ideal 10 \u00b5A reference"
+  },
+  {
+   "name": "cp_charge",
+   "caption": "Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback.",
+   "title": "Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt"
+  }
+ ],
  "metrics": [
   {
    "name": "I_up at 0.9 V, code 0",
@@ -14,6 +38,7 @@
    "hi": 11.000000000000002,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -24,6 +49,7 @@
    "hi": 11.000000000000002,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -34,6 +60,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -44,6 +71,7 @@
    "hi": 22.000000000000004,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -54,6 +82,7 @@
    "hi": 22.000000000000004,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -64,6 +93,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -74,6 +104,7 @@
    "hi": 44.00000000000001,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -84,6 +115,7 @@
    "hi": 44.00000000000001,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -94,6 +126,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -104,6 +137,7 @@
    "hi": 0.5,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -114,6 +148,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -124,6 +159,7 @@
    "hi": 88.00000000000001,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -134,6 +170,7 @@
    "hi": 88.00000000000001,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -144,6 +181,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -154,6 +192,7 @@
    "hi": 5,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -164,6 +203,7 @@
    "hi": 10,
    "cond": "45 corners",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -174,6 +214,7 @@
    "hi": null,
    "cond": "45 corners",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -184,6 +225,7 @@
    "hi": null,
    "cond": "45 corners",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -194,6 +236,7 @@
    "hi": 44,
    "cond": "45 corners",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -204,6 +247,7 @@
    "hi": 50,
    "cond": "tt, code 2",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -214,6 +258,7 @@
    "hi": 50,
    "cond": "tt, code 2, vctrl 0.5\u20131.3 V",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   }
  ]

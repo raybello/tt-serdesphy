@@ -2,9 +2,45 @@
  "module": "pll_vco",
  "title": "PLL VCO (pll_vco)",
  "passed": true,
- "run": "2026-12-07 21:11",
- "elapsed_s": 1199.4160859584808,
+ "run": "2026-12-07 22:40",
+ "elapsed_s": 1292.891129732132,
  "headline": "vco_tuning",
+ "summary": "5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V\u2192I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../../analog/xschem/gen/pll_vco.py).",
+ "notes": [
+  "### Notes\n- Ideal 10 \u00b5A `iref`; the bias generator's spread is covered by the \u00b120 % columns of the coverage plot.\n- Phase outputs are loaded with 5 fF each; layout parasitics will lower all frequencies (re-run with `--pex` once the layout exists).\n- Rising-edge order for the CDR: ph0, ~ph1, ph2, ~ph3, ph4, ~ph0, ph1, ~ph2, ph3, ~ph4."
+ ],
+ "figures": [
+  {
+   "name": "vco_tuning",
+   "caption": "Frequency vs. vctrl for every VCO_TRIM code at the nominal corner. The red band is the required PLL output; the blue band the charge pump's linear output range. Trim 8 crosses 240 MHz near mid-range, so the loop has headroom both ways.",
+   "title": "VCO tuning curves, all trim codes (tt, 27 \u00b0C, 1.80 V)"
+  },
+  {
+   "name": "vco_kvco",
+   "caption": "Kvco = df/dvctrl. The PLL loop filter is sized for the value at the lock point; the spread across codes and vctrl sets the loop-bandwidth variation.",
+   "title": "VCO gain vs. vctrl (tt, 27 \u00b0C, 1.80 V)"
+  },
+  {
+   "name": "vco_pvt_coverage",
+   "caption": "Tuning span at all 45 process/temperature/supply corners plus \u00b120 % bias current. Green: some trim code puts the 240 MHz lock point inside the charge-pump range with \u2265 0.1 V to spare.",
+   "title": "VCO coverage at every PVT corner (bar: trim 0 @ min vctrl \u2026 trim 15 @ max vctrl)"
+  },
+  {
+   "name": "vco_trim_map",
+   "caption": "The trim code (from 0/3/6/9/12/15) that centres the 240 MHz lock point in the vctrl window. The digital auto-trim must reach this spread; firmware can also set it over I\u00b2C.",
+   "title": "Best VCO_TRIM code for 240 MHz per corner (auto-trim result)"
+  },
+  {
+   "name": "vco_phases",
+   "caption": "Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within \u00b10.05 UI of k\u00b7T/10; the falling-edge (complement) phases carry the taps' duty error.",
+   "title": "VCO taps at the lock point (240.1 MHz, tt)"
+  },
+  {
+   "name": "vco_supply",
+   "caption": "Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be.",
+   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.92 V)"
+  }
+ ],
  "metrics": [
   {
    "name": "f at trim 8, vctrl 0.9 V",
@@ -14,6 +50,7 @@
    "hi": 265,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -24,6 +61,7 @@
    "hi": 1.2,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -34,6 +72,7 @@
    "hi": 200,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -44,6 +83,7 @@
    "hi": null,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -54,6 +94,7 @@
    "hi": null,
    "cond": "vctrl 0.9 V",
    "ok": null,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -64,6 +105,7 @@
    "hi": null,
    "cond": "all codes",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -74,6 +116,7 @@
    "hi": null,
    "cond": "trim 8, vctrl window",
    "ok": true,
+   "fmt": "{:.3g}",
    "note": ""
   },
   {
@@ -84,6 +127,7 @@
    "hi": 300,
    "cond": "trim 8, tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -94,6 +138,7 @@
    "hi": null,
    "cond": "ss -40\u00b0 1.62",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -104,6 +149,7 @@
    "hi": null,
    "cond": "45 PVT + iref \u00b120 %",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -114,6 +160,7 @@
    "hi": 0.05,
    "cond": "tt, lock point",
    "ok": true,
+   "fmt": "{:.3f}",
    "note": "sampling-point error for the CDR"
   },
   {
@@ -124,6 +171,7 @@
    "hi": null,
    "cond": "tt, lock point",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": "complements inherit the tap duty error"
   },
   {
@@ -134,6 +182,7 @@
    "hi": null,
    "cond": "tt, lock point",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -144,6 +193,7 @@
    "hi": 55,
    "cond": "tt, lock point",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -154,6 +204,7 @@
    "hi": 55,
    "cond": "tt, lock point",
    "ok": true,
+   "fmt": "{:.1f}",
    "note": ""
   },
   {
@@ -164,6 +215,7 @@
    "hi": 200,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -174,6 +226,7 @@
    "hi": 1.5,
    "cond": "tt 27 \u00b0C, around 1.80 V",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -184,6 +237,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -194,6 +248,7 @@
    "hi": 1.0,
    "cond": "tt 27 \u00b0C",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   }
  ]

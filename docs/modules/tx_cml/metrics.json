@@ -2,9 +2,28 @@
  "module": "tx_cml",
  "title": "TX CML driver (tx_cml)",
  "passed": true,
- "run": "2026-12-07 21:39",
- "elapsed_s": 149.5803883075714,
+ "run": "2026-12-07 23:09",
+ "elapsed_s": 149.82981157302856,
  "headline": "tx_eyes",
+ "summary": "CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched rail-to-rail by std-cell pre-drivers, poly load resistors to VDDPWR as back-termination, programmable tail current (`TX_SWING`: 4.0 / 5.3 / 6.7 / 8.0 mA). The link model is the TT analog pad path at both ends ([`pad_model`](../../analog/xschem/pad_model.sch) from ook-asic-radio: 3.3 V transmission gate, 50 \u03a9, 5 pF, 1 nH), 5 cm of 50 \u03a9 line, a 100 \u03a9 differential termination on the board at the receiver's pins, and the receiver's high-impedance input behind its own pad path. Schematic: [`analog/xschem/tx_cml.sch`](../../analog/xschem/tx_cml.sch), generator [`serdes_tx.py`](../../analog/xschem/gen/serdes_tx.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "tx_eyes",
+   "caption": "Differential eye at the receiving chip's core node for each swing code, after both TT pad paths and the board line. The red arrow marks the vertical opening at the best sampling phase.",
+   "title": "Far-end eye at 240 Mbps (PRBS-7 Manchester, tt): TX pads \u2192 5 cm line \u2192 100 \u03a9 at RX pins \u2192 RX pads"
+  },
+  {
+   "name": "tx_link",
+   "caption": "The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives.",
+   "title": "Signal along the link, TX_SWING 2 (tt)"
+  },
+  {
+   "name": "tx_pvt",
+   "caption": "Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes.",
+   "title": "Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI)"
+  }
+ ],
  "metrics": [
   {
    "name": "far-end eye height, TX_SWING 0",
@@ -14,6 +33,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -24,6 +44,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -34,6 +55,7 @@
    "hi": 10,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -44,6 +66,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -54,6 +77,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -64,6 +88,7 @@
    "hi": 10,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -74,6 +99,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -84,6 +110,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -94,6 +121,7 @@
    "hi": 10,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -104,6 +132,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -114,6 +143,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -124,6 +154,7 @@
    "hi": 10,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -134,6 +165,7 @@
    "hi": null,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -144,6 +176,7 @@
    "hi": null,
    "cond": "tt",
    "ok": null,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -154,6 +187,7 @@
    "hi": null,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.0f}",
    "note": ""
   },
   {
@@ -164,6 +198,7 @@
    "hi": null,
    "cond": "15 corners",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   },
   {
@@ -174,6 +209,7 @@
    "hi": 5,
    "cond": "tt",
    "ok": true,
+   "fmt": "{:.2f}",
    "note": ""
   }
  ]

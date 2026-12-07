@@ -1,0 +1,128 @@
+{
+ "module": "bias",
+ "title": "Bias generator and distribution (serdes_bias)",
+ "passed": false,
+ "run": "2026-12-07 23:18",
+ "elapsed_s": 233.66812992095947,
+ "headline": "bias_pvt",
+ "summary": "ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly reference, enable-gated) supplies 60 \u00b5A, which an NMOS/PMOS mirror pair splits into five 10 \u00b5A outputs: VCO, charge pump, RX amplifier, TX driver and a spare. Because the reference is a poly resistor, the corners here combine MOS and resistor corners (`hh`/`ll`). Schematic: [`analog/xschem/serdes_bias.sch`](../../analog/xschem/serdes_bias.sch), generator [`serdes_misc.py`](../../analog/xschem/gen/serdes_misc.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "bias_pvt",
+   "caption": "Mean output current at every corner. The reference is VDD/3 across a poly resistor, so the resistor corners (hh/ll) and the supply move it; the VCO trim calibration and the PLL loop absorb this spread.",
+   "title": "Bias output current across process (MOS + resistor) / temperature / supply"
+  },
+  {
+   "name": "bias_compliance",
+   "caption": "One output's current vs. the voltage at its load. The blocks' NMOS diode inputs sit at 0.5\u20130.9 V, well inside the flat region.",
+   "title": "Output compliance (iref_vco, tt)"
+  },
+  {
+   "name": "bias_powerup",
+   "caption": "The reference has no zero-current state to get stuck in: the output follows the supply ramp and settles as soon as VDD is up.",
+   "title": "Power-up: VDD and en ramp 0 \u2192 1.8 V in 10 \u00b5s (tt)"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "output current (tt, 27 \u00b0C, 1.80 V)",
+   "value": 9.63518,
+   "unit": "\u00b5A",
+   "lo": 9,
+   "hi": 11,
+   "cond": "mean of 5 outputs",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "output-to-output spread",
+   "value": 0.0,
+   "unit": "%",
+   "lo": null,
+   "hi": 2,
+   "cond": "tt, systematic",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "output current min over PVT",
+   "value": 5.80416,
+   "unit": "\u00b5A",
+   "lo": 7,
+   "hi": null,
+   "cond": "63 corners incl. hh/ll",
+   "ok": false,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "output current max over PVT",
+   "value": 12.969100000000001,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 13,
+   "cond": "63 corners incl. hh/ll",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "supply current incl. 5 \u00d7 10 \u00b5A outputs",
+   "value": 236.12,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 250,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "vcm output",
+   "value": 1.20117,
+   "unit": "V",
+   "lo": 1.15,
+   "hi": 1.25,
+   "cond": "tt (2/3 VDD)",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "compliance (within 5 %) up to",
+   "value": 1.5,
+   "unit": "V",
+   "lo": 1.0,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "settled (\u00b12 %) after supply ramp start",
+   "value": 10.49,
+   "unit": "\u00b5s",
+   "lo": null,
+   "hi": 15,
+   "cond": "tt, 10 \u00b5s ramp",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "supply current, en = 0",
+   "value": 0.00035889900000000003,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 1,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  }
+ ]
+}
