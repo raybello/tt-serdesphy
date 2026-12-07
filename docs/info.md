@@ -132,7 +132,7 @@ The device operates from a single 24 MHz reference clock (CLK_REF). One PLL gene
 | Output phases | — | 10 | — | — |
 | Phase position error (vs k·T/10) | — | — | ±0.05 | UI |
 
-Simulated values for every PLL block are in the [analog status table](#12-analog-implementation-status) (transistor-level VCO: 97–341 MHz over all trim codes). The behavioral RTL model used by the UVM regression spans about 160–315 MHz (see §5.5).
+Simulated values for every PLL block are in the analog status table (§12) (transistor-level VCO: 97–341 MHz over all trim codes). The behavioral RTL model used by the UVM regression spans about 160–315 MHz (see §5.5).
 
 ### 4.2 Transmit Datapath
 
