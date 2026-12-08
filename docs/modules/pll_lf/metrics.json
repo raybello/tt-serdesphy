@@ -2,8 +2,8 @@
  "module": "pll_lf",
  "title": "PLL loop filter and loop dynamics (pll_lf)",
  "passed": true,
- "run": "2026-12-07 22:54",
- "elapsed_s": 205.44546627998352,
+ "run": "2026-12-08 01:52",
+ "elapsed_s": 205.9968180656433,
  "headline": "lf_bode",
  "summary": "Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capacitor) to ground, with C2 (MIM) directly on vctrl. Sized for a ~2 MHz loop bandwidth and ~60\u00b0 phase margin at the default 40 \u00b5A pump current. The loop analysis uses the *measured* filter impedance, the VCO gain from [pll_vco](pll_vco.md) and the pump currents from [pll_cp](pll_cp.md). Schematic: [`analog/xschem/pll_lf.sch`](../../analog/xschem/pll_lf.sch).",
  "notes": [
@@ -127,26 +127,37 @@
    "note": "f_ref/6: below the sampled-loop limit (~f_ref/\u03c0) with margin; code 3 is for fast acquisition"
   },
   {
-   "name": "worst phase margin, code 2, filter corners \u00d7 Kvco \u00b130 %",
-   "value": 57.75937343986597,
+   "name": "worst phase margin, code 2, filter corners \u00d7 Kvco \u00b130 % \u00d7 I_cp (bias \u00d70.6 \u2026 \u00d71.4)",
+   "value": 50.54161807358042,
    "unit": "\u00b0",
    "lo": 45,
    "hi": null,
-   "cond": "fs 85\u00b0C 1.62 V, Kvco \u00d70.7",
+   "cond": "fs 85\u00b0C 1.62 V, Kvco \u00d70.7, I_cp \u00d70.6",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "crossover range, code 2, same set",
-   "value": "1.24 \u2026 2.14",
+   "value": "0.82 \u2026 2.88",
    "unit": "MHz",
    "lo": null,
    "hi": null,
-   "cond": "corners \u00d7 Kvco \u00b130 %",
+   "cond": "corners \u00d7 Kvco \u00b130 % \u00d7 I_cp",
    "ok": null,
    "fmt": "{:.3g}",
    "note": ""
+  },
+  {
+   "name": "max crossover, code 2, same set",
+   "value": 2.8822088829958714,
+   "unit": "MHz",
+   "lo": null,
+   "hi": 4.0,
+   "cond": "corners \u00d7 Kvco \u00b130 % \u00d7 I_cp",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": "below the sampled-loop limit (~f_ref/\u03c0) with margin"
   }
  ]
 }

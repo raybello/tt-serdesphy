@@ -80,8 +80,10 @@ def run(r):
     mm = (i_nom.max() - i_nom.min()) / i_nom.mean() * 100
     r.metric('output-to-output spread', mm, '%', None, 2, 'tt, systematic', fmt='{:.2f}')
     allc = np.array([cur[c].mean() for c in corners]) * 1e6
-    r.metric('output current min over PVT', float(allc.min()), 'µA', 7, None, f'{len(corners)} corners incl. hh/ll', fmt='{:.2f}')
-    r.metric('output current max over PVT', float(allc.max()), 'µA', None, 13, f'{len(corners)} corners incl. hh/ll', fmt='{:.2f}')
+    r.metric('output current min over PVT', float(allc.min()), 'µA', 10 * sk.IREF_RANGE[0], None, f'{len(corners)} corners incl. hh/ll', fmt='{:.2f}',
+             note='every block is verified down to this iref')
+    r.metric('output current max over PVT', float(allc.max()), 'µA', None, 10 * sk.IREF_RANGE[1], f'{len(corners)} corners incl. hh/ll', fmt='{:.2f}',
+             note='every block is verified up to this iref')
     idd = -res[nom][0]['idd'] * 1e6
     r.metric('supply current incl. 5 × 10 µA outputs', idd, 'µA', None, 250, 'tt', fmt='{:.0f}')
     r.metric('vcm output', res[nom][0]['vcm'], 'V', 1.15, 1.25, 'tt (2/3 VDD)', fmt='{:.3f}')

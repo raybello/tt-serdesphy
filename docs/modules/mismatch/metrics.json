@@ -1,0 +1,79 @@
+{
+ "module": "mismatch",
+ "title": "Device mismatch, Monte Carlo (rx_la, pll_cp)",
+ "passed": true,
+ "run": "2026-12-08 02:13",
+ "elapsed_s": 349.5483865737915,
+ "headline": "mc_rx_la",
+ "summary": "Transistor mismatch from the sky130 `tt_mm` models (one random sample per seed): the limiting amplifier's residual offset after its offset-cancellation loop and, more to the point, whether every sample still receives the 25 mV Manchester stream without errors; and the charge pump's up/down current mismatch. Pages of the blocks: [rx_la](rx_la.md), [pll_cp](pll_cp.md).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "mc_rx_la",
+   "caption": "Left: spread of the limiting amplifier's residual offset across mismatch samples. Right: edge jitter of the received 240 Mbps Manchester stream at the 25 mV sensitivity target for each sample (green: no chip errors). Offset turns into duty-cycle distortion, so larger offsets show more jitter.",
+   "title": "RX amplifier offset after cancellation (30 samples)"
+  },
+  {
+   "name": "mc_cp",
+   "caption": "Up/down current mismatch across mismatch samples. In lock the loop cancels it with a small static phase offset; it also sets the reference-spur ripple on vctrl.",
+   "title": "Charge-pump current mismatch, 40 \u00b5A setting (30 samples)"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "samples with chip errors at 25 mV",
+   "value": 0,
+   "unit": "of 30",
+   "lo": null,
+   "hi": 0,
+   "cond": "tt_mm",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "worst edge jitter p-p at 25 mV",
+   "value": 0.12239380141149872,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.25,
+   "cond": "30 samples",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "residual output offset, \u03c3",
+   "value": 39.61392392693373,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "30 samples",
+   "ok": null,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "residual output offset, max |\u00b7|",
+   "value": 101.87000000000013,
+   "unit": "mV",
+   "lo": null,
+   "hi": null,
+   "cond": "30 samples",
+   "ok": null,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "CP mismatch |mean| + 3\u03c3",
+   "value": 5.55000212108683,
+   "unit": "%",
+   "lo": null,
+   "hi": 12,
+   "cond": "30 samples, code 2",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  }
+ ]
+}

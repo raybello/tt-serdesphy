@@ -71,7 +71,7 @@ Run everything from the repo root unless a row says `cd analog`. EDA tools run i
 | `SIM_WORKERS=2 tools/regress ...` | Limit parallel ngspice jobs (default: all container CPUs) |
 | `tools/check_datasheet` | Build the Tiny Tapeout datasheet PDF locally exactly as the `docs` action does (pandoc + Typst 0.13.1) → `build/tt/datasheet.pdf`; run after `tools/regress` changes `docs/info.md` |
 
-Runtime on 6 CPUs: the full `tools/regress` takes about an hour (`pll_vco` ~20 min for its 282-deck PVT sweep, `pll_loop` ~15 min of transistor-level lock transients); the other modules take 3–7 min each.
+Runtime on 10 CPUs: the full `tools/regress` takes about two hours (`rx_samplers` ~50 min for its sample-instant sweep, `pll_vco` ~20 min for its PVT sweep, `pll_loop` ~15 min of transistor-level lock transients); the other modules take 1–7 min each. Run a single module after changing it: `tools/regress <module>`.
 | `cd analog && ../tools/osic python3 xschem/gen/<gen>.py` | Regenerate schematics + symbols from a generator (`pll_vco.py`; OOK's `tx.py`, `bias.py`, `chain.py`, `dbg.py`, `decap.py`, `lpf.py`, `comp.py`) |
 | `cd analog && ../tools/osic bash -c 'xschem -n -s -q -o build xschem/<cell>.sch'` | Netlist a schematic to `analog/build/<cell>.spice` (grep it for `IS MISSING`) |
 | `cd analog/build && ../../tools/osic ngspice -b <deck>.spice` | Run a deck by hand (ngspice reads the `.spiceinit` that `tools/osic` copies next to it) |

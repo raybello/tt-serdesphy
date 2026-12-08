@@ -37,7 +37,7 @@ KEYS = {
     'pll_cp': ['max |mismatch| in 0.5–1.3 V, all codes', 'worst |mismatch| over PVT, code 2',
                'static phase offset from CP (max |·|)'],
     'pll_lf': ['crossover, code 2 (default)', 'phase margin, code 2',
-               'worst phase margin, code 2, filter corners × Kvco ±30 %'],
+               'worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4)'],
     'pll_div': ['division ratio at 240 MHz', 'max clock with ÷10 correct (worst corner)'],
     'pll_loop': ['lock time (±0.1 %) after reset, tt', 'lock time (±0.1 %) after reset, ss',
                  'period jitter (deterministic) RMS, tt'],

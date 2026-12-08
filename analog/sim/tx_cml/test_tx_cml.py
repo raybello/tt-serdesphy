@@ -21,7 +21,7 @@ T0 = 20e-9
 CODES = {0: (0, 0), 1: (1, 0), 2: (0, 1), 3: (1, 1)}
 
 
-def deck(corner, code, en=True):
+def deck(corner, code, en=True, iref=10e-6):
     p, temp, vdd = corner
     chips = sk.manchester(sk.prbs7(NBITS))
     tstop = T0 + len(chips) * UI
@@ -37,7 +37,7 @@ def deck(corner, code, en=True):
 {sk.netlist('pad_model')}
 .temp {temp}
 VD VDD 0 {vdd}
-Ir VDD iref 10u
+Ir VDD iref {iref:g}
 Vdat d 0 {d}
 Vdatb db 0 {db}
 Ven en 0 {vdd if en else 0}
@@ -141,6 +141,16 @@ def run(r):
              'extremes.')
     r.metric('worst far-end eye height over corners, TX_SWING 2', min(hs), 'mV', 100, None, f'{len(hs)} corners', fmt='{:.0f}')
     r.metric('worst far-end eye width over corners, TX_SWING 2', min(ws), 'UI', 0.7, None, f'{len(hs)} corners', fmt='{:.2f}')
+
+    # ---- bias current range (serdes_bias over PVT): the tail current, so the swing, follows iref
+    irefs = [10e-6 * k for k in sk.IREF_RANGE]
+    runs = sk.run_decks('tx_cml/iref', [sk.Deck(f'i{ir * 1e6:g}', deck(nom, 2, iref=ir), ir) for ir in irefs])
+    for d, wd, log in runs:
+        a = sk.wrdata(os.path.join(wd, 'w.txt'))
+        _, _, h, w, _ = sk.eye(a[:, 0], a[:, 1], UI, T0 + 8 * UI)
+        lab = f'iref {d.tag * 1e6:.0f} µA (bias ×{d.tag / 10e-6:.1f})'
+        r.metric(f'far-end eye height, TX_SWING 2, {lab}', h * 1e3, 'mV', 100, None, 'tt', fmt='{:.0f}')
+        r.metric(f'supply current, TX_SWING 2, {lab}', -sk.results(log)[0]['ivd'] * 1e3, 'mA', None, 10, 'tt', fmt='{:.2f}')
 
     # ---- disabled
     (_, wd, log), = sk.run_decks('tx_cml/off', [sk.Deck('off', deck(nom, 2, en=False))])

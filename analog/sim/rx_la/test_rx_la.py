@@ -19,7 +19,7 @@ CM = 1.4
 AMPS = [5e-3, 10e-3, 25e-3, 50e-3, 200e-3, 800e-3]
 
 
-def head(corner):
+def head(corner, iref=10e-6):
     p, temp, vdd = corner
     return f"""{sk.MODELS.format(corner=p)}
 {sk.STDCELLS}
@@ -27,7 +27,7 @@ def head(corner):
 {sk.netlist('pad_model')}
 .temp {temp}
 VD VDD 0 {vdd}
-Ir VDD iref 10u
+Ir VDD iref {iref:g}
 Ven en 0 {vdd}
 {sk.inst('Xpp', 'pad_model', pin='pinp', mod='inp', VGND='0')}
 {sk.inst('Xpn', 'pad_model', pin='pinn', mod='inn', VGND='0')}
@@ -36,9 +36,9 @@ Cout out 0 10f
 """
 
 
-def ac_deck(corner):
+def ac_deck(corner, iref=10e-6):
     return f"""* rx_la ac
-{head(corner)}
+{head(corner, iref)}
 Vp pinp 0 dc {CM} ac 0.5
 Vn pinn 0 dc {CM} ac -0.5
 .control
@@ -50,13 +50,13 @@ wrdata ac.txt vdb(x1.o3p,x1.o3n)
 """
 
 
-def tr_deck(corner, amp):
+def tr_deck(corner, amp, iref=10e-6):
     chips = sk.manchester(sk.prbs7(NBITS))
     tstop = T0 + len(chips) * UI
     vp = sk.pwl(chips, UI, 150e-12, CM - amp / 4, CM + amp / 4, T0)
     vn = sk.pwl(chips, UI, 150e-12, CM + amp / 4, CM - amp / 4, T0)
     return f"""* rx_la transient {amp * 1e3:g} mV pp diff
-{head(corner)}
+{head(corner, iref)}
 * board: 25 ohm source per side (50 ohm line into the 100 ohm board termination)
 Vp sp 0 {vp}
 Vn sn 0 {vn}
@@ -177,3 +177,23 @@ def run(r):
     r.metric('chip errors at 25 mV, worst corner', worst[0], '', None, 0, f'{len(sk.PVT_EDGES)} corners', fmt='{:.0f}')
     r.metric('edge jitter p-p at 25 mV, worst corner', worst[3] / UI, 'UI', None, 0.25, f'{len(sk.PVT_EDGES)} corners',
              fmt='{:.3f}')
+
+    # ---- bias current range (serdes_bias over PVT): gain and sensitivity at both ends, tt
+    irefs = [10e-6 * k for k in sk.IREF_RANGE]
+    runs = sk.run_decks('rx_la/iref_ac', [sk.Deck(f'i{ir * 1e6:g}', ac_deck(nom, ir), ir) for ir in irefs])
+    for d, wd, _ in runs:
+        a = sk.wrdata(os.path.join(wd, 'ac.txt'))
+        f, g = a[:, 0], a[:, 1]
+        band = np.where(g >= g.max() - 3)[0]
+        lab = f'iref {d.tag * 1e6:.0f} µA (bias ×{d.tag / 10e-6:.1f})'
+        r.metric(f'mid-band gain, {lab}', g.max(), 'dB', 35, None, 'tt', fmt='{:.1f}')
+        r.metric(f'upper −3 dB frequency, {lab}', f[band[-1]] / 1e6, 'MHz', 300, None, 'tt', fmt='{:.0f}')
+    decks = []
+    for ir in irefs:
+        txt, chips = tr_deck(nom, 25e-3, ir)
+        decks.append(sk.Deck(f'i{ir * 1e6:g}', txt, ir))
+    for d, wd, log in sk.run_decks('rx_la/iref_tran', decks):
+        e = check(wd, chips, nom[2])
+        lab = f'iref {d.tag * 1e6:.0f} µA (bias ×{d.tag / 10e-6:.1f})'
+        r.metric(f'chip errors at 25 mV, {lab}', e[0], '', None, 0, 'tt', fmt='{:.0f}')
+        r.metric(f'edge jitter p-p at 25 mV, {lab}', e[3] / UI, 'UI', None, 0.25, 'tt', fmt='{:.3f}')

@@ -11,9 +11,11 @@ Tool versions in 2026.11 (checked): xschem 3.4.8RC, ngspice 47, KLayout 0.30.14,
 
 ## One-time setup (macOS)
 
-1. Docker: Colima is in use here (`colima list`: 6 CPU / 10 GiB / 60 GiB disk). The image
-   is ~4 GB compressed and ~13 GB on disk. For tile-level PEX sims, give the VM more:
-   `colima stop && colima start --cpu 8 --memory 16 --disk 100`.
+1. Docker: Colima is in use here (`colima list`: 10 CPU / 12 GiB / 60 GiB disk). Give the VM
+   every core of the Mac (`sysctl -n hw.ncpu`): `tools/regress` runs one ngspice per container
+   CPU. Changing it restarts the VM, which stops running simulations; restart the GUI container
+   afterwards: `colima stop && colima start --cpu 10 --memory 12 && docker start tt-serdesphy-osic`.
+   The image is ~4 GB compressed and ~13 GB on disk.
 2. [XQuartz](https://www.xquartz.org/), with **Settings → Security → "Allow connections
    from network clients"** on (`defaults read org.xquartz.X11 nolisten_tcp` = 0). Quit and
    reopen XQuartz after changing it. `tools/osic-x` sets this and enables iGLX if needed.

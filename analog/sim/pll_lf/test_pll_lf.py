@@ -145,12 +145,15 @@ def run(r):
     for d, wd, _ in runs:
         f2, z2 = load_z(wd)
         for k in (0.7, 1.0, 1.3):
-            pms.append((sk.clabel(d.tag), k, *crossover(f2, loop(f2, z2, icps[2], kvco * k))))
-    worst = min(pms, key=lambda q: q[3])
-    r.metric('worst phase margin, code 2, filter corners × Kvco ±30 %', worst[3], '°', 45, None,
-             f'{worst[0]}, Kvco ×{worst[1]}', fmt='{:.0f}')
-    r.metric('crossover range, code 2, same set', f'{min(q[2] for q in pms) / 1e6:.2f} … {max(q[2] for q in pms) / 1e6:.2f}',
-             'MHz', cond='corners × Kvco ±30 %')
+            for b in (sk.IREF_RANGE[0], 1.0, sk.IREF_RANGE[1]):    # I_cp scales with the bias current
+                pms.append((sk.clabel(d.tag), k, b, *crossover(f2, loop(f2, z2, icps[2] * b, kvco * k))))
+    worst = min(pms, key=lambda q: q[4])
+    r.metric('worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4)', worst[4], '°', 45, None,
+             f'{worst[0]}, Kvco ×{worst[1]}, I_cp ×{worst[2]}', fmt='{:.0f}')
+    r.metric('crossover range, code 2, same set', f'{min(q[3] for q in pms) / 1e6:.2f} … {max(q[3] for q in pms) / 1e6:.2f}',
+             'MHz', None, None, 'corners × Kvco ±30 % × I_cp')
+    r.metric('max crossover, code 2, same set', max(q[3] for q in pms) / 1e6, 'MHz', None, FREF / 6 / 1e6,
+             'corners × Kvco ±30 % × I_cp', fmt='{:.2f}', note='below the sampled-loop limit (~f_ref/π) with margin')
     rz = abs(np.interp(5e7, f, np.real(z)))
     r.text(f'### Component values (tt)\n- R ≈ {rz / 1e3:.1f} kΩ (real part of Z at 50 MHz), C1 + C2 ≈ {c09 * 1e12:.1f} pF '
            f'at 0.9 V\n- Loop inputs: Kvco = {kvco / 1e6:.0f} MHz/V (pll_vco), I_cp = '

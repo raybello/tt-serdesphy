@@ -1,9 +1,9 @@
 {
  "module": "bias",
  "title": "Bias generator and distribution (serdes_bias)",
- "passed": false,
- "run": "2026-12-07 23:18",
- "elapsed_s": 233.66812992095947,
+ "passed": true,
+ "run": "2026-12-08 02:02",
+ "elapsed_s": 236.67969918251038,
  "headline": "bias_pvt",
  "summary": "ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly reference, enable-gated) supplies 60 \u00b5A, which an NMOS/PMOS mirror pair splits into five 10 \u00b5A outputs: VCO, charge pump, RX amplifier, TX driver and a spare. Because the reference is a poly resistor, the corners here combine MOS and resistor corners (`hh`/`ll`). Schematic: [`analog/xschem/serdes_bias.sch`](../../analog/xschem/serdes_bias.sch), generator [`serdes_misc.py`](../../analog/xschem/gen/serdes_misc.py).",
  "notes": [],
@@ -27,14 +27,14 @@
  "metrics": [
   {
    "name": "output current (tt, 27 \u00b0C, 1.80 V)",
-   "value": 9.63518,
+   "value": 8.87346,
    "unit": "\u00b5A",
-   "lo": 9,
+   "lo": 8.5,
    "hi": 11,
    "cond": "mean of 5 outputs",
    "ok": true,
    "fmt": "{:.2f}",
-   "note": ""
+   "note": "VDD/3 reference"
   },
   {
    "name": "output-to-output spread",
@@ -49,29 +49,29 @@
   },
   {
    "name": "output current min over PVT",
-   "value": 5.80416,
+   "value": 6.09071,
    "unit": "\u00b5A",
-   "lo": 7,
+   "lo": 6.0,
    "hi": null,
-   "cond": "63 corners incl. hh/ll",
-   "ok": false,
-   "fmt": "{:.2f}",
-   "note": ""
-  },
-  {
-   "name": "output current max over PVT",
-   "value": 12.969100000000001,
-   "unit": "\u00b5A",
-   "lo": null,
-   "hi": 13,
    "cond": "63 corners incl. hh/ll",
    "ok": true,
    "fmt": "{:.2f}",
-   "note": ""
+   "note": "every block is verified down to this iref"
+  },
+  {
+   "name": "output current max over PVT",
+   "value": 13.2917,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 14.0,
+   "cond": "63 corners incl. hh/ll",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": "every block is verified up to this iref"
   },
   {
    "name": "supply current incl. 5 \u00d7 10 \u00b5A outputs",
-   "value": 236.12,
+   "value": 206.476,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 250,
@@ -93,7 +93,7 @@
   },
   {
    "name": "compliance (within 5 %) up to",
-   "value": 1.5,
+   "value": 1.18,
    "unit": "V",
    "lo": 1.0,
    "hi": null,
@@ -104,7 +104,7 @@
   },
   {
    "name": "settled (\u00b12 %) after supply ramp start",
-   "value": 10.49,
+   "value": 10.35,
    "unit": "\u00b5s",
    "lo": null,
    "hi": 15,
@@ -115,7 +115,7 @@
   },
   {
    "name": "supply current, en = 0",
-   "value": 0.00035889900000000003,
+   "value": 0.00870327,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 1,

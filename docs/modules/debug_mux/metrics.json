@@ -1,0 +1,150 @@
+{
+ "module": "debug_mux",
+ "title": "Analog debug multiplexer (dbg_mux)",
+ "passed": true,
+ "run": "2026-12-08 02:03",
+ "elapsed_s": 46.049482107162476,
+ "headline": "mux_inject",
+ "summary": "Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a time to DBG_ANA (`ua[4]`), selected by `ANA_CONFIG.DBG_ANA_SEL`. The sources include the PLL's vctrl, so the mux must not disturb it: its off leakage and the charge it injects when switching are checked against the loop filter. A 220 k\u03a9 isolation resistor in front of the pin limits what a probe can draw from the selected node (a 15 pF scope at 0 V would otherwise share charge with the loop filter's 1.1 pF vctrl node and add 15 pF to it). Schematic: [`analog/xschem/dbg_mux.sch`](../../analog/xschem/dbg_mux.sch), generator [`serdes_misc.py`](../../analog/xschem/gen/serdes_misc.py).",
+ "notes": [],
+ "figures": [
+  {
+   "name": "mux_ron",
+   "caption": "On-resistance of a selected gate across the rail-to-rail signal range (NMOS conducts low, PMOS high). It is small next to the 220 k\u03a9 isolation resistor that follows it.",
+   "title": "Transmission-gate on-resistance vs. signal level"
+  },
+  {
+   "name": "mux_inject",
+   "caption": "The loop filter node when the mux connects it to an idle probed pin (rests at ~0.2 V) and later disconnects it. The isolation resistor limits the current drawn from vctrl to a few \u00b5A, a small fraction of the 40 \u00b5A charge-pump current, so in the running PLL the loop supplies it with a small, temporary phase shift. Here no PLL holds vctrl, so it drifts as the probe charges.",
+   "title": "Selecting vctrl onto DBG_ANA, idle pin with a 15 pF probe (tt, no PLL)"
+  },
+  {
+   "name": "mux_bw",
+   "caption": "Bandwidth from a node with the loop filter's source resistance to a scope: enough to watch DC levels and slow trends (vctrl drift with temperature, the bias), not the lock transient or the 24 MHz ripple.",
+   "title": "Source (18 k\u03a9) \u2192 mux \u2192 pad \u2192 1 M\u03a9 \u2225 15 pF probe"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "gate on-resistance, max over 0\u20131.8 V",
+   "value": 5.699404828949095,
+   "unit": "k\u03a9",
+   "lo": null,
+   "hi": 10,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": "in series with the 220 k\u03a9 isolation resistor"
+  },
+  {
+   "name": "gate on-resistance, worst corner",
+   "value": 10.708684628087353,
+   "unit": "k\u03a9",
+   "lo": null,
+   "hi": 20,
+   "cond": "ss 85 \u00b0C / ff \u221240 \u00b0C",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "channel resistance in \u2192 pin, tt",
+   "value": 221.43263908354828,
+   "unit": "k\u03a9",
+   "lo": 180,
+   "hi": 280,
+   "cond": "gate + isolation resistor",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "channel resistance range over corners",
+   "value": "220 \u2026 230",
+   "unit": "k\u03a9",
+   "lo": null,
+   "hi": null,
+   "cond": "tt / ss 85 \u00b0C / ff \u221240 \u00b0C",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "off leakage into vctrl, tt 27 \u00b0C",
+   "value": 39.7613,
+   "unit": "pA",
+   "lo": null,
+   "hi": 100,
+   "cond": "pin at 0 or 1.8 V",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "off leakage into vctrl, ff 85 \u00b0C",
+   "value": 0.387697,
+   "unit": "nA",
+   "lo": null,
+   "hi": 10,
+   "cond": "pin at 0 or 1.8 V",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "leakage / charge-pump current (40 \u00b5A)",
+   "value": 9.692424999999998,
+   "unit": "ppm",
+   "lo": null,
+   "hi": 250,
+   "cond": "ff 85 \u00b0C: static phase shift",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "current drawn from vctrl after select (idle pin), max",
+   "value": 3.0852843500000002,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt, 15 pF probe",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": "\u2264 I_cp / 8 (pin at 0 V: 0.9 V / 230 k\u03a9 \u2248 3.9 \u00b5A): < 45\u00b0 transient phase error in lock"
+  },
+  {
+   "name": "vctrl step on select (charge injection, probe settled at vctrl)",
+   "value": 1.5405919999998963,
+   "unit": "mV",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "vctrl step on deselect (charge injection)",
+   "value": 1.8697829999999582,
+   "unit": "mV",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "bandwidth to a probed pin",
+   "value": 39.810717100000005,
+   "unit": "kHz",
+   "lo": 20,
+   "hi": null,
+   "cond": "tt, 18 k\u03a9 source, 15 pF probe",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": "DC and slow trends (bias, vctrl after lock); not the loop transient"
+  }
+ ]
+}

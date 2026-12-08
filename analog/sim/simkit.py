@@ -43,6 +43,9 @@ PROCESSES = ['tt', 'ss', 'ff', 'sf', 'fs']
 TEMPS = [-40, 27, 85]
 SUPPLIES = [1.62, 1.80, 1.98]
 NOMINAL = ('tt', 27, 1.80)
+# Bias current range every block is verified over, as a fraction of the nominal 10 uA iref: serdes_bias's
+# outputs track VDD/3 / R_poly, 6.1 .. 13.3 uA over PVT incl. resistor corners (docs/modules/bias.md).
+IREF_RANGE = (0.6, 1.4)
 # full grid for range-type specs; 'edges' = every process at the temp/supply extremes that matter
 PVT_FULL = [(p, t, v) for p in PROCESSES for t in TEMPS for v in SUPPLIES]
 PVT_EDGES = [NOMINAL] + [(p, t, v) for p in PROCESSES for (t, v) in ((-40, 1.98), (85, 1.62), (27, 1.80))

@@ -27,9 +27,12 @@ split as D6; OOK-style flat analog tree; sign-off on the D8 corner set once resu
 | `pll_pfd`, `pll_div`, `pll_lf` | **pass**: PFD gain 1.01, no dead zone, reset pulse 318–723 ps; ÷10 works to ≥ 1.5 GHz at every corner; loop fc 1.69 MHz, PM 61° (≥ 58° over corners × Kvco ±30 %) | [modules/](../modules/) |
 | `pll` closed loop | **pass**: transistor-level lock in 1.1–1.7 µs at tt / ss 85 °C 1.62 V / ff −40 °C 1.98 V, < 1 ppm, vctrl 0.85–0.91 V, ripple ≤ 7.4 mV, deterministic jitter ≤ 0.31 ps RMS | [modules/pll_loop.md](../modules/pll_loop.md) |
 | `tx_cml` | **pass**: far-end eye 324 mV × 0.97 UI (TX_SWING 2, 6.5 mA), worst corner 258 mV × 0.96 UI, through both TT pad paths + 5 cm | [modules/tx_cml.md](../modules/tx_cml.md) |
-| `rx_la` | **pass**: 37–39 dB, 3.7–488 MHz over corners; error-free from 5 mV p-p; 0 errors and ≤ 0.125 UI jitter at 25 mV at every corner; 0.67 mA | [modules/rx_la.md](../modules/rx_la.md) |
-| CDR samplers, bias generator outputs, debug mux, RX transient-noise / Monte-Carlo offset, PLL random jitter (transient noise) | next | §5.4–5.6 |
-| CDR picker RTL + UVM; pin move in RTL; `ANA_CONFIG` register | next (datasheet already describes them) | [cdr/README.md](cdr/README.md) |
+| `rx_la` | **pass**: ≥ 37.5 dB, ≥ 434 MHz over corners (6.5 kΩ loads); ≥ 36 dB at iref ×0.6; error-free from 5 mV p-p; 0 errors and ≤ 0.125 UI jitter at 25 mV at every corner; 0.67 mA | [modules/rx_la.md](../modules/rx_la.md) |
+| `rx_samplers` | **pass**: 10 phase samplers sample within 0.009 UI of k·T/10 and in order at tt / ss 85 °C 1.62 V / ff −40 °C 1.98 V | [modules/rx_samplers.md](../modules/rx_samplers.md) |
+| `serdes_bias` | **pass**: 8.9 µA per output (tt), 6.1–13.3 µA over 63 corners incl. resistor corners (the VDD/3 ÷ R_poly reference); every consumer is verified over iref ×0.6 … ×1.4 (VCO lock, loop PM ≥ 50°, TX eye ≥ 207 mV, RX error-free at 25 mV) | [modules/bias.md](../modules/bias.md) |
+| `dbg_mux` | **pass** after adding a 220 kΩ isolation resistor: a probe draws ≤ 3.1 µA from vctrl (was a 660 mV charge-sharing dip); injection ≤ 1.9 mV; leakage ≤ 0.39 nA hot; 40 kHz to a scope | [modules/debug_mux.md](../modules/debug_mux.md) |
+| PLL random jitter, Monte-Carlo mismatch | **pass**: VCO device noise 2.0 ps RMS period jitter, 4.7 ps RMS absolute in the closed loop; 30 mismatch samples: RX 0 chip errors at 25 mV (residual offset σ 39 mV), CP mismatch \|mean\| + 3σ 5.6 % | [modules/pll_jitter.md](../modules/pll_jitter.md), [modules/mismatch.md](../modules/mismatch.md) |
+| CDR picker RTL + UVM; pin move in RTL; `ANA_CONFIG` register | **done**: UVM 32/32, CDR unit 10/10 (±2000 ppm), TT gds/fpga/test/docs CI green | [cdr/README.md](cdr/README.md) |
 | Layouts of the new blocks, digital macro, tile | phases 3–5 | §7 |
 
 **Learned from simulation so far** (each changes a spec or the architecture):
@@ -45,6 +48,11 @@ split as D6; OOK-style flat analog tree; sign-off on the D8 corner set once resu
 - The PLL settles with a −75 to −174 ps reference-to-feedback offset (PFD/divider path delays, not the
   charge pump, which contributes ≤ 18 ps). Nothing in this system aligns to the reference phase, so it
   is reported, not specified.
+- The bias reference (VDD/3 across a poly resistor) spreads 6.1–13.3 µA over PVT; rather than a
+  bandgap, every block is verified over iref ×0.6 … ×1.4 (`simkit.IREF_RANGE`). The RX amplifier
+  needed 6.5 kΩ loads (was 6 kΩ) to keep ≥ 35 dB at the low end.
+- A scope on an internal node is a 15 pF load: switched straight onto vctrl it would dump charge into
+  the 1.1 pF filter node and add a pole near the loop crossover. DBG_ANA has a 220 kΩ series resistor.
 - `CP_CURRENT` = 3 (80 µA) puts the loop crossover at 3.1 MHz ≈ f_ref/8: fine for acquisition, not as
   the default (datasheet updated).
 

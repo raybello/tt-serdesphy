@@ -1,7 +1,7 @@
 """PLL VCO (pll_vco): tuning, PVT coverage, Kvco, 10-phase spacing, supply sensitivity, disable.
 
 Schematic: analog/xschem/pll_vco.sch (generator analog/xschem/gen/pll_vco.py).
-Testbench: iref ideal 10 uA (bias_gen's output; +-20 % checked), each phase output loaded
+Testbench: iref ideal 10 uA (bias_gen's output; x0.6 .. x1.4 checked), each phase output loaded
 with 5 fF (a sampler flop's clock pin + wire), en = 1, trim bits as 0 / VDD sources.
 """
 import os
@@ -143,8 +143,8 @@ def run(r):
              'spread across codes and vctrl sets the loop-bandwidth variation.')
     r.metric('Kvco at lock point', kl, 'MHz/V', 50, 300, 'trim 8, tt 27 °C 1.80 V', fmt='{:.0f}')
 
-    # ---- 3. PVT coverage: every corner, codes 0/4/8/12/15, iref nominal and +-20 %
-    pvt = [(c, ir) for c in sk.PVT_FULL for ir in (IREF,)] + [(nom, IREF * 0.7), (nom, IREF * 1.3)]  # the bias spread (bias.md)
+    # ---- 3. PVT coverage: every corner, codes 0/4/8/12/15, iref nominal and x0.6 / x1.4
+    pvt = [(c, ir) for c in sk.PVT_FULL for ir in (IREF,)] + [(nom, IREF * sk.IREF_RANGE[0]), (nom, IREF * sk.IREF_RANGE[1])]  # the bias spread (bias.md)
     codes = [0, 3, 6, 9, 12, 15]
     res = sweep('pll_vco/pvt', [((c, code, ir), c, code, ir) for c, ir in pvt for code in codes], VCS_PVT)
     rows = []
@@ -183,7 +183,7 @@ def run(r):
              'Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare.')
     r.metric('worst-case lock margin over PVT', worst['margin'], 'V', 0.1, None, labels[rows.index(worst)], fmt='{:.2f}')
     r.metric('corners lockable at 240 MHz', sum(q['margin'] >= 0.1 for q in rows), f'of {len(rows)}', len(rows), None,
-             '45 PVT + iref ±30 %', fmt='{:.0f}')
+             '45 PVT + iref ×0.6 / ×1.4', fmt='{:.0f}')
     # trim-code map
     fig, ax = plt.subplots(figsize=(8, 3.6))
     tv = [(t, v) for t in sk.TEMPS for v in sk.SUPPLIES]

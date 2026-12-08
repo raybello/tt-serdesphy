@@ -18,7 +18,7 @@ from sgen import XDIR, Sch, fet, gate_bus, mim, moscap_tie, poly_r  # noqa: F401
 from xsch import stdcell, write_symbol
 
 NST = 3
-P = dict(w=8, rl=6e3, mt=20, cin=1e-12, rb=50e3, rdiv=60e3, rf=1e6, cfw=10, cfl=4, cfm=6, wa=2, ma=6,
+P = dict(w=8, rl=6.5e3, mt=20, cin=1e-12, rb=50e3, rdiv=60e3, rf=1e6, cfw=10, cfl=4, cfm=6, wa=2, ma=6,
          wc=4, mc=10)
 
 
