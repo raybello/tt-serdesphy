@@ -27,6 +27,9 @@ from passives import PolyRes, mim, CAPM_ENC_M3                # noqa: E402
 from rows import Dev, Net, build, inverter_roles     # noqa: E402
 
 UW, UL = 2.0, 1.0           # mirror unit (wpu, L), as the schematic
+# tt-serdesphy: low-Vt PMOS in the mirror array and the OTA / tail bias (as xschem/gen/bias.py PVT;
+# headroom at -40 C / 1.62 V); the enable switches Meip / Mpu stay standard
+PVT = 'lvt'
 SLOTS = 'ABBA' * 5          # per row
 NET = {'A': 'pr', 'B': 'ib_chain', 'det': 'ib_det'}
 BUS_H, BUS_S = 0.4, 0.14    # met2 bus height / spacing
@@ -59,7 +62,7 @@ def mirror(b, x0, y0):
     rows = []
     for slots, gate, buses, comp in spec:
         strips, gates = row_nets(slots, comp)
-        f = Fet(b, 'p', UW * len(gates), UL, nf=len(gates), gate=gate, vt='', bulk='None')
+        f = Fet(b, 'p', UW * len(gates), UL, nf=len(gates), gate=gate, vt=PVT, bulk='None')
         rows.append(dict(f=f, gate=gate, buses=buses, strips=strips, gates=gates))
 
     def bus_side(r, yd):
@@ -172,16 +175,16 @@ RNETS = {'en': Net(io='L', pin=False), 'enb': Net(), 'pb': Net(io='R'), 'tail': 
 
 
 def small(b):
-    def dev(kind, W, L, gnet, drain, nfmax=None, roles=None):
-        f = Fet(b, kind, W, L, gate='bottom' if kind == 'p' else 'top', vt='', bulk='None', nfmax=nfmax)
+    def dev(kind, W, L, gnet, drain, nfmax=None, roles=None, vt=''):
+        f = Fet(b, kind, W, L, gate='bottom' if kind == 'p' else 'top', vt=vt, bulk='None', nfmax=nfmax)
         return Dev(f, roles or inverter_roles(f), [(gnet, list(range(f.nf)))], drain,
                    rail='VDD' if kind == 'p' else 'VSS')
     P = [dev('p', 1, 0.15, 'en', 'enb'),                                   # Meip
          dev('p', 1, 0.15, 'en', 'pr'),                                    # Mpu
-         dev('p', 4, 1, 'pb', 'pb', 2),                                    # Mpb (diode)
-         dev('p', 4, 1, 'pb', 'tail', 2),                                  # Mpt
-         dev('p', 4, 1, 'vref', 'd1', roles=['tail', 'D']),                # M1
-         dev('p', 4, 1, 'x', 'ota', roles=['D', 'tail'])]                  # M2
+         dev('p', 4, 1, 'pb', 'pb', 2, vt=PVT),                            # Mpb (diode)
+         dev('p', 4, 1, 'pb', 'tail', 2, vt=PVT),                          # Mpt
+         dev('p', 4, 1, 'vref', 'd1', roles=['tail', 'D'], vt=PVT),        # M1
+         dev('p', 4, 1, 'x', 'ota', roles=['D', 'tail'], vt=PVT)]          # M2
     N = [dev('n', 0.5, 0.15, 'en', 'enb'),                                 # Mein
          dev('n', 1, 0.15, 'en', 'dsw'),                                   # Mdsw
          dev('n', 1, 0.15, 'en', 'tsw'),                                   # Mtsw

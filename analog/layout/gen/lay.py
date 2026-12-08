@@ -465,8 +465,10 @@ def write_ref(name, sch, params, drop=None):
     src = open(os.path.join(tmp, f'{sch}.spice')).read()
     out = []
     for ln in src.splitlines():
-        if ln.startswith(f'.subckt {sch}'):
-            ln = re.sub(r'\s+\w+=\S+', '', ln).replace(f'.subckt {sch}', f'.subckt {name}')
+        if ln.startswith('.subckt '):       # parameter defaults (every subckt: nested cells keep theirs)
+            ln = re.sub(r'\s+\w+=\S+', '', ln)
+        if ln.startswith(f'.subckt {sch} '):
+            ln = ln.replace(f'.subckt {sch}', f'.subckt {name}')
         if drop and re.match(drop, ln.split()[0] if ln.split() else ''):
             continue
         ln = re.sub(r"(\w+)='([^']+)'", lambda m: f'{m.group(1)}={eval(_si(m.group(2)), {"sqrt": math.sqrt}, dict(params)):g}', ln)
