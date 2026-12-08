@@ -436,6 +436,22 @@ def ring(blk, inner, kind, grw=0.4):
     return box(inner.left - grw, inner.bottom - grw, inner.right + grw, inner.top + grw)
 
 
+def tap_stripe(blk, tp, kind='p'):
+    """A tap stripe on box tp (tap, its implant, li, a licon row, mcon array; the caller draws
+    the met1 over it): body contacts inside a long row, for latch-up (LU.2: diffusion within
+    15 um of a tap)."""
+    blk.rect('tap', tp)
+    blk.rect('psdm' if kind == 'p' else 'nsdm', box(tp.left - 0.13, tp.bottom - 0.13, tp.right + 0.13, tp.top + 0.13))
+    blk.rect('li', tp)
+    n = int((tp.width() - 0.24 + 0.17) // 0.34)
+    x0 = snap(tp.left + (tp.width() - (n * 0.34 - 0.17)) / 2)
+    yc = (tp.bottom + tp.top) / 2
+    for i in range(n):
+        x = snap(x0 + i * 0.34)
+        blk.rect('licon', box(x, snap(yc - 0.085), x + 0.17, snap(yc + 0.085)))
+    blk.via('mcon', tp, enc=(0.06, 0.06))
+
+
 def cuts_needed(i_ma, cut):
     """Cuts for i_ma (RMS or avg) at 2x margin on the tech-LEF per-cut limit."""
     lim = {'mcon': 0.36, 'via1': 0.29, 'via2': 0.48, 'via3': 0.48}[cut]
