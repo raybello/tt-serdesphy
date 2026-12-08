@@ -32,7 +32,7 @@ MOSCAP_F_PER_UM2 = 7.9e-15     # thin nfet in inversion (OOK sim/decap): sets th
 
 
 def pll_pfd():
-    """Drawn as the textbook PFD: ref / fb flops on the left (D tied high), up / dn running right to the
+    """Drawn as the textbook PFD: ref / fb flops on the left (D tied high by a conb_1), up / dn running right to the
     outputs; the reset path (nand -> delay -> and2) sits between them and feeds back to both RESET_B."""
     s = Sch()
     s.pin_order = ['VDD', 'VSS', 'ref', 'fb', 'rst_n', 'up', 'upb', 'dn', 'dnb']
@@ -46,9 +46,17 @@ def pll_pfd():
     for f, clk, y in ((fu, 'ref', YU), (fd, 'fb', YD)):
         s.route((XL, y), f.pin('CLK'))
         s.port((XL, y), clk)
-        dx, dy = f.pin('D')
-        s.route((dx, dy), (dx - 40, dy))
-        s.label((dx - 40, dy), 'VDD')                       # D = 1 (tie-high)
+    # D = 1 from a tie cell (no gate wired straight to the supply; also what the macro flow keeps)
+    XT = fu.pin('D')[0] - 60
+    tie = stdcell(s, 'conb_1', XT - 80, 70, name='xtie')
+    yu, yd, yh = fu.pin('D')[1], fd.pin('D')[1], tie.pin('HI')[1]
+    s.route(fu.pin('D'), (XT, yu))
+    s.route(fd.pin('D'), (XT, yd))
+    s.bus((XT, yu), (XT, yd), [(XT, yh)])
+    s.route(tie.pin('HI'), (XT, yh))
+    lx, ly = tie.pin('LO')
+    s.route((lx, ly), (lx + 30, ly))
+    s.label((lx + 30, ly), 'tie_lo', right=True)            # LO unused
     # up / dn to the outputs, with taps for the reset nand and the complement inverters
     XN, XI = 1000, 1150
     s.bus(fu.pin('Q'), (XR, YU), [(XN, YU), (XI, YU)])

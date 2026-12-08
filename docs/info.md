@@ -576,7 +576,7 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 
 ### 12.3 PLL phase-frequency detector (pll_pfd)
 
-**PASS**: 7 specifications met, 0 failed (simulated 2026-12-07 22:47).
+**PASS**: 7 specifications met, 0 failed (simulated 2026-12-08 04:37).
 
 Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference and the feedback clock; when both outputs are high a NAND, a short buffer delay and an AND with `rst_n` reset them. The reset pulse (both outputs high together) removes the dead zone. Schematic: [`analog/xschem/pll_pfd.sch`](../analog/xschem/pll_pfd.sch), generator [`pll.py`](../analog/xschem/gen/pll.py).
 

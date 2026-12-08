@@ -48,6 +48,7 @@ LIB_PINS = {
     'sky130_stdcells/mux2_1.sym': {'A0': (-40, -20), 'A1': (-40, 20), 'S': (-40, 60), 'X': (40, 0)},
     'sky130_stdcells/dfrtp_1.sym': {'CLK': (-90, -20), 'D': (-90, 0), 'RESET_B': (-90, 20), 'Q': (90, -20)},
     'sky130_stdcells/dfxtp_1.sym': {'CLK': (-90, -10), 'D': (-90, 10), 'Q': (90, -10)},
+    'sky130_stdcells/conb_1.sym': {'HI': (60, -20), 'LO': (60, 20)},
     'sky130_fd_pr/res_high_po_0p35.sym': {'P': (0, -30), 'M': (0, 30), 'B': (-20, 0)},
     'sky130_fd_pr/res_xhigh_po_0p35.sym': {'P': (0, -30), 'M': (0, 30), 'B': (-20, 0)},
     'sky130_fd_pr/cap_mim_m3_1.sym': {'c0': (0, -30), 'c1': (0, 30)},

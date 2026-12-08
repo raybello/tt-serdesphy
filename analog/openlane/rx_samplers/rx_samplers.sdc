@@ -1,0 +1,7 @@
+create_clock -name ph0 -period 4.16 -waveform {0.000 2.080} [get_ports ph0]
+create_clock -name ph1 -period 4.16 -waveform {0.416 2.496} [get_ports ph1]
+create_clock -name ph2 -period 4.16 -waveform {0.832 2.912} [get_ports ph2]
+create_clock -name ph3 -period 4.16 -waveform {1.248 3.328} [get_ports ph3]
+create_clock -name ph4 -period 4.16 -waveform {1.664 3.744} [get_ports ph4]
+set_false_path -from [get_ports d]
+set_false_path -to [get_ports s*]
