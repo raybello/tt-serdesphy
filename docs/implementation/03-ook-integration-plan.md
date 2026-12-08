@@ -33,7 +33,8 @@ split as D6; OOK-style flat analog tree; sign-off on the D8 corner set once resu
 | `dbg_mux` | **pass** after adding a 220 kΩ isolation resistor: a probe draws ≤ 3.1 µA from vctrl (was a 660 mV charge-sharing dip); injection ≤ 1.9 mV; leakage ≤ 0.39 nA hot; 40 kHz to a scope | [modules/debug_mux.md](../modules/debug_mux.md) |
 | PLL random jitter, Monte-Carlo mismatch | **pass**: VCO device noise 2.0 ps RMS period jitter, 4.7 ps RMS absolute in the closed loop; 30 mismatch samples: RX 0 chip errors at 25 mV (residual offset σ 39 mV), CP mismatch \|mean\| + 3σ 5.6 % | [modules/pll_jitter.md](../modules/pll_jitter.md), [modules/mismatch.md](../modules/mismatch.md) |
 | CDR picker RTL + UVM; pin move in RTL; `ANA_CONFIG` register | **done**: UVM 32/32, CDR unit 10/10 (±2000 ppm), TT gds/fpga/test/docs CI green | [cdr/README.md](cdr/README.md) |
-| Layouts of the new blocks, digital macro, tile | phases 3–5 | §7 |
+| Block layouts (phase 4) | **8 of 11 done**, all DRC 0 (magic + KLayout), antenna 0, LVS match (`tools/layout`): `dbg_mux` 46×19 µm, `serdes_bias` 84×72, `pll_lf` 87×41, `pll_cp` 119×41 (netlist-driven rows, `autorows.py`), `pll_pfd` / `pll_div` / `rx_samplers` as LibreLane macros with exactly the schematic's cells (`openlane/mkmacro.py`), `bias_gen` updated to low-Vt. Next: `pll_vco`, `tx_cml`, `rx_la` (rows + passives + std cells: block-level placement with OOK's grid router), the `pll` assembly, then PEX re-sims | `analog/layout/` |
+| Digital macro, tile | phases 3, 5 | §7 |
 
 **Learned from simulation so far** (each changes a spec or the architecture):
 - The TT analog pin path (~125 Ω series, ~5 pF) means the RX termination must be **on the board at

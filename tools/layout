@@ -1,0 +1,9 @@
+#!/bin/bash
+# Regenerate the analog block layouts (all, or the ones named) in the tools image and check each:
+# magic + KLayout DRC, antenna, netgen LVS against the xschem schematic. One line per block at the end
+# (also in analog/build/lvs/summary.txt).
+#   tools/layout                  every block
+#   tools/layout pll_cp           one block
+#   CHECK_ONLY=1 tools/layout     check the committed GDS only
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO/analog" && exec ../tools/osic env CHECK_ONLY="${CHECK_ONLY:-}" bash layout/all.sh "$@"

@@ -85,7 +85,10 @@ Writing a new module test: copy `analog/sim/pll_vco/test_pll_vco.py`. It defines
 
 | Command | What it does |
 |---|---|
+| `tools/layout` | Regenerate every block layout and check each (DRC, antenna, LVS); one pass/fail line per block, also in `analog/build/lvs/summary.txt` |
+| `tools/layout pll_cp` / `CHECK_ONLY=1 tools/layout` | One block / check the committed GDS without regenerating |
 | `cd analog && ../tools/osic klayout -b -r layout/gen/<block>.py` | Generate a block's GDS (`analog/layout/<block>.gds`) and its LVS reference (`layout/ref/`) |
+| `cd analog && ../tools/osic python3 openlane/mkmacro.py <block>` | Std-cell blocks (`pll_pfd`, `pll_div`, `rx_samplers`): schematic → structural Verilog → LibreLane macro with exactly the schematic's cells → `analog/layout/<block>.gds` |
 | `cd analog && ../tools/osic bash layout/check.sh <block>` | magic DRC, KLayout DRC (TT precheck deck), antenna, metal density, netgen LVS; results in `analog/build/lvs/<block>/` |
 | `cd analog && ../tools/osic bash layout/pex.sh <block>` | Parasitic extraction (R + C, magic 8.3.642) to `analog/layout/pex/<block>.spice` |
 | `cd analog && ../tools/osic klayout -b -r tools/xor_gds.py -rd a=layout/<b>.gds -rd b=<ref.gds>` | XOR a regenerated block against a reference (must report `diff 0` after shared-code changes) |
