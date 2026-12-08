@@ -86,8 +86,10 @@ Writing a new module test: copy `analog/sim/pll_vco/test_pll_vco.py`. It defines
 | Command | What it does |
 |---|---|
 | `tools/layout` | Regenerate every block layout and check each (DRC, antenna, LVS); one pass/fail line per block, also in `analog/build/lvs/summary.txt` |
+| `tools/osic python3 analog/layout/preview.py --digital <tt.gds>` | The 3D viewer's model: the digital tile (TT flow GDS) on the west, every analog block layout grouped in a 3×2-tile outline on the east (`analog/build/preview/`; CI publishes it at `/viewer/`, the digital tile alone at `/viewer/digital.html`) |
 | `tools/layout pll_cp` / `CHECK_ONLY=1 tools/layout` | One block / check the committed GDS without regenerating |
 | `cd analog && ../tools/osic klayout -b -r layout/gen/<block>.py` | Generate a block's GDS (`analog/layout/<block>.gds`) and its LVS reference (`layout/ref/`) |
+| `cd analog && ../tools/osic klayout -b -r layout/gen/rx_la.py` (also `tx_cml.py`) | Blocks assembled from parts (`layout/gen/compose.py`: transistor rows, resistors, MIM / MOS caps, power devices) and routed with the grid router (`layout/gen/route.py`, from ook-asic-radio) |
 | `cd analog && ../tools/osic python3 openlane/mkmacro.py <block>` | Std-cell blocks (`pll_pfd`, `pll_div`, `rx_samplers`): schematic → structural Verilog → LibreLane macro with exactly the schematic's cells → `analog/layout/<block>.gds` |
 | `cd analog && ../tools/osic bash layout/check.sh <block>` | magic DRC, KLayout DRC (TT precheck deck), antenna, metal density, netgen LVS; results in `analog/build/lvs/<block>/` |
 | `cd analog && ../tools/osic bash layout/pex.sh <block>` | Parasitic extraction (R + C, magic 8.3.642) to `analog/layout/pex/<block>.spice` |

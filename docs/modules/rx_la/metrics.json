@@ -2,8 +2,8 @@
  "module": "rx_la",
  "title": "RX limiting amplifier (rx_la)",
  "passed": true,
- "run": "2026-12-08 02:07",
- "elapsed_s": 174.96140551567078,
+ "run": "2026-12-08 05:08",
+ "elapsed_s": 161.43901205062866,
  "headline": "la_sensitivity",
  "summary": "AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 \u03a9 termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../../analog/xschem/gen/serdes_rx.py).",
  "notes": [],
@@ -66,7 +66,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV",
-   "value": 0.10324967559435583,
+   "value": 0.10324967559807537,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
@@ -77,7 +77,7 @@
   },
   {
    "name": "edge jitter p-p at 800 mV",
-   "value": 0.07488942247579097,
+   "value": 0.07488942325432331,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
@@ -165,7 +165,7 @@
   },
   {
    "name": "mid-band gain, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 43.1829104,
+   "value": 43.1829014,
    "unit": "dB",
    "lo": 35,
    "hi": null,
@@ -220,7 +220,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 0.12121282628356116,
+   "value": 0.12121282476348853,
    "unit": "UI",
    "lo": null,
    "hi": 0.25,

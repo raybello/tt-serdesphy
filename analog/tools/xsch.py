@@ -445,10 +445,11 @@ def value_notes(sch, params, at=None, skip=(), size=0.25):
         sch.text(it.x + dx, it.y + dy, text, size)
 
 
-def stdcell(sch, cell, x, y, vdd='VDD', vss='VSS', name=None, flip=0, rot=0):
-    """Place a sky130_fd_sc_hd cell (inv_2, nand2_2, ...) on supplies vdd/vss."""
+def stdcell(sch, cell, x, y, vdd='VDD', vss='VSS', name=None, flip=0, rot=0, prefix='sky130_fd_sc_hd__'):
+    """Place a sky130_fd_sc_hd cell (inv_2, nand2_2, ...) on supplies vdd/vss. prefix='tc_': the same
+    gate as transistors (xschem/tcells.spice), for blocks that draw it in their own transistor rows."""
     return sch.place(f'sky130_stdcells/{cell}.sym', x, y, rot=rot, flip=flip, name=name or sch._name('x'),
-                     VGND=vss, VNB=vss, VPB=vdd, VPWR=vdd, prefix='sky130_fd_sc_hd__')
+                     VGND=vss, VNB=vss, VPB=vdd, VPWR=vdd, prefix=prefix)
 
 
 def ports(sch, x0, y0, names, kind='iopin'):

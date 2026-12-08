@@ -24,27 +24,40 @@ MODEL = {'nfet_01v8': ('n', ''), 'pfet_01v8': ('p', ''), 'nfet_01v8_lvt': ('n', 
 
 
 def mosfets(path, cell):
+    """MOSFETs of subckt cell, subcircuit instances (tc_* gates, ...) flattened: name 'xinst.XMn',
+    nets mapped through the instance's ports (internal nets 'xinst.net')."""
     txt = open(path).read().replace('\n+', ' ')
-    out, inside = {}, False
+    subs, cur = {}, None
     for ln in txt.splitlines():
         t = ln.split()
         if not t:
             continue
         if t[0] == '.subckt':
-            inside = t[1] == cell
-            continue
-        if t[0] == '.ends':
-            inside = False
-            continue
-        if not inside or t[0][0] not in 'xX' or len(t) < 6:
-            continue
-        model = t[5].replace('sky130_fd_pr__', '')
-        if model not in MODEL:
-            continue
-        kv = dict(re.findall(r'(\w+)=([^\s]+)', ln))
-        kind, vt = MODEL[model]
-        out[t[0]] = dict(name=t[0], kind=kind, vt=vt, d=t[1], g=t[2], s=t[3], b=t[4],
-                         W=float(kv['W']), L=float(kv['L']), m=int(float(kv.get('m', kv.get('mult', 1)))))
+            cur = t[1]
+            subs[cur] = ([p for p in t[2:] if '=' not in p], [])
+        elif t[0] == '.ends':
+            cur = None
+        elif cur and t[0][0] in 'xX':
+            subs[cur][1].append(ln)
+    out = {}
+
+    def walk(c, prefix, netmap):
+        ports, lines = subs[c]
+        for ln in lines:
+            t = ln.split()
+            pos = [x for x in t[1:] if '=' not in x]
+            model = pos[-1]
+            net = [netmap.get(n, (prefix + n) if prefix else n) for n in pos[:-1]]
+            name = prefix + t[0]
+            m = model.replace('sky130_fd_pr__', '')
+            if m in MODEL:
+                kv = dict(re.findall(r'(\w+)=([^\s]+)', ln))
+                kind, vt = MODEL[m]
+                out[name] = dict(name=name, kind=kind, vt=vt, d=net[0], g=net[1], s=net[2], b=net[3],
+                                 W=float(kv['W']), L=float(kv['L']), m=int(float(kv.get('m', kv.get('mult', 1)))))
+            elif model in subs:
+                walk(model, name + '.', dict(zip(subs[model][0], net)))
+    walk(cell, '', {})
     return out
 
 

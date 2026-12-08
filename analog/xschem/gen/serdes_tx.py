@@ -16,6 +16,7 @@ Generate the TX CML driver (tx_cml).
 
     python xschem/gen/serdes_tx.py      (from analog/)
 """
+TC = 'tc_'   # gates as transistors in the block's own rows (xschem/tcells.spice): the layout draws them there
 from sgen import XDIR, Sch, fet, gate_bus, poly_r  # noqa: F401
 from xsch import stdcell, write_symbol
 
@@ -71,16 +72,16 @@ def tx_cml():
     s.route((1700, -150), m2.pin('D'))
     s.port((XR, -150), 'outp', right=True)
     # pre-drivers: identical inv_2 -> inv_8 chains, d from the left, db from the right (mirrored)
-    a0 = stdcell(s, 'inv_2', 200, 0, name='xa0')
-    b0 = stdcell(s, 'inv_8', 400, 0, name='xb0')
+    a0 = stdcell(s, 'inv_2', 200, 0, name='xa0', prefix=TC)
+    b0 = stdcell(s, 'inv_8', 400, 0, name='xb0', prefix=TC)
     s.route((XL, 0), a0.pin('A'))
     s.port((XL, 0), 'd')
     s.route(a0.pin('Y'), b0.pin('A'))
     s.label(b0.pin('A'), 'gpi', right=True)
     s.route(b0.pin('Y'), m1.pin('G'))
     s.label(m1.pin('G'), 'gp')
-    a1 = stdcell(s, 'inv_2', 2200, 0, name='xa1', flip=1)
-    b1 = stdcell(s, 'inv_8', 2000, 0, name='xb1', flip=1)
+    a1 = stdcell(s, 'inv_2', 2200, 0, name='xa1', flip=1, prefix=TC)
+    b1 = stdcell(s, 'inv_8', 2000, 0, name='xb1', flip=1, prefix=TC)
     s.route((XR, 0), a1.pin('A'))
     s.port((XR, 0), 'db', right=True)
     s.route(a1.pin('Y'), b1.pin('A'))
@@ -105,14 +106,14 @@ def tx_cml():
     s.label((1550, 100), 'cs', right=True)
     s.label(legs[1][1].pin('G'), 'en')
     # swing bits only count while enabled: and2 per bit, sw0 from the left, sw1 from the right
-    e0 = stdcell(s, 'and2_1', 1190, YSW, name='xe0')
+    e0 = stdcell(s, 'and2_1', 1190, YSW, name='xe0', prefix=TC)
     s.route(e0.pin('X'), legs[0][1].pin('G'))
     s.label(e0.pin('X'), 'sw0e', right=True)
     ax, ay = e0.pin('A')
     s.route((XL, 100), (ax - 30, 100), (ax - 30, ay), (ax, ay))
     s.port((XL, 100), 'sw0')
     s.label(e0.pin('B'), 'en')
-    e1 = stdcell(s, 'and2_1', 1910, YSW, name='xe1', flip=1)
+    e1 = stdcell(s, 'and2_1', 1910, YSW, name='xe1', flip=1, prefix=TC)
     s.route(e1.pin('X'), legs[2][1].pin('G'))
     s.label(e1.pin('X'), 'sw1e')
     s.route((XR, e1.pin('A')[1]), e1.pin('A'))

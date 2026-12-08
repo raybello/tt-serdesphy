@@ -1,0 +1,90 @@
+# tx_cml layout: CML TX driver (xschem/gen/serdes_tx.py:tx_cml), assembled from parts (compose.py).
+# The current path (up to 8 mA) is one column, each part over the one it feeds:
+#   loads   12 x 1.2 k high_po 1p41 in parallel (6 to outn, 6 to outp) under a VDD bar
+#   M1, M2  the output pair (W 40 each, 5 fingers): drains (outn / outp) on wide bands, sources on cs
+#   St0, Stb, St1   the tail switches (sw0e, en, sw1e) from cs to their legs tl0 / tlb / tl1
+#   Mt0, Mtb, Mt1   the tail mirrors (vbt; 1 : 3 : 2 units) from the legs to VSS
+# Each is a power device (compose.power_dev_part): multi-finger, drain and source strips landing on
+# separate met2 + met3 bands. West of the column one rows block holds the rest: the predrivers
+# (tc inv_2 -> inv_8 each side), the enable gates (tc and2_1 x 2) and the tail bias (Mr, Mx, Sx, Mpx / Mpy
+# low-Vt, Mnt). The router joins the parts: the high-current nets 2 - 2.5 um wide.
+# Pins: d, db, en, sw0, sw1, iref west (the rows); outp / outn (the load bars); VDD / VSS.
+# Run: tools/osic klayout -b -r layout/gen/tx_cml.py   (from analog/)
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lay import Block, REPO, write_ref             # noqa: E402
+from rows import Net                               # noqa: E402
+from autorows import mosfets, make_devs            # noqa: E402
+from compose import Compose, rows_part, power_dev_part, load_part   # noqa: E402
+
+POWER = {  # inst: (nf, column row) ; rows 0 = mirrors (bottom) ... 2 = pair
+    'XMt0': (5, 0), 'XMtb': (15, 0), 'XMt1': (10, 0),
+    'XSt0': (3, 1), 'XStb': (8, 1), 'XSt1': (5, 1),
+    'XM1': (5, 2), 'XM2': (5, 2),
+}
+LOADS = ['XRn0', 'XRn1', 'XRn2', 'XRn3', 'XRn4', 'XRn5', 'XRp0', 'XRp1', 'XRp2', 'XRp3', 'XRp4', 'XRp5']
+GATES = [f'x{c}{k}' for c in 'ab' for k in (0, 1)] + ['xe0', 'xe1']
+P_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMpa', 'XMpb', 'XMpx')] + ['XMpx', 'XMpy'] + \
+          [f'{c}.XMp' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
+N_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')] + ['XSx', 'XMx', 'XMr', 'XMnt'] + \
+          [f'{c}.XMn' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
+WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
+WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
+GAP = 6.0
+
+
+def make():
+    write_ref('tx_cml', 'tx_cml', {})
+    devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'tx_cml.spice'), 'tx_cml')
+    assert set(devs) == set(P_ORDER) | set(N_ORDER) | set(POWER), sorted(set(devs) ^ (set(P_ORDER) | set(N_ORDER) | set(POWER)))
+    C = Compose('tx_cml')
+    ly = C.ly
+    pw = {n: power_dev_part(ly, f'tx_cml_{n[1:]}', devs[n]['kind'], devs[n]['W'] * devs[n]['m'], devs[n]['L'],
+                            nf, devs[n]['d'], devs[n]['g'], devs[n]['s']) for n, (nf, _) in POWER.items()}
+    loads = load_part(ly, 'tx_cml_loads', [('outn', 6), ('outp', 6)], 'VDD', 1200.0)
+    outside = {'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt'}
+    rb = Block('tx_cml_rows', ly)
+    P = [d for n in P_ORDER for d in make_devs(rb, devs[n])]
+    for d in P:
+        d.xmin = 0
+    N = [d for n in N_ORDER for d in make_devs(rb, devs[n])]
+    nets = {}
+    for d in P + N:
+        for r in [x for x in d.roles if x not in ('R', 'D', None)] + ([d.drain] if d.drain else []) + [g for g, _ in d.gates]:
+            nets.setdefault(r, Net(track=0.8) if r in outside else Net())
+    for n in WEST:
+        nets[n] = Net(io='L', track=0.8) if n in outside else Net(io='L')
+    rows = rows_part(rb, P, N, nets)
+    r0 = C.place('rows', rows, 2.0, 2.0)
+    # the current column east of the rows, bottom up
+    x0 = r0.right + 2 * GAP
+    y = 2.0
+    colw = 0
+    for row in range(3):
+        x, h = x0, 0
+        for n, (nf, rr) in POWER.items():
+            if rr != row:
+                continue
+            bb = C.place(n, pw[n], x, y)
+            x, h = bb.right + GAP, max(h, bb.height())
+        colw = max(colw, x - x0)
+        y += h + GAP
+    C.place('loads', loads, x0, y)
+    order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt', 'VSS', 'VDD']
+    C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE})
+    for n in WEST:
+        C.pin('rows', n)
+    C.pin('loads', 'outp')
+    C.pin('loads', 'outn')
+    C.pin('loads', 'VDD')
+    C.pin('rows', 'VSS')
+    bb = C.b.cell.dbbox()
+    print(f'tx_cml: block {bb.width():.2f} x {bb.height():.2f} um')
+    return C.b
+
+
+if __name__ == '__main__':
+    b = make()
+    b.dedupe_cuts()
+    b.write(os.path.join(REPO, 'layout', 'tx_cml.gds'))

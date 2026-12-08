@@ -33,7 +33,7 @@ split as D6; OOK-style flat analog tree; sign-off on the D8 corner set once resu
 | `dbg_mux` | **pass** after adding a 220 kΩ isolation resistor: a probe draws ≤ 3.1 µA from vctrl (was a 660 mV charge-sharing dip); injection ≤ 1.9 mV; leakage ≤ 0.39 nA hot; 40 kHz to a scope | [modules/debug_mux.md](../modules/debug_mux.md) |
 | PLL random jitter, Monte-Carlo mismatch | **pass**: VCO device noise 2.0 ps RMS period jitter, 4.7 ps RMS absolute in the closed loop; 30 mismatch samples: RX 0 chip errors at 25 mV (residual offset σ 39 mV), CP mismatch \|mean\| + 3σ 5.6 % | [modules/pll_jitter.md](../modules/pll_jitter.md), [modules/mismatch.md](../modules/mismatch.md) |
 | CDR picker RTL + UVM; pin move in RTL; `ANA_CONFIG` register | **done**: UVM 32/32, CDR unit 10/10 (±2000 ppm), TT gds/fpga/test/docs CI green | [cdr/README.md](cdr/README.md) |
-| Block layouts (phase 4) | **8 of 11 done**, all DRC 0 (magic + KLayout), antenna 0, LVS match (`tools/layout`): `dbg_mux` 46×19 µm, `serdes_bias` 84×72, `pll_lf` 87×41, `pll_cp` 119×41 (netlist-driven rows, `autorows.py`), `pll_pfd` / `pll_div` / `rx_samplers` as LibreLane macros with exactly the schematic's cells (`openlane/mkmacro.py`), `bias_gen` updated to low-Vt. Next: `pll_vco`, `tx_cml`, `rx_la` (rows + passives + std cells: block-level placement with OOK's grid router), the `pll` assembly, then PEX re-sims | `analog/layout/` |
+| Block layouts (phase 4) | **all 11 done** (plus `bias_gen` updated to low-Vt), every one DRC 0 (magic + KLayout), antenna 0, LVS match (`tools/layout`, 12 blocks): `pll_vco` 116×46 µm, `pll_cp` 119×41, `pll_lf` 87×41, `pll_pfd` 32×30, `pll_div` 36×30, `rx_la` 141×86, `rx_samplers` 50×46, `tx_cml` 112×66, `serdes_bias` 84×72, `dbg_mux` 46×19: about 45k of the tile's 111k µm². Netlist-driven rows (`autorows.py`); std-cell logic as LibreLane macros (`openlane/mkmacro.py`); blocks with passives / high-current devices assembled from parts and routed with OOK's grid router (`compose.py`, `route.py`). The gates inside pll_vco / tx_cml / rx_la are drawn as their transistors (`tc_*` cells, the hd cells' devices; sims unchanged to < 0.2 %). Next: the `pll` assembly, PEX re-sims | `analog/layout/` |
 | Digital macro, tile | phases 3, 5 | §7 |
 
 **Learned from simulation so far** (each changes a spec or the architecture):
@@ -54,6 +54,10 @@ split as D6; OOK-style flat analog tree; sign-off on the D8 corner set once resu
   needed 6.5 kΩ loads (was 6 kΩ) to keep ≥ 35 dB at the low end.
 - A scope on an internal node is a 15 pF load: switched straight onto vctrl it would dump charge into
   the 1.1 pF filter node and add a pole near the loop crossover. DBG_ANA has a 220 kΩ series resistor.
+- Layout: rows.py's per-group drain bars short a folded pass device (wide ones become parallel
+  single fingers); long control tracks to W 1 / L 0.15 switch gates break the antenna ratio (switches
+  go next to their pins); mA devices need separate source / drain bands (`power_dev_part`); a router
+  landing needs a track ≥ 0.8 um wide.
 - `CP_CURRENT` = 3 (80 µA) puts the loop crossover at 3.1 MHz ≈ f_ref/8: fine for acquisition, not as
   the default (datasheet updated).
 

@@ -6,7 +6,7 @@
 #   bash layout/all.sh pll_cp tx_cml  the ones named
 #   CHECK_ONLY=1 bash layout/all.sh   check the committed GDS without regenerating
 set -u
-ALL="dbg_tg bias_gen dbg_mux serdes_bias pll_lf pll_cp pll_pfd pll_div rx_samplers"
+ALL="dbg_tg bias_gen dbg_mux serdes_bias pll_vco pll_cp pll_lf pll_pfd pll_div rx_la rx_samplers tx_cml"
 BLOCKS=${*:-$ALL}
 mkdir -p build/lvs
 SUM=build/lvs/summary.txt; : > $SUM

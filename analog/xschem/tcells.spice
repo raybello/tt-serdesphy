@@ -1,0 +1,28 @@
+* tc_* cells: the sky130_fd_sc_hd inverters / and2 as transistors, for blocks whose layout draws these
+* gates in their own transistor rows (pll_vco, tx_cml, rx_la) instead of placing the std-cell layout.
+* Same devices as the hd cells (libs.ref/sky130_fd_sc_hd/spice): inv_k = k x (nfet 0.65 / pfet_hvt 1.0,
+* L 0.15). The schematic symbols are the std-cell ones with prefix=tc_ (xsch.stdcell(..., prefix='tc_')).
+.subckt tc_inv_1 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends
+.subckt tc_inv_2 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=2
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=2
+.ends
+.subckt tc_inv_4 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=4
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=4
+.ends
+.subckt tc_inv_8 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=8
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=8
+.ends
+.subckt tc_and2_1 A B VGND VNB VPB VPWR X
+XMpa nx A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMpb nx B VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMna nx A nm VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnb nm B VGND VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnx X nx VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMpx X nx VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends

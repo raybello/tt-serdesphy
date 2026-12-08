@@ -1,0 +1,79 @@
+* rx_la: xschem/rx_la.sch with {} (lay.write_ref)
+** sch_path: /foss/designs/analog/xschem/rx_la.sch
+.subckt rx_la iref en inp inn out VDD VSS
+*.PININFO VDD:B VSS:B iref:B en:B inp:B inn:B out:B
+XMr iref iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1
+XRd0 vcm VDD VSS sky130_fd_pr__res_xhigh_po_0p35 L=8.13118 mult=1
+XRd1 vdx vcm VSS sky130_fd_pr__res_xhigh_po_0p35 L=8.13118 mult=1
+XRd2 vds vdx VSS sky130_fd_pr__res_xhigh_po_0p35 L=8.13118 mult=1
+XSdv vds en VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMcv VSS vcm VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1
+XCin inn g1n sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
+XRbn vcm g1n VSS sky130_fd_pr__res_xhigh_po_0p35 L=6.77599 mult=1
+XCip inp g1p sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
+XRbp vcm g1p VSS sky130_fd_pr__res_xhigh_po_0p35 L=6.77599 mult=1
+XM1a o1n g1p t1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XM1b o1p g1n t1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XR1n o1n VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XR1p o1p VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XSt1 t1 en tl1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMt1 tl1 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=20
+XM2a o2n o1p t2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XM2b o2p o1n t2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XR2n o2n VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XR2p o2p VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XSt2 t2 en tl2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMt2 tl2 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=20
+XM3a o3n o2p t3 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XM3b o3p o2n t3 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=8 nf=1
+XR3n o3n VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XR3p o3p VDD VSS sky130_fd_pr__res_high_po_0p35 L=5.56482 mult=1
+XSt3 t3 en tl3 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMt3 tl3 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=20
+XRfp lfp o3p VSS sky130_fd_pr__res_xhigh_po_0p35 L=135.52 mult=1
+XMcfp VSS lfp VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1 m=6
+XRfn lfn o3n VSS sky130_fd_pr__res_xhigh_po_0p35 L=135.52 mult=1
+XMcfn VSS lfn VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1 m=6
+XMfb o1n lfn ta VSS sky130_fd_pr__nfet_01v8 L=0.5 W=2 nf=1
+XMfa o1p lfp ta VSS sky130_fd_pr__nfet_01v8 L=0.5 W=2 nf=1
+XSta ta en tal VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMta tal iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=6
+XMc1 cd o3p tc VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMc2 co o3n tc VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMc3 cd cd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=4 nf=1
+XMc4 co cd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=4 nf=1
+XStc tc en tcl VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMtc tcl iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=10
+xo1 co VSS VSS VDD VDD cob tc_inv_2
+xo2 cob VSS VSS VDD VDD out tc_inv_4
+.ends
+
+* tc_* cells: the sky130_fd_sc_hd inverters / and2 as transistors, for blocks whose layout draws these
+* gates in their own transistor rows (pll_vco, tx_cml, rx_la) instead of placing the std-cell layout.
+* Same devices as the hd cells (libs.ref/sky130_fd_sc_hd/spice): inv_k = k x (nfet 0.65 / pfet_hvt 1.0,
+* L 0.15). The schematic symbols are the std-cell ones with prefix=tc_ (xsch.stdcell(..., prefix='tc_')).
+.subckt tc_inv_1 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends
+.subckt tc_inv_2 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=2
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=2
+.ends
+.subckt tc_inv_4 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=4
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=4
+.ends
+.subckt tc_inv_8 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=8
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=8
+.ends
+.subckt tc_and2_1 A B VGND VNB VPB VPWR X
+XMpa nx A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMpb nx B VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMna nx A nm VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnb nm B VGND VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnx X nx VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMpx X nx VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends
+

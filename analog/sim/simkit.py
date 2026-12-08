@@ -36,6 +36,7 @@ PDK_ROOT = os.environ.get('PDK_ROOT', '/foss/pdks')
 PDK = os.path.join(PDK_ROOT, 'sky130A')
 MODELS = f'.lib {PDK}/libs.tech/combined/sky130.lib.spice {{corner}}'
 STDCELLS = f'.include {PDK}/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice'
+STDCELLS += f'\n.include {os.path.join(ANA, "xschem", "tcells.spice")}'   # tc_* gates as transistors
 WORKERS = int(os.environ.get('SIM_WORKERS', os.cpu_count() or 4))
 
 # --- PVT (plan D8). Corner = (process, temp C, VDD V)

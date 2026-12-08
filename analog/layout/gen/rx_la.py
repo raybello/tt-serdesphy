@@ -1,0 +1,93 @@
+# rx_la layout: RX limiting amplifier (xschem/gen/serdes_rx.py:rx_la), assembled from parts (compose.py):
+#   rows   every MOSFET but the MOS caps (autorows; the tc_ output inverters as their transistors): the
+#          three gain stages' pairs, tails and enable switches, the offset loop's pair, the converter
+#          (Mc1-4) and the output inverters; nets that leave the rows get 0.8 um tracks (router landings)
+#   R*     the poly resistors: vcm divider (Rd0-2, 60 k), input bias (Rbn / Rbp, 50 k), stage loads
+#          (R1-3 n / p, 6.5 k high_po, pairs side by side), offset-loop filters (Rfp / Rfn, 1 M)
+#   Cin / Cip   the 1 pF input coupling MIMs (top plate = the pin inn / inp)
+#   Ccv, Ccfp, Ccfn   MOS caps (vcm; the offset filters lfp / lfn)
+# The router (route.py) joins every net that spans parts; supplies 0.8 um.
+# Pins: iref, en (west of the rows), out (east), inp / inn (the MIM top plates), VDD / VSS (the rows' rails).
+# Run: tools/osic klayout -b -r layout/gen/rx_la.py   (from analog/)
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lay import REPO, write_ref                    # noqa: E402
+from rows import Net                               # noqa: E402
+from autorows import mosfets, make_devs            # noqa: E402
+from compose import Compose, rows_part, res_part, mim_part, moscap_part   # noqa: E402
+
+XH, H = 'sky130_fd_pr__res_xhigh_po_0p35', 'sky130_fd_pr__res_high_po_0p35'
+RES = [  # inst, a, b, R, type: in placement order
+    ('XR1n', 'o1n', 'VDD', 6.5e3, H), ('XR1p', 'o1p', 'VDD', 6.5e3, H),
+    ('XR2n', 'o2n', 'VDD', 6.5e3, H), ('XR2p', 'o2p', 'VDD', 6.5e3, H),
+    ('XR3n', 'o3n', 'VDD', 6.5e3, H), ('XR3p', 'o3p', 'VDD', 6.5e3, H),
+    ('XRd0', 'vcm', 'VDD', 60e3, XH), ('XRd1', 'vdx', 'vcm', 60e3, XH), ('XRd2', 'vds', 'vdx', 60e3, XH),
+    ('XRbn', 'vcm', 'g1n', 50e3, XH), ('XRbp', 'vcm', 'g1p', 50e3, XH),
+    ('XRfp', 'lfp', 'o3p', 1e6, XH), ('XRfn', 'lfn', 'o3n', 1e6, XH),
+]
+CAPS = ['XMcv', 'XMcfp', 'XMcfn']
+P_ORDER = ['XMc3', 'XMc4', 'xo1.XMp', 'xo2.XMp']
+N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a', 'XM1b', 'XMt2', 'XM2a', 'XM2b',
+           'XMt3', 'XM3a', 'XM3b', 'XMta', 'XMfa', 'XMfb', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
+WEST, EAST = ['iref', 'en'], ['out']
+GAP = 5.0
+
+
+def make():
+    write_ref('rx_la', 'rx_la', {})
+    devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'rx_la.spice'), 'rx_la')
+    assert set(devs) == set(P_ORDER) | set(N_ORDER) | set(CAPS), sorted(set(devs) ^ (set(P_ORDER) | set(N_ORDER) | set(CAPS)))
+    C = Compose('rx_la')
+    ly = C.ly
+    # passives first (their nets decide which row tracks need router landings)
+    res = [res_part(ly, f'rx_la_{n[1:]}', a, b, r, t) for n, a, b, r, t in RES]
+    mims = [mim_part(ly, 'rx_la_Cin', 'inn', 'g1n', 1e-12), mim_part(ly, 'rx_la_Cip', 'inp', 'g1p', 1e-12)]
+    caps = [moscap_part(ly, f'rx_la_{n[2:]}', devs[n]['g'], devs[n]['W'], devs[n]['L'], devs[n]['m'])
+            for n in CAPS]
+    outside = {a for _, a, b, _, _ in RES} | {b for _, a, b, _, _ in RES} | {'g1n', 'g1p'} | \
+              {devs[n]['g'] for n in CAPS}
+    from lay import Block
+    tmp = Block('rx_la_rows', ly)
+    P = [d for n in P_ORDER for d in make_devs(tmp, devs[n])]
+    for d in P:
+        d.xmin = 0
+    N = [d for n in N_ORDER for d in make_devs(tmp, devs[n])]
+    nets = {}
+    for d in P + N:
+        for r in [x for x in d.roles if x not in ('R', 'D', None)] + ([d.drain] if d.drain else []) + [g for g, _ in d.gates]:
+            nets.setdefault(r, Net(track=0.8) if r in outside else Net())
+    for n in WEST:
+        nets[n] = Net(io='L')
+    for n in EAST:
+        nets[n] = Net(io='R')
+    rows = rows_part(tmp, P, N, nets)
+    # placement: rows at the bottom; above: the resistors in a line, then the caps
+    r0 = C.place('rows', rows, 2.0, 2.0)
+    x, y = 2.0, r0.top + GAP + 2.0
+    top = y
+    for (n, *_), part in zip(RES, res):
+        bb = C.place(n, part, x, y)
+        x = bb.right + GAP
+        top = max(top, bb.top)
+    x, y = 2.0, top + GAP + 2.0
+    for n, part in zip(['Cin', 'Cip'] + CAPS, mims + caps):
+        bb = C.place(n, part, x, y)
+        x = bb.right + GAP + 2.0
+    allnets = sorted(set(nets) | outside | {'VSS'}, key=lambda n: (n in ('VDD', 'VSS'), n))
+    C.route(allnets, w={'VDD': 0.8, 'VSS': 0.8})
+    for n in WEST + EAST:
+        C.pin('rows', n)
+    C.pin('Cin', 'inn')
+    C.pin('Cip', 'inp')
+    C.pin('rows', 'VDD')
+    C.pin('rows', 'VSS')
+    bb = C.b.cell.dbbox()
+    print(f'rx_la: block {bb.width():.2f} x {bb.height():.2f} um')
+    return C.b
+
+
+if __name__ == '__main__':
+    b = make()
+    b.dedupe_cuts()
+    b.write(os.path.join(REPO, 'layout', 'rx_la.gds'))

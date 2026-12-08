@@ -534,7 +534,7 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 
 ### 12.2 PLL VCO (pll_vco)
 
-**PASS**: 17 specifications met, 0 failed (simulated 2026-12-08 01:49).
+**PASS**: 17 specifications met, 0 failed (simulated 2026-12-08 05:29).
 
 5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V→I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../analog/xschem/gen/pll_vco.py).
 
@@ -715,7 +715,7 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 
 ### 12.8 TX CML driver (tx_cml)
 
-**PASS**: 13 specifications met, 0 failed (simulated 2026-12-08 01:55).
+**PASS**: 13 specifications met, 0 failed (simulated 2026-12-08 05:05).
 
 CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched rail-to-rail by std-cell pre-drivers, poly load resistors to VDDPWR as back-termination, programmable tail current (`TX_SWING`: 4.0 / 5.3 / 6.7 / 8.0 mA). The link model is the TT analog pad path at both ends ([`pad_model`](../analog/xschem/pad_model.sch) from ook-asic-radio: 3.3 V transmission gate, 50 Ω, 5 pF, 1 nH), 5 cm of 50 Ω line, a 100 Ω differential termination on the board at the receiver's pins, and the receiver's high-impedance input behind its own pad path. Schematic: [`analog/xschem/tx_cml.sch`](../analog/xschem/tx_cml.sch), generator [`serdes_tx.py`](../analog/xschem/gen/serdes_tx.py).
 
@@ -751,7 +751,7 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 
 ### 12.9 RX limiting amplifier (rx_la)
 
-**PASS**: 18 specifications met, 0 failed (simulated 2026-12-08 02:07).
+**PASS**: 18 specifications met, 0 failed (simulated 2026-12-08 05:08).
 
 AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 Ω termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../analog/xschem/gen/serdes_rx.py).
 

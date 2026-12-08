@@ -332,6 +332,40 @@ class Block:
             return ((rank, cost), nb, pads)
         return best
 
+    def dedupe_cuts(self, cuts=('via1', 'via2', 'via3')):
+        """Drop cuts closer than the cut spacing to one kept before them. Two such cuts sit in the same
+        merged metal on both layers (two stubs of one net side by side, each with its own array: a
+        diode's gate and drain), so one is redundant; the KLayout deck flags the spacing whatever the
+        net (magic does not). Returns the number removed."""
+        n = 0
+        for cut in cuts:
+            size, space = VIA[cut][0], VIA[cut][1]
+            li = self.li(cut)
+            shapes = sorted(self.cell.shapes(li).each(), key=lambda s: (s.dbbox().left, s.dbbox().bottom))
+            grid, kill = {}, []
+            g = 1.0
+            # cuts inside placed subcells count too (a route's via onto a part's rail): kept, never removed
+            it = pya.RecursiveShapeIterator(self.ly, self.cell, li)
+            it.min_depth = 1
+            while not it.at_end():
+                bx = it.shape().dbbox().transformed(it.dtrans())
+                grid.setdefault((int(bx.left // g), int(bx.bottom // g)), []).append(bx)
+                it.next()
+            for sh in shapes:
+                bx = sh.dbbox()
+                cx, cy = int(bx.left // g), int(bx.bottom // g)
+                near = [k for i in (-1, 0, 1) for j in (-1, 0, 1) for k in grid.get((cx + i, cy + j), [])]
+                bad = any(max(k.left - bx.right, bx.left - k.right, k.bottom - bx.top, bx.bottom - k.top)
+                          < space - 1e-6 and not (k == bx) for k in near)
+                if bad:
+                    kill.append(sh)
+                else:
+                    grid.setdefault((cx, cy), []).append(bx)
+            for sh in kill:
+                self.cell.shapes(li).erase(sh)
+            n += len(kill)
+        return n
+
     def pin(self, lay, b, name):
         """Pin shape + label on a metal (the metal itself must be drawn too)."""
         self.cell.shapes(self.li(PIN[lay])).insert(b)
@@ -489,6 +523,8 @@ def write_ref(name, sch, params, drop=None):
             continue
         ln = re.sub(r"(\w+)='([^']+)'", lambda m: f'{m.group(1)}={eval(_si(m.group(2)), {"sqrt": math.sqrt}, dict(params)):g}', ln)
         out.append(ln)
+    if any(' tc_' in ln for ln in out):         # gates drawn as transistors (xschem/tcells.spice)
+        out += ['', open(os.path.join(REPO, 'xschem', 'tcells.spice')).read()]
     os.makedirs(os.path.join(REPO, 'layout', 'ref'), exist_ok=True)
     with open(os.path.join(REPO, 'layout', 'ref', name + '.spice'), 'w') as fh:
         fh.write(f'* {name}: xschem/{sch}.sch with {params} (lay.write_ref)\n' + '\n'.join(out) + '\n')

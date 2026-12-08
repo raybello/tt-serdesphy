@@ -50,6 +50,10 @@ jobs:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
+      # the analog block layouts (analog/layout/*.gds) for the digital | analog preview
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
       - name: Download tt_submission artifact
         uses: actions/download-artifact@v4
         with:
@@ -62,24 +66,36 @@ jobs:
           name: gds_render
           path: site/viewer
 
+      # The viewer opens a preview of the whole design: the digital tile from the TT flow next to
+      # the analog block layouts, grouped inside a 3x2-tile outline (analog/layout/preview.py; the
+      # digital | analog split of ook-asic-radio's tile). digital.html opens the digital tile alone.
+      - name: Build the digital + analog preview
+        run: |
+          pip install --quiet klayout
+          python3 analog/layout/preview.py --digital site/viewer/_tt_submission_dl/tt_submission/*.gds \
+            -o site/viewer/serdesphy_preview
+
       - name: Assemble viewer page
         run: |
           PDK=$(jq -r '.PDK' site/viewer/_tt_submission_dl/tt_submission/pdk.json)
           cp site/viewer/_tt_submission_dl/tt_submission/*.gds site/viewer/tinytapeout.gds
           cp site/viewer/_tt_submission_dl/tt_submission/*.oas site/viewer/tinytapeout.oas
-          rm -rf site/viewer/_tt_submission_dl
-          cat > site/viewer/index.html <<EOF
+          rm -rf site/viewer/_tt_submission_dl site/viewer/serdesphy_preview.gds
+          for page in index:serdesphy_preview.oas digital:tinytapeout.oas; do
+            name=${page%%:*}; model=${page#*:}
+            cat > site/viewer/$name.html <<EOF
           <!DOCTYPE html>
           <html lang="en">
           <head><meta charset="UTF-8"></head>
           <body>
           <script>
             location.href = "https://gds-viewer.tinytapeout.com/?pdk=${PDK}&model=" +
-              encodeURIComponent(location.href.replace(/index\.html$/, '') + 'tinytapeout.oas');
+              encodeURIComponent(location.href.replace(/[^/]*$/, '') + '${model}');
           </script>
           </body>
           </html>
           EOF
+          done
 
       - uses: actions/upload-artifact@v4
         with:

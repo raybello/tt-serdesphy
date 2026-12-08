@@ -1,0 +1,333 @@
+"""Block assembly from parts: place cells, route the nets between their pins (route.Router).
+
+For blocks that are more than one rows.py block (resistors, MIM / MOS caps beside the transistor rows):
+the generator makes each part as its own cell in one layout, places them (all coordinates >= 0: the
+router's grid starts at the origin), and routes every net that joins two or more parts. Which part pin is
+on which net comes from the schematic: a part pin is named after its net, so the terminal list of a net is
+every part that has a pin of that name.
+
+Parts:
+    rows_part(blk, P, N, nets)          rows.py block (devices made in blk); every channel track is a pin (its label), so the
+                                        router may land on a track anywhere along it from met4
+    res_part(ly, name, a, b, R, typ)    poly resistor (serpentine) with met2 pads on its ends, pins a / b
+    mim_part(ly, name, top, bot, C)     cap_mim_m3_1: met4 strip on the top plate (pin top), plate (pin bot)
+    moscap_part(ly, name, g, W, L, m)   thin nfet MOS cap rows with p-tap stripes (gate g, the rest VSS)
+Pins are found from the pin / label texts on met1..met4 (cell_pins).
+"""
+import math
+import os
+
+import pya
+
+from lay import Block, Fet, box, snap, tap_stripe, ring, PIN, LBL
+from passives import PolyRes, mim, CAPM_ENC_M3
+from rows import build
+import route
+from route import Router, LAYERS, GDSL, DBU
+
+POLY_R = {   # sky130 poly resistor fits as xsch.POLY: (ohm/um, end resistance)
+    'sky130_fd_pr__res_xhigh_po_0p35': (7379.0, 0.0),
+    'sky130_fd_pr__res_high_po_0p35': (995.0, 963.0),
+    'sky130_fd_pr__res_high_po_1p41': (230.3, 278.0),
+}
+MIM_F = 2.06e-15
+
+
+def cell_pins(cell):
+    """{net: [(layer, [x0, y0, x1, y1])]} in the cell's coordinates: a small box at every pin / label
+    text on met1..met4 that lies on that layer's metal (Router.add_cell_inst tags the whole polygon
+    touching it)."""
+    ly = cell.layout()
+    out = {}
+    for L in LAYERS:
+        mli = ly.find_layer(*GDSL[L])
+        if mli is None:
+            continue
+        metal = pya.Region(cell.begin_shapes_rec(mli)).merged()
+        for lay in (PIN[L], LBL[L]):
+            li = ly.find_layer(*lay)
+            if li is None:
+                continue
+            for s in cell.shapes(li).each():
+                if not s.is_text():
+                    continue
+                x, y = s.dtext.x, s.dtext.y
+                pt = pya.Region(pya.Box(int(round(x / DBU)) - 20, int(round(y / DBU)) - 20,
+                                        int(round(x / DBU)) + 20, int(round(y / DBU)) + 20))
+                if metal.interacting(pt).is_empty():
+                    continue
+                out.setdefault(s.text_string, []).append((L, [x - 0.02, y - 0.02, x + 0.02, y + 0.02]))
+    return out
+
+
+# ---------------------------------------------------------------- parts
+def rows_part(b, P, N, nets, rail_h=2.0):
+    """b: the Block the devices were made in (Block(name, ly))."""
+    build(b, P, N, nets, rail_h=rail_h)
+    b.dedupe_cuts()                      # two stubs of one net side by side: one via array is enough
+    b.label('m3', box(1.0, b.rows['ytop'], 3.0, b.rows['ytop'] + rail_h), 'VDD')
+    b.label('m3', box(1.0, b.rows['ybot'] - rail_h, 3.0, b.rows['ybot']), 'VSS')
+    return b
+
+
+def res_part(ly, name, a, bnet, R, typ='sky130_fd_pr__res_xhigh_po_0p35', seg=9.0):
+    """Resistor R (ohm) a -- b as a serpentine of segments <= seg um. Pads: via1 + met2 on both ends."""
+    blk = Block(name, ly)
+    k, e = POLY_R[typ]
+    L = max((R - e) / k, 0.5)
+    nseg = max(1, int(math.ceil(L / seg)))
+    w = {'0p35': 0.35, '1p41': 1.41}[typ[-4:]]
+    r = PolyRes(blk, L, nseg, typ=typ, w=w, pitch=max(1.0, w + 0.65))
+    r.place(0, 0)
+    for h, net in zip(r.ends, (a, bnet)):
+        c = box(h.left, h.bottom, h.right, h.top)
+        blk.via('via1', c, enc=(0.055, 0.085))
+        pad = box(h.center().x - 0.3, h.bottom, h.center().x + 0.3, h.top)
+        blk.rect('m2', pad)
+        blk.label('m2', pad, net)
+    for i, ln in enumerate(r.links, 1):
+        blk.label('m1', ln, f'{name}_{i}')
+    blk.res = r
+    return blk
+
+
+def mim_part(ly, name, top, bot, C):
+    """MIM cap C (F): top plate (met4 strip over it, pin top), bottom plate (met3, pin bot)."""
+    blk = Block(name, ly)
+    side = snap(math.sqrt(C / MIM_F))
+    e = CAPM_ENC_M3
+    capm = box(e, e, e + side, e + side)
+    strip = box(capm.left + 0.5, capm.top - 2.0, capm.right - 0.5, capm.top - 0.5)
+    plate = mim(blk, capm, strip)
+    blk.rect('m4', strip)
+    blk.label('m4', strip, top)
+    blk.label('m3', box(plate.left, plate.bottom, plate.left + 0.5, plate.bottom + 0.5), bot)
+    return blk
+
+
+def moscap_part(ly, name, g, W, L, m, nf_row=6):
+    """MOS cap: m thin nfet units W x L (gate g, source / drain / body VSS) as rows of nf_row fingers,
+    each row over a p-tap stripe (its VSS bar); gate straps joined by a met2 spine on the east (pin g)."""
+    blk = Block(name, ly)
+    nrows = int(math.ceil(m / nf_row))
+    rows, y = [], 1.2
+    left = m
+    for _ in range(nrows):
+        nf = min(nf_row, left)
+        left -= nf
+        f = Fet(blk, 'n', W * nf, L, nf=nf, gate='top', vt='', bulk='None')
+        f.place(0.6, y)
+        f.commit()
+        rows.append(f)
+        y = max(p.top for p in f.pads) + 1.8
+    xr = max(f.diff.right for f in rows)
+    lastp = rows[-1].pads
+    spine = box(xr + 0.6, rows[0].pads[0].bottom, xr + 1.0,
+                max(max(p.top for p in lastp), min(p.bottom for p in lastp) + 0.45))   # covers the straps
+    blk.rect('m2', spine)
+    blk.label('m2', spine, g)
+    for f in rows:
+        yb = f.diff.bottom - 0.6
+        tp = box(0.0, yb - 0.5, xr + 1.6, yb)
+        blk.rect('m1', tp)
+        tap_stripe(blk, tp)
+        for s in f.strips:
+            blk.rect('m1', box(s.left, yb - 0.1, s.right, s.top))
+        p0, p1 = min(p.bottom for p in f.pads), max(p.top for p in f.pads)
+        p1 = max(p1, p0 + 0.45)                  # one finger: a single 0.23 pad row, too short for via1
+        blk.rect('m1', box(f.pads[0].left, p0, spine.right, p1))
+        blk.via('via1', box(spine.left, p0, spine.right, p1), enc=(0.055, 0.085))
+    # the VSS bars joined on the west by a met1 column (a met2 pad on it is the pin)
+    col = box(0.0, rows[0].diff.bottom - 1.1, 0.5, rows[-1].diff.bottom - 0.6)
+    blk.rect('m1', col)
+    pad = box(0.0, col.bottom, 0.5, col.bottom + 0.6)
+    blk.via('via1', pad, enc=(0.055, 0.085))
+    blk.rect('m2', pad)
+    blk.label('m2', pad, 'VSS')
+    return blk
+
+
+# ---------------------------------------------------------------- assembly
+class Compose:
+    def __init__(self, name):
+        self.b = Block(name)
+        self.ly = self.b.ly
+        self.parts = {}                  # inst -> (Block, x, y)
+
+    def place(self, inst, part, x, y):
+        """Lower left of the part's bbox at (x, y)."""
+        bb = part.cell.dbbox()
+        dx, dy = snap(x - bb.left), snap(y - bb.bottom)
+        self.b.place(part.cell, dx, dy)
+        self.parts[inst] = (part, dx, dy)
+        return pya.DBox(x, y, x + bb.width(), y + bb.height())
+
+    def route(self, nets, skip=(), w=None, layers=None, margin=12):
+        """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
+        overrides {net: value}. Returns the router's report."""
+        bb = self.b.cell.dbbox()
+        assert bb.left >= -1e-6 and bb.bottom >= -1e-6, bb
+        R = Router(self.ly, self.b.cell, bb.right + 5, bb.top + 5)
+        R.out = self.b.cell
+        terms = {}
+        for inst, (part, dx, dy) in self.parts.items():
+            pins = cell_pins(part.cell)
+            moved = {n: [(L, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy]) for L, b in v] for n, v in pins.items()}
+            R.add_cell_inst(part.cell, pya.DCplxTrans(1, 0, False, dx, dy).to_itrans(DBU), moved, inst)
+            for n in moved:
+                terms.setdefault(n, []).append(f'{inst}.{n}')
+        w, layers = w or {}, layers or {}
+        order = [n for n in nets if n in terms and len(terms[n]) > 1 and n not in skip]
+        ok = {}
+        for n in order:
+            wn, lays = w.get(n, 0.3), layers.get(n, ['m2', 'm3', 'm4'])
+            # a wide net: the terminals that can take its width get it; the small ones (tap pads) then
+            # join the drawn net with a 0.4 um branch (anchors = the net's own shapes)
+            big, small = [], []
+            for t in terms[n]:
+                fits = any(t in R.S.r[L] and not R.S.r[L][t].merged().sized(-int(round(wn / 2 / DBU))).is_empty()
+                           for L in lays)
+                (big if fits else small).append(t)
+            if not big or wn <= 0.4:
+                big, small = terms[n], []
+            own = sorted(terms[n])
+            if small:
+                print(f'  {n}: {wn} um to {big}; narrower branches to {small}')
+            ok[n] = R.route(dict(name=n, terms=[[x] for x in big], own=own, label=n, w=wn, layers=lays,
+                                 margin=margin, wide=wn > 1.0))
+            for t in small:
+                if not ok[n]:
+                    break
+                # to the net drawn so far (its own tag) or, if one wide terminal drew nothing, to those;
+                # as wide as the terminal takes (a rail: 1.5 um; a tap pad: 0.4 um)
+                anchor = [n] + big if any(n in R.S.r[L] for L in LAYERS) else big
+                wb = next((c for c in (1.5, 1.2, 1.0, 0.8, 0.6) if c < wn and any(
+                    t in R.S.r[L] and not R.S.r[L][t].merged().sized(-int(round(c / 2 / DBU))).is_empty()
+                    for L in ('m2', 'm3', 'm4'))), 0.4)
+                ok[n] = R.route(dict(name=n, terms=[[t], anchor], own=own, w=wb,
+                                     layers=['m2', 'm3', 'm4'], margin=margin, wide=wb > 1.0))
+        # same-net notches (a wire and a via pad offset diagonally leave a 0.1 um step: met4.1): close
+        # each routed net's own shapes (grow / shrink 0.15), add the fill where it keeps clear of the rest
+        for L in LAYERS:
+            sp = int(round(route.SPACE[L] / DBU))
+            for n in order:
+                if n not in R.S.r[L]:
+                    continue
+                reg = R.S.r[L][n].merged()
+                fill = reg.sized(150).sized(-150) - reg
+                # a diagonal neck (two pads one grid step apart): a square over both concave corners
+                wmin = int(round({'m1': 0.14, 'm2': 0.14, 'm3': 0.3, 'm4': 0.3}[L] / DBU))
+                for ep in reg.width_check(wmin).each():
+                    fill += pya.Region(ep.bbox().enlarged(150, 150)) - reg
+                if fill.is_empty():
+                    continue
+                other = pya.Region()
+                for t, r in R.S.r[L].items():
+                    if t != n and not t.startswith('?h') and t not in terms[n]:
+                        other += r
+                fill = fill - other.sized(sp)
+                for poly in fill.merged().each():
+                    self.b.cell.shapes(self.b.li(L)).insert(poly)
+        bad = [n for n in order if not ok[n]]
+        print(f'{self.b.name}: routed {len(order) - len(bad)} / {len(order)}' + (f', FAILED {bad}' if bad else ''))
+        self.report = R.report
+        return R.report
+
+    def pin(self, inst, net, name=None):
+        """A block pin on a part's pin (the part's metal under its label), named name or net."""
+        part, dx, dy = self.parts[inst]
+        for L, b in cell_pins(part.cell)[net]:
+            x, y = (b[0] + b[2]) / 2 + dx, (b[1] + b[3]) / 2 + dy
+            pb = box(x - 0.1, y - 0.1, x + 0.1, y + 0.1)
+            self.b.rect(L, pb)                   # magic attaches a label only to paint in its own cell
+            self.b.pin(L, pb, name or net)
+            return
+
+
+def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None):
+    """A high-current MOSFET: nf fingers of W / nf, strips alternating s / d. The drain strips land (via1)
+    on a met2 + met3 band over the top part of the diffusion, the source strips on one over the bottom
+    part: the bands cross the other net's strips on met2 / met3 only. Gate pads on top, a met1 strap, a
+    met2 pad at its east end (pin g). An s on the rail (VSS / VDD) is still a band: the router joins it.
+    For an NMOS a p-tap stripe under the device (VSS, latch-up)."""
+    blk = Block(name, ly)
+    f = Fet(blk, kind, W, L, nf=nf, gate='top', vt=vt, bulk='None')
+    f.place(0, 1.6)
+    f.commit()
+    wf = f.w
+    hb = band or max(0.6, (wf - 1.0) / 2)                  # band height, a gap between the two
+    stop, sbot = min(st.top for st in f.strips), max(st.bottom for st in f.strips)
+    yd = (stop - 0.05 - hb, stop - 0.05)                   # inside the strips' metal (via1 enclosure)
+    ys = (sbot + 0.05, sbot + 0.05 + hb)
+    pitch = f.strips[1].center().x - f.strips[0].center().x
+    sw = max(0.26, min(0.4, pitch - 0.15))          # widened strips: via1 needs 0.26; met1 spacing 0.14
+    x0 = f.strips[0].center().x - sw / 2 - 0.06     # the bands cover the widened end strips' via1
+    x1 = f.strips[-1].center().x + sw / 2 + 0.06
+    for k, st in enumerate(f.strips):
+        xc = st.center().x
+        blk.rect('m1', box(xc - sw / 2, st.bottom, xc + sw / 2, st.top))
+        y0, y1 = ys if k % 2 == 0 else yd
+        blk.via('via1', box(xc - sw / 2, y0, xc + sw / 2, y1), enc=((sw - 0.15) / 2, 0.085))
+    for (y0, y1), net in ((yd, d), (ys, s)):
+        bb = box(x0, y0, x1, y1)
+        blk.rect('m2', bb)
+        blk.via('via2', bb)
+        blk.rect('m3', bb)
+        blk.label('m3', bb, net)
+    p0, p1 = min(p.bottom for p in f.pads), max(p.top for p in f.pads)
+    p1 = max(p1, p0 + 0.45)
+    gx = x1 + 0.6
+    blk.rect('m1', box(f.pads[0].left, p0, gx + 0.6, p1))
+    gp = box(gx, p0, gx + 0.6, p1)
+    blk.via('via1', gp, enc=(0.055, 0.085))
+    blk.rect('m2', box(gx, p0, gx + 0.6, p1 + 0.3))
+    blk.label('m2', gp, g)
+    if kind == 'n':
+        tp = box(x0, 0.3, x1, 0.9)
+        blk.rect('m1', tp)
+        tap_stripe(blk, tp)
+        pad = box(x0, 0.3, x0 + 0.6, 0.9)
+        blk.via('via1', pad, enc=(0.055, 0.085))
+        blk.rect('m2', pad)
+        blk.label('m2', pad, 'VSS')
+    return blk
+
+
+def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pitch=3.0, bar=3.0):
+    """Parallel load resistors: groups = [(net, count), ...] left to right; every resistor R from its
+    group's net (a bar under the array) to top (a bar over it). One segment each; full-width via arrays
+    on the heads (mA). Bars met2 + met3, labelled."""
+    blk = Block(name, ly)
+    k, e = POLY_R[typ]
+    L = max((R - e) / k, 0.5)
+    n = sum(c for _, c in groups)
+    rs = []
+    for i in range(n):
+        r = PolyRes(blk, L, 1, typ=typ, w=1.41, pad_w=1.2)
+        r.place(i * pitch, 0)
+        rs.append(r)
+    lo = min(h.bottom for r in rs for h in r.heads[0])
+    hi = max(h.top for r in rs for h in r.heads[0])
+    i = 0
+    for net, c in groups:
+        sub = rs[i:i + c]
+        bb = box(sub[0].heads[0][0].left, lo - 0.4 - bar, sub[-1].heads[0][0].right, lo - 0.4)
+        for r in sub:
+            h = r.heads[0][0]
+            blk.rect('m2', box(h.left, bb.bottom, h.right, h.top))
+            blk.via('via1', h, enc=(0.055, 0.085))
+        blk.rect('m2', bb)
+        blk.via('via2', bb)
+        blk.rect('m3', bb)
+        blk.label('m3', bb, net)
+        i += c
+    tb = box(rs[0].heads[0][1].left, hi + 0.4, rs[-1].heads[0][1].right, hi + 0.4 + bar)
+    for r in rs:
+        h = r.heads[0][1]
+        blk.rect('m2', box(h.left, h.bottom, h.right, tb.top))
+        blk.via('via1', h, enc=(0.055, 0.085))
+    blk.rect('m2', tb)
+    blk.via('via2', tb)
+    blk.rect('m3', tb)
+    blk.label('m3', tb, top)
+    return blk

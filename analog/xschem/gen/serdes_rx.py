@@ -14,6 +14,7 @@ Generate the RX limiting amplifier (rx_la).
 
     python xschem/gen/serdes_rx.py      (from analog/)
 """
+TC = 'tc_'   # gates as transistors in the block's own rows (xschem/tcells.spice): the layout draws them there
 from sgen import XDIR, Sch, fet, gate_bus, mim, moscap_tie, poly_r  # noqa: F401
 from xsch import stdcell, write_symbol
 
@@ -171,8 +172,8 @@ def rx_la():
     s.label((xc + 100, 80), 'tc', right=True)
     stc = tail(xc + 100, 'Mtc', 'Stc', p['mc'], 80)
     s.label(stc.pin('S'), 'tcl', right=True)
-    o1 = stdcell(s, 'inv_2', xc + 400, -75, name='xo1')
-    o2 = stdcell(s, 'inv_4', xc + 550, -75, name='xo2')
+    o1 = stdcell(s, 'inv_2', xc + 400, -75, name='xo1', prefix=TC)
+    o2 = stdcell(s, 'inv_4', xc + 550, -75, name='xo2', prefix=TC)
     s.route((xc + 200, -75), o1.pin('A'))
     s.label(o1.pin('A'), 'co')
     s.route(o1.pin('Y'), o2.pin('A'))

@@ -25,6 +25,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
+TC = 'tc_'   # gates as transistors in the block's own rows (xschem/tcells.spice): the layout draws them there
 from xsch import Sch, poly_r, stdcell, write_symbol  # noqa: E402
 sys.path.insert(0, HERE)
 from sgen import fet, gate_bus  # noqa: E402
@@ -55,7 +56,7 @@ def pll_vco():
     # --- enable inverter at the ports
     s.route((XL, -300), (-140, -300))
     s.port((XL, -300), 'en')
-    ie = stdcell(s, 'inv_1', -100, -300, name='xenb')
+    ie = stdcell(s, 'inv_1', -100, -300, name='xenb', prefix=TC)
     s.route(ie.pin('Y'), (-20, -300))
     s.label((-20, -300), 'enb', right=True)
     # --- reference diode and the legs: switch (top) over mirror device (bottom), all on the iref bus
@@ -172,8 +173,8 @@ def pll_vco():
         xt = x + 150
         nxt = (X0 + DXR * (k + 1) - 60, -75) if k < N - 1 else None
         s.bus((x, -75), nxt or (xt, -75), [(xt, -75)] if nxt else [])
-        b1 = stdcell(s, 'inv_1', xt, 300, name=f'xt{j}', rot=1)
-        b2 = stdcell(s, 'inv_2', xt, 420, name=f'xp{j}', rot=1)
+        b1 = stdcell(s, 'inv_1', xt, 300, name=f'xt{j}', rot=1, prefix=TC)
+        b2 = stdcell(s, 'inv_2', xt, 420, name=f'xp{j}', rot=1, prefix=TC)
         s.route((xt, -75), b1.pin('A'))
         s.route(b1.pin('Y'), b2.pin('A'))
         s.label(b2.pin('A'), f'nb{j}', right=True)
