@@ -65,6 +65,19 @@ for s in top.shapes(li).each():
     print('%-5s %s metal %s, analog_pins %d, description %s' % ('ok' if ok else 'FAIL', n[0], 'yes' if conn else 'no',
                                                               npins, 'yes' if d else 'no'))
     bad += not ok
+# every shape on the 5 nm grid (TT precheck: KLayout offgrid), nothing outside the tile (boundary / LEF read)
+bnd = ly.find_layer(235, 4)
+area = pya.Region(top.begin_shapes_rec(bnd)).bbox()       # the tile outline (prBoundary)
+off = out = 0
+for li in ly.layer_indexes():
+    for it in top.begin_shapes_rec(li):
+        if it.shape().is_text():
+            continue
+        bx = it.shape().bbox().transformed(it.trans())
+        off += any(v % 5 for v in (bx.left, bx.bottom, bx.right, bx.top))
+        out += not (area.contains(bx.p1) and area.contains(bx.p2))
+print('%-5s off-grid shapes %d, shapes outside the tile %d' % ('ok' if not off and not out else 'FAIL', off, out))
+bad += off + out
 print('precheck', 'PASS' if not bad else 'FAIL %d' % bad)
 PYEOF
   echo "== precheck"; klayout -b -rd gds=$GDS -rd repo=$REPO -r precheck.py 2>&1 | grep -v "^Loaded"

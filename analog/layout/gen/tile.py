@@ -202,6 +202,18 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     json.dump({'insts': insts, 'report': R.report, 'failed': bad}, open(os.path.join(OUT, 'route.json'), 'w'), indent=1,
               default=str)
+    # nothing of the tile's own drawing outside the tile (wide pad wires landing on the ua[] pins at its edge)
+    tile_box = pya.Region(pya.Box(0, 0, int(round(W / DBU)), int(round(H / DBU))))
+    for li in ly.layer_indexes():
+        sh = top.shapes(li)
+        reg = pya.Region(sh)
+        if reg.is_empty() or (reg - tile_box).is_empty():
+            continue
+        texts = [t.dup() for t in sh.each() if t.is_text()]
+        sh.clear()
+        sh.insert((reg & tile_box).merged())
+        for t in texts:
+            sh.insert(t)
     b.dedupe_cuts()
     b.write(os.path.join(OUT, TOP + '.gds'))
 

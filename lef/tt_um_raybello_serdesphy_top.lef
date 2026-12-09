@@ -445,8 +445,6 @@ MACRO tt_um_raybello_serdesphy_top
         RECT 133.790 0.000 151.410 1.400 ;
         RECT 153.110 0.000 320.400 1.400 ;
         RECT 325.000 0.000 671.985 225.100 ;
-        RECT 131.800 -0.600 134.800 0.000 ;
-        RECT 151.200 -0.600 154.200 0.000 ;
   END
 END tt_um_raybello_serdesphy_top
 END LIBRARY

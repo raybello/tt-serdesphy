@@ -212,6 +212,7 @@ def fill_notches(R, blk, order, terms, with_terms=False):
             for t, r in R.S.r[L].items():
                 if t != n and not t.startswith('?h') and t not in terms.get(n, []):
                     other += r
+            fill = (fill - other.sized(sp)).merged().snapped(5, 5)     # (the sizing cuts corners: back on the 5 nm grid)
             fill = fill - other.sized(sp)
             for poly in fill.merged().each():
                 blk.cell.shapes(blk.li(L)).insert(poly)
