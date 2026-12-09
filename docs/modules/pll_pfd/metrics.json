@@ -2,10 +2,10 @@
  "module": "pll_pfd",
  "title": "PLL phase-frequency detector (pll_pfd)",
  "passed": true,
- "run": "2026-12-08 04:37",
- "elapsed_s": 410.68277382850647,
+ "run": "2026-12-09 17:23",
+ "elapsed_s": 665.5920324325562,
  "headline": "pfd_transfer",
- "summary": "Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference and the feedback clock; when both outputs are high a NAND, a short buffer delay and an AND with `rst_n` reset them. The reset pulse (both outputs high together) removes the dead zone. Schematic: [`analog/xschem/pll_pfd.sch`](../../analog/xschem/pll_pfd.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
+ "summary": "Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference and the feedback clock; when both outputs are high one AOI cell (a21oi: NOT(up AND dn OR NOT rst_n)) drives both RESET_B pins, resetting them. The reset pulse (both outputs high together) removes the dead zone. Schematic: [`analog/xschem/pll_pfd.sch`](../../analog/xschem/pll_pfd.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
  "notes": [],
  "figures": [
   {
@@ -27,7 +27,7 @@
  "metrics": [
   {
    "name": "small-signal gain around 0 (normalised)",
-   "value": 1.010873917748918,
+   "value": 1.0785974326599328,
    "unit": "",
    "lo": 0.9,
    "hi": 1.1,
@@ -38,7 +38,7 @@
   },
   {
    "name": "linearity error over \u00b10.8 T",
-   "value": 0.01165079988438844,
+   "value": 0.03532777777778273,
    "unit": "% of T",
    "lo": null,
    "hi": 3,
@@ -49,7 +49,7 @@
   },
   {
    "name": "reset pulse width at \u0394t = 0",
-   "value": 461.88622798572493,
+   "value": 287.8641161129361,
    "unit": "ps",
    "lo": 150,
    "hi": 800,
@@ -60,7 +60,7 @@
   },
   {
    "name": "reset pulse min over corners",
-   "value": 318.3623211214461,
+   "value": 195.40035041361728,
    "unit": "ps",
    "lo": 150,
    "hi": null,
@@ -71,7 +71,7 @@
   },
   {
    "name": "reset pulse max over corners",
-   "value": 722.5235414755683,
+   "value": 456.1403494113801,
    "unit": "ps",
    "lo": null,
    "hi": 800,
@@ -93,7 +93,7 @@
   },
   {
    "name": "outputs low while rst_n = 0 (max V)",
-   "value": 0.00118391,
+   "value": 0.00123349,
    "unit": "V",
    "lo": null,
    "hi": 0.1,

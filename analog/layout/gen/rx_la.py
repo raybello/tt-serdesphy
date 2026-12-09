@@ -13,25 +13,29 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lay import REPO, write_ref                    # noqa: E402
-from rows import Net                               # noqa: E402
+from rows import Net, DGAP                         # noqa: E402
 from autorows import mosfets, make_devs            # noqa: E402
 from compose import Compose, rows_part, res_part, mim_part, moscap_part   # noqa: E402
 
 XH, H = 'sky130_fd_pr__res_xhigh_po_0p35', 'sky130_fd_pr__res_high_po_0p35'
 RES = [  # inst, a, b, R, type: in placement order
-    ('XR1n', 'o1n', 'VDD', 6.5e3, H), ('XR1p', 'o1p', 'VDD', 6.5e3, H),
-    ('XR2n', 'o2n', 'VDD', 6.5e3, H), ('XR2p', 'o2p', 'VDD', 6.5e3, H),
-    ('XR3n', 'o3n', 'VDD', 6.5e3, H), ('XR3p', 'o3p', 'VDD', 6.5e3, H),
+    ('XR1n', 'o1n', 'VDD', 5.9e3, H), ('XR1p', 'o1p', 'VDD', 5.9e3, H),
+    ('XR2n', 'o2n', 'VDD', 5.9e3, H), ('XR2p', 'o2p', 'VDD', 5.9e3, H),
+    ('XR3n', 'o3n', 'VDD', 5.9e3, H), ('XR3p', 'o3p', 'VDD', 5.9e3, H),
     ('XRd0', 'vcm', 'VDD', 60e3, XH), ('XRd1', 'vdx', 'vcm', 60e3, XH), ('XRd2', 'vds', 'vdx', 60e3, XH),
     ('XRbn', 'vcm', 'g1n', 50e3, XH), ('XRbp', 'vcm', 'g1p', 50e3, XH),
     ('XRfp', 'lfp', 'o3p', 1e6, XH), ('XRfn', 'lfn', 'o3n', 1e6, XH),
 ]
 CAPS = ['XMcv', 'XMcfp', 'XMcfn']
 P_ORDER = ['XMc3', 'XMc4', 'xo1.XMp', 'xo2.XMp']
-N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a', 'XM1b', 'XMt2', 'XM2a', 'XM2b',
-           'XMt3', 'XM3a', 'XM3b', 'XMta', 'XMfa', 'XMfb', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
+# the offset loop's aux pair (Mfa / Mfb, tail Mta) right after stage 1, whose loads it shares: stage 1's outputs
+# (o1) then stay local instead of running past stages 2 and 3 to the far end (their coupling to o2 / o3 cost
+# bandwidth at ss and made the response peak at ff in the extracted layout); only the slow lf nets travel
+N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a', 'XM1b', 'XMfa', 'XMfb', 'XMta',
+           'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
 WEST, EAST = ['iref', 'en'], ['out']
 GAP = 5.0
+XOFF = 1.35
 
 
 def make():
@@ -52,7 +56,18 @@ def make():
     P = [d for n in P_ORDER for d in make_devs(tmp, devs[n])]
     for d in P:
         d.xmin = 0
-    N = [d for n in N_ORDER for d in make_devs(tmp, devs[n])]
+    Nn = [(n, d) for n in N_ORDER for d in make_devs(tmp, devs[n])]
+    N = [d for _, d in Nn]
+    # the converter's PMOS (the only PMOS) over its NMOS at the east end: its rail-to-rail nets (co, cob, cd)
+    # then stay local instead of spanning the channel past stage 1's input tracks (g1p / g1n): a few fF from
+    # them to g1, times the amplifier's gain, cost 8 dB of mid-band gain in the extracted layout
+    xx = 0.6
+    for n, d in Nn:
+        if n == 'XMc1':
+            break
+        d.f.place(0, 0)
+        xx += d.f.diff.right - d.f.diff.left + DGAP
+    P[0].xmin = xx + XOFF                 # (XOFF: keeps P and N stubs from landing 0.1 um apart)
     nets = {}
     for d in P + N:
         for r in [x for x in d.roles if x not in ('R', 'D', None)] + ([d.drain] if d.drain else []) + [g for g, _ in d.gates]:

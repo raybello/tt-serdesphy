@@ -177,7 +177,7 @@ def update_info():
 
 # not re-run on extracted views: mismatch is Monte Carlo on schematic device parameters
 PEX_SKIP = {'mismatch'}
-PEX_WORKERS = {'tx_cml': 2, 'rx_la': 3, 'pll_pfd': 4}
+PEX_WORKERS = {'tx_cml': 4, 'rx_la': 4}     # (decks save only top-level vectors: simkit.save_top)
 
 
 def pex_compare():

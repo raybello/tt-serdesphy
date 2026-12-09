@@ -15,15 +15,13 @@ xdiv ph0 rst_n fb VDD VSS pll_div
 ** sch_path: /foss/designs/analog/xschem/pll_pfd.sch
 .subckt pll_pfd ref fb rst_n up upb dn dnb VDD VSS
 *.PININFO VDD:B VSS:B ref:B fb:B rst_n:B up:B upb:B dn:B dnb:B
-xfu ref net1 rstb VSS VSS VDD VDD up sky130_fd_sc_hd__dfrtp_1
-xfd fb net1 rstb VSS VSS VDD VDD dn sky130_fd_sc_hd__dfrtp_1
+xfu ref net1 rstb VSS VSS VDD VDD up sky130_fd_sc_hd__dfrtp_2
+xfd fb net1 rstb VSS VSS VDD VDD dn sky130_fd_sc_hd__dfrtp_2
 xtie VSS VSS VDD VDD net1 tie_lo sky130_fd_sc_hd__conb_1
 xiu up VSS VSS VDD VDD upb sky130_fd_sc_hd__inv_1
 xid dn VSS VSS VDD VDD dnb sky130_fd_sc_hd__inv_1
-xna up dn VSS VSS VDD VDD r0 sky130_fd_sc_hd__nand2_1
-xd0 r0 VSS VSS VDD VDD r1 sky130_fd_sc_hd__buf_1
-xd1 r1 VSS VSS VDD VDD r2 sky130_fd_sc_hd__buf_1
-xan r2 rst_n VSS VSS VDD VDD rstb sky130_fd_sc_hd__and2_1
+xna up dn rstnb VSS VSS VDD VDD rstb sky130_fd_sc_hd__a21oi_1
+xir rst_n VSS VSS VDD VDD rstnb sky130_fd_sc_hd__inv_1
 .ends
 
 

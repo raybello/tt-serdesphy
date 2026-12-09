@@ -166,6 +166,41 @@ def check_deck(text):
             seen[name.lower()] = name
 
 
+def save_top(text):
+    """An extracted netlist has thousands of internal nodes, and ngspice keeps every node of every time
+    point (GBs for a long transient: out-of-memory kills when decks run in parallel). Unless the deck
+    has its own .save: save only the top-level nets, the voltage sources' currents and every
+    instance-internal vector the deck names (x1.<net>)."""
+    if re.search(r'^\s*\.save\b', text, re.M | re.I):
+        return text
+    nets, srcs, depth, control = set(), set(), 0, False
+    for line in text.replace('\n+', ' ').splitlines():
+        t = line.split()
+        if not t:
+            continue
+        low = t[0].lower()
+        if low == '.control':
+            control = True
+        elif low == '.endc':
+            control = False
+        elif low.startswith('.subckt'):
+            depth += 1
+        elif low.startswith('.ends'):
+            depth -= 1
+        elif not control and depth == 0 and t[0][0].isalpha():
+            k = t[0][0].lower()
+            pos = [x for x in t[1:] if '=' not in x and '(' not in x and ')' not in x]
+            n = {'x': len(pos) - 1, 'm': 4, 'q': 3, 't': 4, 'e': 4, 'g': 4}.get(k, 2)
+            nets.update(pos[:n])
+            if k == 'v':
+                srcs.add(t[0])
+    nets -= {'0', 'gnd', 'GND'}
+    inner = set(re.findall(r'\b(x\w*\.[\w.]+)', text, re.I))
+    vecs = [f'v({n})' for n in sorted(nets | inner)] + [f'i({v})' for v in sorted(srcs)]
+    save = '.save ' + ' '.join(vecs)
+    return re.sub(r'^(\.control\b)', lambda m: save + '\n' + m.group(1), text, count=1, flags=re.M | re.I)
+
+
 def _run_one(group, d, threads):
     wd = os.path.join(BUILD, group, d.name)
     for _ in range(5):          # the host mount (Colima) can lag a concurrent mkdir / rm
@@ -180,8 +215,9 @@ def _run_one(group, d, threads):
     with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
         fh.write(init)
     check_deck(d.text)
+    text = save_top(d.text) if PEX_USED else d.text
     with open(os.path.join(wd, 'deck.spice'), 'w') as fh:
-        fh.write(d.text)
+        fh.write(text)
     p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=wd, capture_output=True, text=True)
     log = p.stdout + p.stderr
     with open(os.path.join(wd, 'deck.log'), 'w') as fh:

@@ -1,5 +1,5 @@
 {
- "//": "Tile floorplan (layout/gen/tile.py): Tiny Tapeout analog 4x2 (682.64 x 225.76 um). The digital macro at the west edge under the TT digital pins (top-left), its N-edge pins straight under them (openlane/serdesphy_digital/mkdef.py); a 16 um strip under it carries the ua[] wires (pins bottom-left) from the analog blocks east of it. Bottom row: tx_cml (next to the macro: the 8 mA path to ua[0] / ua[1] is the shortest), rx_la, serdes_bias; top row: the PLL, the RX samplers next to the VCO's phase outputs, the debug mux and the VCTRL_EXT switch. The channel between the rows carries the macro's analog interface.",
+ "//": "Tile floorplan (layout/gen/tile.py): Tiny Tapeout analog 4x2 (682.64 x 225.76 um). The digital macro at the west edge under the TT digital pins (top-left), its N-edge pins straight under them (openlane/serdesphy_digital/mkdef.py); a 16 um strip under it carries the ua[] wires (pins bottom-left) from the analog blocks east of it. Bottom row: tx_cml (next to the macro: the 8 mA path to ua[0] / ua[1] is the shortest), rx_la, then a column of the RX samplers, the debug mux and the VCTRL_EXT switch; top row: the PLL and serdes_bias. The channel between the rows carries the macro's analog interface.",
  "template": "tt_analog_4x2.def",
  "tile": {
   "w": 682.64,
@@ -72,14 +72,14 @@
   {
    "inst": "xla",
    "cell": "rx_la",
-   "x": 446.0,
+   "x": 442.0,
    "y": 16.0
   },
   {
    "inst": "xbias",
    "cell": "serdes_bias",
-   "x": 590.0,
-   "y": 16.0
+   "x": 582.0,
+   "y": 138.0
   },
   {
    "inst": "xpll",
@@ -90,21 +90,21 @@
   {
    "inst": "xsmp",
    "cell": "rx_samplers",
-   "x": 580.0,
-   "y": 176.0,
+   "x": 612.0,
+   "y": 70.0,
    "macro": true
   },
   {
    "inst": "xdbg",
    "cell": "dbg_mux",
-   "x": 580.0,
-   "y": 150.0
+   "x": 612.0,
+   "y": 44.0
   },
   {
    "inst": "xvext",
    "cell": "dbg_tg",
-   "x": 640.0,
-   "y": 190.0
+   "x": 612.0,
+   "y": 20.0
   }
  ],
  "straps": [

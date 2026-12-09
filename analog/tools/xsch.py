@@ -45,6 +45,9 @@ LIB_PINS = {
     **{f'sky130_stdcells/{c}.sym': {'A': (-40, 0), 'X': (40, 0)} for c in ('buf_1', 'buf_2', 'buf_4', 'dlygate4sd3_1')},
     'sky130_stdcells/nand2_1.sym': {'A': (-60, -20), 'B': (-60, 20), 'Y': (60, 0)},
     'sky130_stdcells/and2_1.sym': {'A': (-60, -20), 'B': (-60, 20), 'X': (60, 0)},
+    **{f'sky130_stdcells/{c}.sym': {'A1': (-80, -40), 'A2': (-80, 0), 'B1': (-80, 40), 'Y': (80, 0)}
+       for c in ('a21oi_1', 'a21oi_2')},
+    'sky130_stdcells/dfrtp_2.sym': {'CLK': (-90, -20), 'D': (-90, 0), 'RESET_B': (-90, 20), 'Q': (90, -20)},
     'sky130_stdcells/mux2_1.sym': {'A0': (-40, -20), 'A1': (-40, 20), 'S': (-40, 60), 'X': (40, 0)},
     'sky130_stdcells/dfrtp_1.sym': {'CLK': (-90, -20), 'D': (-90, 0), 'RESET_B': (-90, 20), 'Q': (90, -20)},
     'sky130_stdcells/dfxtp_1.sym': {'CLK': (-90, -10), 'D': (-90, 10), 'Q': (90, -10)},

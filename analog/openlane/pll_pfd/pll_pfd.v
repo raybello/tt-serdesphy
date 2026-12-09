@@ -11,18 +11,14 @@ module pll_pfd (
     output wire dnb
 );
     wire net1;
-    wire r0;
-    wire r1;
-    wire r2;
     wire rstb;
+    wire rstnb;
     wire tie_lo;
-    sky130_fd_sc_hd__dfrtp_1 xfu (.CLK(\ref ), .D(net1), .RESET_B(rstb), .Q(up));
-    sky130_fd_sc_hd__dfrtp_1 xfd (.CLK(fb), .D(net1), .RESET_B(rstb), .Q(dn));
+    sky130_fd_sc_hd__dfrtp_2 xfu (.CLK(\ref ), .D(net1), .RESET_B(rstb), .Q(up));
+    sky130_fd_sc_hd__dfrtp_2 xfd (.CLK(fb), .D(net1), .RESET_B(rstb), .Q(dn));
     sky130_fd_sc_hd__conb_1 xtie (.HI(net1), .LO(tie_lo));
     sky130_fd_sc_hd__inv_1 xiu (.A(up), .Y(upb));
     sky130_fd_sc_hd__inv_1 xid (.A(dn), .Y(dnb));
-    sky130_fd_sc_hd__nand2_1 xna (.A(up), .B(dn), .Y(r0));
-    sky130_fd_sc_hd__buf_1 xd0 (.A(r0), .X(r1));
-    sky130_fd_sc_hd__buf_1 xd1 (.A(r1), .X(r2));
-    sky130_fd_sc_hd__and2_1 xan (.A(r2), .B(rst_n), .X(rstb));
+    sky130_fd_sc_hd__a21oi_1 xna (.A1(up), .A2(dn), .B1(rstnb), .Y(rstb));
+    sky130_fd_sc_hd__inv_1 xir (.A(rst_n), .Y(rstnb));
 endmodule

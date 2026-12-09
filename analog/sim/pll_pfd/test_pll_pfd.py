@@ -7,8 +7,8 @@ import simkit as sk
 
 TITLE = 'PLL phase-frequency detector (pll_pfd)'
 SUMMARY = ('Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference '
-           'and the feedback clock; when both outputs are high a NAND, a short buffer delay and an AND with '
-           '`rst_n` reset them. The reset pulse (both outputs high together) removes the dead zone. Schematic: '
+           'and the feedback clock; when both outputs are high one AOI cell '
+           '(a21oi: NOT(up AND dn OR NOT rst_n)) drives both RESET_B pins, resetting them. The reset pulse (both outputs high together) removes the dead zone. Schematic: '
            '[`analog/xschem/pll_pfd.sch`](../../analog/xschem/pll_pfd.sch), generator '
            '[`pll.py`](../../analog/xschem/gen/pll.py).')
 
