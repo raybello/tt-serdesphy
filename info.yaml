@@ -63,8 +63,6 @@ pinout:
   ua[3]: "RXN"            # RX input (-)
   ua[4]: "DBG_ANA"        # Analog debug mux output (220 kOhm source)
   ua[5]: "VCTRL_EXT"      # VCO control voltage sense / force
-  ua[6]: ""
-  ua[7]: ""
 
 # Do not change!
 yaml_version: 6
