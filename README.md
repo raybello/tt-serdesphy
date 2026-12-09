@@ -1,8 +1,8 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg)
 
 # TinyTapeout SERDES PHY
 
-A single-lane 240 Mbps Manchester SerDes PHY for Tiny Tapeout (sky130, 3×2 analog tile):
+A single-lane 240 Mbps Manchester SerDes PHY for Tiny Tapeout (sky130, 4×2 analog tile):
 ring-VCO PLL with ten output phases, phase-picking CDR, CML transmitter, limiting-amplifier
 receiver, FIFOs, PRBS-7 and an I²C register interface.
 
@@ -86,13 +86,13 @@ Writing a new module test: copy `analog/sim/pll_vco/test_pll_vco.py`. It defines
 | Command | What it does |
 |---|---|
 | `tools/layout` | Regenerate every block layout and check each (DRC, antenna, LVS); one pass/fail line per block, also in `analog/build/lvs/summary.txt` |
-| `tools/osic python3 analog/layout/preview.py --digital <tt.gds>` | The 3D viewer's model: the digital tile (TT flow GDS) on the west, every analog block layout grouped in a 3×2-tile outline on the east (`analog/build/preview/`; CI publishes it at `/viewer/`, the digital tile alone at `/viewer/digital.html`) |
 | `tools/layout pll_cp` / `CHECK_ONLY=1 tools/layout` | One block / check the committed GDS without regenerating |
 | `cd analog && ../tools/osic klayout -b -r layout/gen/<block>.py` | Generate a block's GDS (`analog/layout/<block>.gds`) and its LVS reference (`layout/ref/`) |
 | `cd analog && ../tools/osic klayout -b -r layout/gen/rx_la.py` (also `tx_cml.py`) | Blocks assembled from parts (`layout/gen/compose.py`: transistor rows, resistors, MIM / MOS caps, power devices) and routed with the grid router (`layout/gen/route.py`, from ook-asic-radio) |
 | `cd analog && ../tools/osic python3 openlane/mkmacro.py <block>` | Std-cell blocks (`pll_pfd`, `pll_div`, `rx_samplers`): schematic → structural Verilog → LibreLane macro with exactly the schematic's cells → `analog/layout/<block>.gds` |
 | `cd analog && ../tools/osic bash layout/check.sh <block>` | magic DRC, KLayout DRC (TT precheck deck), antenna, metal density, netgen LVS; results in `analog/build/lvs/<block>/` |
 | `cd analog && ../tools/osic bash layout/pex.sh <block>` | Parasitic extraction (R + C, magic 8.3.642) to `analog/layout/pex/<block>.spice` |
+| `tools/regress --pex [module ...]` | The module tests on the extracted layouts (every block with `analog/layout/pex/<block>.spice` simulated as extracted; PVT sweeps at nominal + the four extremes): pages in `docs/modules/pex/`, schematic vs extracted for every metric in [docs/modules/pex.md](docs/modules/pex.md) |
 | `cd analog && ../tools/osic klayout -b -r tools/xor_gds.py -rd a=layout/<b>.gds -rd b=<ref.gds>` | XOR a regenerated block against a reference (must report `diff 0` after shared-code changes) |
 | `cd analog && ../tools/osic python3 tools/gds_links.py` | Refresh the block table with GDS-viewer links |
 | `cd analog && ../tools/osic python3 tools/render_gds.py ...` | PNG render of a GDS |
@@ -109,41 +109,43 @@ all DRC/LVS clean here); `decap` waits for this project's floorplan.
 | `python3 uvm_tb/scripts/regress.py -f uvm_tb/regression/config/nightly.csv` | Full regression → `uvm_tb/regression/report.html`; includes `cdr_freq_offset_test` on builds with the far chip's clock at ±2000 ppm |
 | `python3 uvm_tb/scripts/build.py -b off2k -o +define+CDR_FREQ_OFFSET_PPM=2000.0` then `run.py -t cdr_freq_offset_test -b off2k` | One frequency-offset build and run (any ppm) |
 | `tools/osic bash uvm_tb/unit/run_cdr_unit.sh` | CDR unit regression (iverilog): samplers + phase picker at 0 / ±2000 / ±5000 ppm with 60 ps jitter, continuous and bursty traffic; every chip or word checked |
-| `cd test && make` (in the tools image: `tools/osic bash -c 'cd test && make'`) | Tiny Tapeout cocotb smoke tests (digital-flow pin map) |
 
-`test/` holds the Tiny Tapeout cocotb tests (they run on the interim digital-flow pin map); the UVM testbench (`SERDESPHY_ANALOG_TILE` pin map, `ua[]` pins) is the regression suite.
+The UVM testbench runs the RTL model of the whole tile (`src/serdesphy_tile_model.v`): the digital macro's RTL (`src/digital/serdesphy_digital.v`, the same code that is hardened) with behavioral analog blocks (`src/analog/serdesphy_pma.v`) wired as the tile wires the real ones. `test/` (cocotb, the old digital-flow pin map) is no longer run.
 
-### 7. Digital: hardening and FPGA
+### 7. Digital macro (`serdesphy_digital`)
 
 | Command | What it does |
 |---|---|
-| `tools/osic librelane --help` | LibreLane is in the tools image; the `serdesphy_digital` macro config goes in `openlane/serdesphy_digital/` (plan phase 3) |
-| See [docs/gds.md](docs/gds.md) | Local TT digital hardening (`actions/gds`, `tt_tool.py --harden`): the pre-analog flow |
-| See [docs/fpga.md](docs/fpga.md) | FPGA build of the digital design (`actions/fpga/tt/tt_fpga.py --project-dir . harden`) |
+| `tools/tile macro` | Harden the macro with LibreLane (`analog/openlane/serdesphy_digital/`: config, SDC, pin template from `mkdef.py`), export its views to `macros/serdesphy_digital/` (gds, lef, nl.v, pnl.v, def, `signoff.txt`), then build the tile |
+| `cd analog/openlane/serdesphy_digital && ../../../tools/osic librelane --manual-pdk --run-tag run config.json` | The LibreLane run alone (~25 min on 10 CPUs); then `cd analog && ../tools/osic bash openlane/serdesphy_digital/export.sh` |
 
-### 8. Tile integration (planned, plan phases 3–5)
+The macro is 320 × 202 µm at 72 % utilization. Its north-edge pins sit straight under the Tiny Tapeout digital pins; its east-edge pins face the analog blocks. Its clocks are the 24 MHz reference (`ui_in[0]`) and the PLL's phase 0 for TX and RX, each behind a `PLL_BYPASS` clock mux. Timing repair targets tt and ff: 240 MHz in sky130 hd does not close at ss 100 °C / 1.60 V (see `macros/serdesphy_digital/signoff.txt`).
 
-| Command | What it will do |
+### 8. Tile (Tiny Tapeout analog 4×2)
+
+| Command | What it does |
 |---|---|
-| `cd analog && ../tools/osic klayout -b -r layout/gen/top.py` then `route.py` | Place and route the 3×2 tile |
-| `cd analog && ../tools/osic bash layout/check_top.sh` | Tile DRC, antenna, LVS against `src/project.v`, local TT precheck |
-| `cd analog && ../tools/osic bash layout/export_tt.sh` | Copy the tile to `gds/` and write `lef/` for the TT `custom_gds` action |
+| `tools/tile` | Place and route the tile (`analog/layout/gen/tile.py`: floorplan `analog/layout/floorplan/floorplan.json`, nets `analog/layout/gen/tile_nets.py`, OOK's grid router), check it (`analog/layout/check_tile.sh`: magic + KLayout DRC, antenna, LVS against the block schematics + the macro's gate netlist, TT pin rules), export `gds/` + `lef/` (`analog/layout/export_tt.sh`) |
+| `tools/tile check` | Check the routed tile only (`analog/build/tile/lvs/`) |
 
----
+CI (`gds` workflow): the TT `custom_gds` action and precheck on `gds/` + `lef/`, the tile check in the tools image, the 3D viewer on the submitted tile.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `info.yaml`, `docs/info.md` | TT project file and the datasheet |
-| `src/` | RTL: `digital/` (PCS, CSR, FIFOs, PRBS) and `analog/` (behavioral models of the analog blocks, the UVM golden model) |
+| `src/` | RTL: `digital/` (the hardened macro `serdesphy_digital`: PCS, CSR, FIFOs, PRBS, CDR picker, PLL lock detector), `analog/` (behavioral models of the analog blocks), `serdesphy_tile_model.v` (the tile for the UVM regression), `project.v` (the tile's TT stub) |
+| `macros/serdesphy_digital/` | The hardened macro's views (gds, lef, nl.v, pnl.v, def, sign-off summary) |
+| `gds/`, `lef/` | The submitted tile (what the TT `custom_gds` action reads) |
 | `analog/xschem/`, `analog/xschem/gen/` | Schematics and symbols, written by the generators in `gen/` |
-| `analog/layout/`, `analog/layout/gen/` | Block GDS, layout generators, `check.sh`, `pex.sh`, LVS references (`ref/`), extracted netlists (`pex/`) |
+| `analog/layout/`, `analog/layout/gen/` | Block GDS, layout generators, `check.sh`, `pex.sh`, LVS references (`ref/`), extracted netlists (`pex/`); the tile: `floorplan/`, `gen/tile.py`, `gen/tile_nets.py`, `check_tile.sh`, `tile_src.py`, `export_tt.sh` |
+| `analog/openlane/` | LibreLane configs: the std-cell blocks (`mkmacro.py`) and the digital macro (`serdesphy_digital/`) |
 | `analog/sim/` | `simkit.py` (framework), `regress.py`, one directory of tests per module |
 | `analog/tools/` | `xsch.py` (schematic writer), pexswap, GDS helpers, setup scripts |
 | `docs/modules/` | Generated module pages, plots and metrics (do not edit) |
 | `uvm_tb/` | UVM testbench, tests, regression scripts |
-| `tools/` | `osic`, `osic-x`, `regress`, `osic.conf` |
+| `tools/` | `osic`, `osic-x`, `regress`, `layout`, `tile`, `osic.conf` |
 | `third_party/` | `uvm` (UVM library), `iic-osic-tools` (container launch scripts) |
 | `build/`, `analog/build/` | Generated work files (git-ignored) |
 

@@ -91,12 +91,12 @@ module system (
   // intentional: these are internal analog behavioral-model signals, not
   // part of the Tiny Tapeout pin interface.
   // ------------------------------------------------------------------
-  assign vif.clk_240m_pll    = dut.u_top.u_pma.u_pll.clk_240m_out;
-  assign vif.pll_vco_control = dut.u_top.u_pma.u_pll.vco_control;
-  assign vif.pll_vco_trim    = dut.u_top.u_pcs.u_pll_ctrl.vco_trim_out;
-  assign vif.pll_cal_done    = dut.u_top.u_pcs.u_pll_ctrl.cal_done;
-  assign vif.pll_cal_active  = dut.u_top.u_pcs.u_pll_ctrl.cal_active;
-  assign vif.pll_lock_raw    = dut.u_top.u_pma.u_pll.pll_lock;
+  assign vif.clk_240m_pll    = dut.u_ana.u_pll.clk_240m_out;
+  assign vif.pll_vco_control = dut.u_ana.u_pll.vco_control;
+  assign vif.pll_vco_trim    = dut.u_dig.u_top.u_pcs.u_pll_ctrl.vco_trim_out;
+  assign vif.pll_cal_done    = dut.u_dig.u_top.u_pcs.u_pll_ctrl.cal_done;
+  assign vif.pll_cal_active  = dut.u_dig.u_top.u_pcs.u_pll_ctrl.cal_active;
+  assign vif.pll_lock_raw    = dut.u_dig.u_top.u_lockdet.pll_lock;
 
   // 1 us frequency monitor: count VCO edges and present MHz directly.
   initial begin

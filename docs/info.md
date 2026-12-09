@@ -13,7 +13,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 The SKY130 SerDes PHY is a single-lane serial transceiver implementing Manchester-encoded differential signalling at 240 Mbps. The device integrates a transmit PLL whose multi-phase ring VCO also clocks a phase-picking receive clock/data recovery circuit, CML transmit driver, limiting receive amplifier, dual FIFOs, and a pseudorandom bit sequence (PRBS) test pattern generator/checker. Configuration and monitoring are provided through an I²C slave interface.
 
-It is a Tiny Tapeout **analog** project: a 3×2 tile on sky130 with a hardened digital macro and transistor-level analog blocks. Design flow, commands and per-block results: [README](../README.md), [analog module pages](modules/), [implementation plan](implementation/03-ook-integration-plan.md).
+It is a Tiny Tapeout **analog** project: a 4×2 tile on sky130 with a hardened digital macro and transistor-level analog blocks. Design flow, commands and per-block results: [README](../README.md), [analog module pages](modules/), [implementation plan](implementation/03-ook-integration-plan.md).
 
 ### 1.1 Key Features
 
@@ -27,7 +27,7 @@ It is a Tiny Tapeout **analog** project: a 3×2 tile on sky130 with a hardened d
 * 8-word deep TX and RX FIFOs with 4-bit external interface
 * PRBS-7 pattern generation and verification
 * I²C register-based configuration (slave address 0x42)
-* Internal loopback (TX driver to RX amplifier) and analog debug multiplexer
+* Internal loopback (TX serializer to the RX samplers) and analog debug multiplexer
 * Single 1.8 V supply (VDPWR); the 3.3 V supply (VAPWR) is not used
 
 ### 1.2 Applications
@@ -87,7 +87,7 @@ It is a Tiny Tapeout **analog** project: a 3×2 tile on sky130 with a hardened d
 | uio\[3\] | RXBIT_DIV16 | O | Received-bit strobe ÷ 16 (15 MHz nominal; differs from PLL_DIV16 by the link's frequency offset) | CMOS |
 | uio\[4\] | FB_DIV | O | PLL feedback divider output (24 MHz when locked; compare with CLK_REF) | CMOS |
 | uio\[5\] | CDR_STEP | O | Toggles each time the CDR moves to the next/previous phase | CMOS |
-| uio\[6\] | LPBK_EN | I | Internal loopback enable (TX driver → RX amplifier) | CMOS |
+| uio\[6\] | LPBK_EN | I | Internal loopback enable (TX serial bit → RX samplers, bypassing the CML driver and the RX amplifier) | CMOS |
 | uio\[7\] | DBG_DIG | O | Digital debug output (selected by DEBUG_ENABLE) | CMOS |
 
 **ANALOG (`ua`, `analog_pins: 6`):**
@@ -101,7 +101,7 @@ It is a Tiny Tapeout **analog** project: a 3×2 tile on sky130 with a hardened d
 | ua\[4\] | DBG_ANA | O | Analog debug multiplexer output (ANA_CONFIG.DBG_ANA_SEL) | Analog, 0–1.8 V, 220 kΩ source resistance, high impedance when off |
 | ua\[5\] | VCTRL_EXT | I/O | VCO control voltage: sense, or force when ANA_CONFIG.VCTRL_EXT_EN = 1 (open-loop VCO test) | Analog, 0–1.8 V |
 
-The RTL implements this pinout when built with `SERDESPHY_ANALOG_TILE` defined (the UVM regression does). Until the analog tile replaces the interim digital Tiny Tapeout build, that build keeps TXP/TXN on uio\[2:3\], RXP/RXN on uio\[4:5\] and the debug level on uio\[7\] (`src/project.v`).
+The digital pins are the hardened macro's (`src/digital/serdesphy_digital.v`); `src/project.v` is the tile's Tiny Tapeout stub and `src/serdesphy_tile_model.v` the RTL model of the whole tile (macro + behavioral analog blocks) that the UVM regression runs.
 
 All analog pins are thin-oxide (1.8 V) circuits: keep them within 0–1.8 V. Each TT analog pin path adds about 125 Ω in series (a 3.3 V-gated transmission gate and 50 Ω) and about 5 pF. That is why the receiver termination belongs on the board at the RX pins (a termination inside the chip would sit behind the path's resistance and divide the signal), and why the transmitter needs no separate back-termination: the path's series resistance is the source termination.
 
@@ -357,9 +357,9 @@ the continuous loop-filter control provides the fine frequency setting.
 | Bit | Name | R/W | Default | Description |
 | -- | -- | -- | -- | -- |
 | 1:0 | TX_SWING | R/W | 0x2 | CML tail current: 0=4 mA, 1=5.3 mA, 2=6.7 mA, 3=8 mA (simulated far-end eye height through both pad paths and 5 cm of board: ≈200 / – / 330 / 390 mV, see the [TX page](modules/tx_cml.md)) |
-| 4:2 | DBG_ANA_SEL | R/W | 0 | DBG_ANA source: 0=off (high-Z), 1=vctrl (charge-pump output), 2=loop-filter zero node (R–C1), 3=bias reference, 4=RX amplifier output common mode, 5=VDPWR/2 |
+| 4:2 | DBG_ANA_SEL | R/W | 0 | DBG_ANA source: 0=off (high-Z), 1=vctrl (charge-pump output), 3=bias reference (`serdes_bias` vcm). Sources 2, 4 and 5 (loop-filter zero node, RX common mode, VDPWR/2) are not wired in this tile: their mux gates have no input |
 | 5 | VCTRL_EXT_EN | R/W | 0 | Connect VCTRL_EXT (ua\[5\]) to the VCO control node (with PLL_RST = 1: open-loop VCO) |
-| 6 | VCO_AUTOTRIM | R/W | 1 | After PLL_RST release, step VCO_TRIM until vctrl settles mid-range |
+| 6 | VCO_AUTOTRIM | R/W | 1 | After PLL_RST release, step VCO_TRIM until vctrl settles mid-range. The tile has no vctrl window comparator (the macro's flags are tied to "in window"), so on silicon the calibration keeps the VCO_TRIM it starts from: set VCO_TRIM over I²C (per-corner codes on the [VCO page](modules/pll_vco.md); VCTRL_EXT on ua\[5\] shows where vctrl settles) |
 | 7 | — | — | 0 | Reserved |
 
 ---
@@ -451,7 +451,7 @@ Analog blocks are simulated over tt/ss/ff/sf/fs × {−40, 27, 85 °C} × {1.62,
 10. Poll STATUS\[1\] until CDR_LOCK asserts
 11. Monitor STATUS\[6\] (PRBS_ERR should remain low)
 
-For an external loop, wire TXP→RXP and TXN→RXN on the board with a 100 Ω resistor across RXP/RXN at the pins. For an on-chip loop without external wiring, set LPBK_EN (uio\[6\]) high.
+For an external loop, wire TXP→RXP and TXN→RXN on the board with a 100 Ω resistor across RXP/RXN at the pins. For an on-chip loop without external wiring, set LPBK_EN (uio\[6\]) high: the TX serial bit then drives the RX samplers directly (the CML driver and the RX amplifier are not in that loop; use the external loop to test them).
 
 ### 8.2 Bring-up aids
 
@@ -465,7 +465,7 @@ For an external loop, wire TXP→RXP and TXN→RXN on the board with a 100 Ω re
 
 ### 9.1 Package Information
 
-Tiny Tapeout chip: the design occupies a 3×2 analog tile (≈ 493 × 226 µm) on the shared die; pins are reached through the TT carrier board.
+Tiny Tapeout chip: the design occupies a 4×2 analog tile (682.6 × 225.8 µm) on the shared die; pins are reached through the TT carrier board.
 
 ---
 
@@ -495,17 +495,17 @@ _Generated by `tools/regress` from the module tests in `analog/sim/`. Each plot 
 | Module | Status | Key results |
 |:---|:--|:------|
 | Bias generator and distribution (serdes_bias) | pass | output current (tt, 27 °C, 1.80 V): 8.87 µA; output-to-output spread: 0.00 %; output current min over PVT: 6.09 µA |
-| PLL VCO (pll_vco) | pass | corners lockable at 240 MHz: 47 of 47; Kvco at lock point: 157 MHz/V; phase position error (max \|·\|): 0.028 UI |
+| PLL VCO (pll_vco) | pass | corners lockable at 240 MHz: 47 of 47; Kvco at lock point: 154 MHz/V; phase position error (max \|·\|): 0.029 UI |
 | PLL phase-frequency detector (pll_pfd) | pass | small-signal gain around 0 (normalised): 1.011; reset pulse min over corners: 318 ps |
 | PLL charge pump (pll_cp) | pass | max \|mismatch\| in 0.5–1.3 V, all codes: 3.61 %; worst \|mismatch\| over PVT, code 2: 6.67 %; static phase offset from CP (max \|·\|): 18.4 ps |
-| PLL loop filter and loop dynamics (pll_lf) | pass | crossover, code 2 (default): 1.69 MHz; phase margin, code 2: 61 °; worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4): 51 ° |
+| PLL loop filter and loop dynamics (pll_lf) | pass | crossover, code 2 (default): 1.66 MHz; phase margin, code 2: 61 °; worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4): 50 ° |
 | PLL feedback divider ÷10 (pll_div) | pass | division ratio at 240 MHz: 10.000; max clock with ÷10 correct (worst corner): 1500 MHz |
-| PLL closed loop (pll) | pass | lock time (±0.1 %) after reset, tt: 1.12 µs; lock time (±0.1 %) after reset, ss: 1.66 µs; period jitter (deterministic) RMS, tt: 0.26 ps |
+| PLL closed loop (pll) | pass | lock time (±0.1 %) after reset, tt: 1.10 µs; lock time (±0.1 %) after reset, ss: 2.08 µs; period jitter (deterministic) RMS, tt: 0.21 ps |
 | TX CML driver (tx_cml) | pass | far-end eye height, TX_SWING 2: 324 mV; worst far-end eye height over corners, TX_SWING 2: 258 mV; supply current, TX_SWING 2: 6.46 mA |
 | RX limiting amplifier (rx_la) | pass | mid-band gain (min over corners): 37.5 dB; smallest error-free input: 5 mV p-p; chip errors at 25 mV, worst corner: 0 |
 | CDR phase samplers (rx_samplers) | pass | sampling-grid error max \|·\|, tt: 0.006 UI; phases in order, tt: 1; sampling-grid error max \|·\|, ss: 0.009 UI |
 | Analog debug multiplexer (dbg_mux) | pass | gate on-resistance, max over 0–1.8 V: 5.70 kΩ; gate on-resistance, worst corner: 10.71 kΩ; channel resistance in → pin, tt: 221 kΩ |
-| PLL random jitter (VCO device noise) | pass | PLL absolute jitter (RMS), VCO noise: 4.7 ps |
+| PLL random jitter (VCO device noise) | pass | PLL absolute jitter (RMS), VCO noise: 1.5 ps |
 | Device mismatch, Monte Carlo (rx_la, pll_cp) | pass | samples with chip errors at 25 mV: 0 of 30; worst edge jitter p-p at 25 mV: 0.122 UI; CP mismatch \|mean\| + 3σ: 5.6 % |
 
 ### 12.1 Bias generator and distribution (serdes_bias)
@@ -534,31 +534,31 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 
 ### 12.2 PLL VCO (pll_vco)
 
-**PASS**: 17 specifications met, 0 failed (simulated 2026-12-08 05:29).
+**PASS**: 17 specifications met, 0 failed (simulated 2026-12-09 08:44).
 
 5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V→I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../analog/xschem/gen/pll_vco.py).
 
 | Parameter | Condition | Measured | Spec | Check |
 |:-----|:----|:---|:---|:-|
-| f at trim 8, vctrl 0.9 V | tt 27 °C 1.80 V | 237 MHz | 215 … 265 MHz | pass |
-| lock vctrl at trim 8 | tt 27 °C 1.80 V | 0.92 V | 0.60 … 1.20 V | pass |
-| tuning range low (trim 0, min vctrl) | tt 27 °C 1.80 V | 97 MHz | ≤ 200 MHz | pass |
-| tuning range high (trim 15, max vctrl) | tt 27 °C 1.80 V | 341 MHz | ≥ 300 MHz | pass |
-| coarse step (min … max) | vctrl 0.9 V | 8.9 … 11.1 MHz | — |  |
+| f at trim 8, vctrl 0.9 V | tt 27 °C 1.80 V | 235 MHz | 215 … 265 MHz | pass |
+| lock vctrl at trim 8 | tt 27 °C 1.80 V | 0.93 V | 0.60 … 1.20 V | pass |
+| tuning range low (trim 0, min vctrl) | tt 27 °C 1.80 V | 109 MHz | ≤ 200 MHz | pass |
+| tuning range high (trim 15, max vctrl) | tt 27 °C 1.80 V | 327 MHz | ≥ 300 MHz | pass |
+| coarse step (min … max) | vctrl 0.9 V | 7.5 … 9.5 MHz | — |  |
 | coarse steps monotonic | all codes | 1 | ≥ 1 | pass |
-| fine range / largest coarse step | trim 8, vctrl window | 8.62 × | ≥ 1.3 × | pass |
-| Kvco at lock point | trim 8, tt 27 °C 1.80 V | 157 MHz/V | 50 … 300 MHz/V | pass |
-| worst-case lock margin over PVT | tt 27° 1.80 i6u | 0.25 V | ≥ 0.10 V | pass |
+| fine range / largest coarse step | trim 8, vctrl window | 9.58 × | ≥ 1.3 × | pass |
+| Kvco at lock point | trim 8, tt 27 °C 1.80 V | 154 MHz/V | 50 … 300 MHz/V | pass |
+| worst-case lock margin over PVT | ss -40° 1.62 | 0.13 V | ≥ 0.10 V | pass |
 | corners lockable at 240 MHz | 45 PVT + iref ×0.6 / ×1.4 | 47 of 47 | ≥ 47 of 47 | pass |
-| phase position error (max \|·\|) (sampling-point error for the CDR) | tt, lock point | 0.028 UI | ≤ 0.050 UI | pass |
-| phase spacing error (max \|·\|) (complements inherit the tap duty error) | tt, lock point | 120 ps | — |  |
+| phase position error (max \|·\|) (sampling-point error for the CDR) | tt, lock point | 0.029 UI | ≤ 0.050 UI | pass |
+| phase spacing error (max \|·\|) (complements inherit the tap duty error) | tt, lock point | 121 ps | — |  |
 | ten phases in order | tt, lock point | 1 | ≥ 1 | pass |
-| tap duty cycle (min) | tt, lock point | 52.6 % | 45.0 … 55.0 % | pass |
-| tap duty cycle (max) | tt, lock point | 52.8 % | 45.0 … 55.0 % | pass |
-| supply current at lock (incl. iref) | tt 27 °C 1.80 V | 89 µA | ≤ 200 µA | pass |
-| normalised supply sensitivity | tt 27 °C, around 1.80 V | -0.39 | -1.50 … 1.50 | pass |
+| tap duty cycle (min) | tt, lock point | 52.8 % | 45.0 … 55.0 % | pass |
+| tap duty cycle (max) | tt, lock point | 52.9 % | 45.0 … 55.0 % | pass |
+| supply current at lock (incl. iref) (budget raised from 200 µA: the ring stages are 8 units of the bias diode, so the layout's ring-node wiring (~22 fF) is a small part of the node C) | tt 27 °C 1.80 V | 245 µA | ≤ 300 µA | pass |
+| normalised supply sensitivity | tt 27 °C, around 1.80 V | -0.17 | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | tt | 1 | ≥ 1 | pass |
-| supply current, en = 0 (excl. iref) | tt 27 °C | 0.00 µA | ≤ 1.00 µA | pass |
+| supply current, en = 0 (excl. iref) | tt 27 °C | 0.01 µA | ≤ 1.00 µA | pass |
 
 **Notes**
 - Ideal 10 µA `iref`; the bias generator's spread (7–13 µA, bias.md) is covered by the ±30 % columns of the coverage plot.
@@ -571,8 +571,8 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO gain vs. vctrl (tt, 27 °C, 1.80 V).** Kvco = df/dvctrl. The PLL loop filter is sized for the value at the lock point; the spread across codes and vctrl sets the loop-bandwidth variation. | ![vco_kvco](modules/pll_vco/vco_kvco.png) |
 | **VCO coverage at every PVT corner (bar: trim 0 @ min vctrl … trim 15 @ max vctrl).** Tuning span at all 45 process/temperature/supply corners plus ±30 % bias current (the bias generator's spread). Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare. | ![vco_pvt_coverage](modules/pll_vco/vco_pvt_coverage.png) |
 | **Best VCO_TRIM code for 240 MHz per corner (auto-trim result).** The trim code (from 0/3/6/9/12/15) that centres the 240 MHz lock point in the vctrl window. The digital auto-trim must reach this spread; firmware can also set it over I²C. | ![vco_trim_map](modules/pll_vco/vco_trim_map.png) |
-| **VCO taps at the lock point (240.1 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pll_vco/vco_phases.png) |
-| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.92 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pll_vco/vco_supply.png) |
+| **VCO taps at the lock point (240.2 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pll_vco/vco_phases.png) |
+| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.93 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pll_vco/vco_supply.png) |
 
 ### 12.3 PLL phase-frequency detector (pll_pfd)
 
@@ -635,7 +635,7 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 
 ### 12.5 PLL loop filter and loop dynamics (pll_lf)
 
-**PASS**: 10 specifications met, 0 failed (simulated 2026-12-08 01:52).
+**PASS**: 10 specifications met, 0 failed (simulated 2026-12-09 08:48).
 
 Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capacitor) to ground, with C2 (MIM) directly on vctrl. Sized for a ~2 MHz loop bandwidth and ~60° phase margin at the default 40 µA pump current. The loop analysis uses the *measured* filter impedance, the VCO gain from [pll_vco](modules/pll_vco.md) and the pump currents from [pll_cp](modules/pll_cp.md). Schematic: [`analog/xschem/pll_lf.sch`](../analog/xschem/pll_lf.sch).
 
@@ -643,25 +643,25 @@ Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capa
 |:-----|:----|:---|:---|:-|
 | C1 + C2 at vctrl 0.9 V | tt | 17.3 pF | 15.0 … 22.0 pF | pass |
 | C at 0.7 V / C at 0.9 V | tt | 0.94 | ≥ 0.85 | pass |
-| crossover, code 2 (default) | tt | 1.69 MHz | 0.50 … 2.40 MHz | pass |
+| crossover, code 2 (default) | tt | 1.66 MHz | 0.50 … 2.40 MHz | pass |
 | phase margin, code 2 | tt | 61 ° | ≥ 50 ° | pass |
-| closed-loop −3 dB bandwidth, code 2 | tt | 2.66 MHz | — |  |
+| closed-loop −3 dB bandwidth, code 2 | tt | 2.51 MHz | — |  |
 | phase margin, code 0 | tt, fc 0.57 MHz | 42 ° | ≥ 40 ° | pass |
-| phase margin, code 1 | tt, fc 0.95 MHz | 54 ° | ≥ 40 ° | pass |
-| phase margin, code 3 | tt, fc 3.11 MHz | 61 ° | ≥ 40 ° | pass |
-| crossover, code 3 (fastest) (f_ref/6: below the sampled-loop limit (~f_ref/π) with margin; code 3 is for fast acquisition) | tt | 3.11 MHz | ≤ 4.00 MHz | pass |
-| worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4) | fs 85°C 1.62 V, Kvco ×0.7, I_cp ×0.6 | 51 ° | ≥ 45 ° | pass |
-| crossover range, code 2, same set | corners × Kvco ±30 % × I_cp | 0.82 … 2.88 MHz | — |  |
-| max crossover, code 2, same set (below the sampled-loop limit (~f_ref/π) with margin) | corners × Kvco ±30 % × I_cp | 2.88 MHz | ≤ 4.00 MHz | pass |
+| phase margin, code 1 | tt, fc 0.93 MHz | 53 ° | ≥ 40 ° | pass |
+| phase margin, code 3 | tt, fc 3.06 MHz | 61 ° | ≥ 40 ° | pass |
+| crossover, code 3 (fastest) (f_ref/6: below the sampled-loop limit (~f_ref/π) with margin; code 3 is for fast acquisition) | tt | 3.06 MHz | ≤ 4.00 MHz | pass |
+| worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4) | fs 85°C 1.62 V, Kvco ×0.7, I_cp ×0.6 | 50 ° | ≥ 45 ° | pass |
+| crossover range, code 2, same set | corners × Kvco ±30 % × I_cp | 0.81 … 2.84 MHz | — |  |
+| max crossover, code 2, same set (below the sampled-loop limit (~f_ref/π) with margin) | corners × Kvco ±30 % × I_cp | 2.84 MHz | ≤ 4.00 MHz | pass |
 
 **Component values (tt)**
 - R ≈ 0.5 kΩ (real part of Z at 50 MHz), C1 + C2 ≈ 17.3 pF at 0.9 V
-- Loop inputs: Kvco = 157 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.3, 77.8 µA (pll_cp), N = 10, f_ref = 24 MHz.
+- Loop inputs: Kvco = 154 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.3, 77.8 µA (pll_cp), N = 10, f_ref = 24 MHz.
 
 | Analysis | Result |
 |:----|:--------|
 | **Loop-filter capacitance vs. bias (MOS C1).** The thin-oxide MOS capacitor only has its full value in inversion: below ~0.6 V the capacitance (and so the loop zero) moves. The auto-trimmed lock point stays in 0.7–1.1 V. | ![lf_cv](modules/pll_lf/lf_cv.png) |
-| **Loop gain with the measured filter (tt), Kvco 157 MHz/V, N = 10.** Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/π. | ![lf_bode](modules/pll_lf/lf_bode.png) |
+| **Loop gain with the measured filter (tt), Kvco 154 MHz/V, N = 10.** Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/π. | ![lf_bode](modules/pll_lf/lf_bode.png) |
 | **Closed-loop transfer (reference phase → VCO phase / N).** Closed-loop response: peaking reflects the phase margin; the bandwidth sets lock time and how much VCO noise the loop removes. | ![lf_closed](modules/pll_lf/lf_closed.png) |
 
 ### 12.6 PLL feedback divider ÷10 (pll_div)
@@ -683,29 +683,29 @@ Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into 
 
 ### 12.7 PLL closed loop (pll)
 
-**PASS**: 15 specifications met, 0 failed (simulated 2026-12-07 23:07).
+**PASS**: 15 specifications met, 0 failed (simulated 2026-12-09 08:59).
 
 The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase VCO and ÷10 — locking from power-up. Uses the trim code the [VCO trim map](modules/pll_vco.md) gives for each corner and the default 40 µA pump current. Schematic: [`analog/xschem/pll.sch`](../analog/xschem/pll.sch).
 
 | Parameter | Condition | Measured | Spec | Check |
 |:-----|:----|:---|:---|:-|
-| lock time (±0.1 %) after reset, tt | tt 27°C 1.80 V | 1.12 µs | ≤ 10.00 µs | pass |
-| frequency error in lock, tt | tt 27°C 1.80 V | -1.5 ppm | -100.0 … 100.0 ppm | pass |
-| vctrl in lock, tt | tt 27°C 1.80 V | 0.851 V | 0.500 … 1.300 V | pass |
-| vctrl ripple p-p, tt | tt 27°C 1.80 V | 5.44 mV | ≤ 20.00 mV | pass |
-| period jitter (deterministic) RMS, tt | tt 27°C 1.80 V | 0.26 ps | ≤ 50.00 ps | pass |
-| static phase offset ref→fb, tt | tt 27°C 1.80 V | -113 ps | — |  |
-| lock time (±0.1 %) after reset, ss | ss 85°C 1.62 V | 1.66 µs | ≤ 10.00 µs | pass |
-| frequency error in lock, ss | ss 85°C 1.62 V | -0.8 ppm | -100.0 … 100.0 ppm | pass |
-| vctrl in lock, ss | ss 85°C 1.62 V | 0.869 V | 0.500 … 1.300 V | pass |
-| vctrl ripple p-p, ss | ss 85°C 1.62 V | 7.43 mV | ≤ 20.00 mV | pass |
-| period jitter (deterministic) RMS, ss | ss 85°C 1.62 V | 0.31 ps | ≤ 50.00 ps | pass |
+| lock time (±0.1 %) after reset, tt | tt 27°C 1.80 V | 1.10 µs | ≤ 10.00 µs | pass |
+| frequency error in lock, tt | tt 27°C 1.80 V | -1.0 ppm | -100.0 … 100.0 ppm | pass |
+| vctrl in lock, tt | tt 27°C 1.80 V | 0.871 V | 0.500 … 1.300 V | pass |
+| vctrl ripple p-p, tt | tt 27°C 1.80 V | 5.39 mV | ≤ 20.00 mV | pass |
+| period jitter (deterministic) RMS, tt | tt 27°C 1.80 V | 0.21 ps | ≤ 50.00 ps | pass |
+| static phase offset ref→fb, tt | tt 27°C 1.80 V | -112 ps | — |  |
+| lock time (±0.1 %) after reset, ss | ss 85°C 1.62 V | 2.08 µs | ≤ 10.00 µs | pass |
+| frequency error in lock, ss | ss 85°C 1.62 V | -2.5 ppm | -100.0 … 100.0 ppm | pass |
+| vctrl in lock, ss | ss 85°C 1.62 V | 0.928 V | 0.500 … 1.300 V | pass |
+| vctrl ripple p-p, ss | ss 85°C 1.62 V | 7.72 mV | ≤ 20.00 mV | pass |
+| period jitter (deterministic) RMS, ss | ss 85°C 1.62 V | 0.18 ps | ≤ 50.00 ps | pass |
 | static phase offset ref→fb, ss | ss 85°C 1.62 V | -174 ps | — |  |
-| lock time (±0.1 %) after reset, ff | ff -40°C 1.98 V | 1.20 µs | ≤ 10.00 µs | pass |
-| frequency error in lock, ff | ff -40°C 1.98 V | -1.1 ppm | -100.0 … 100.0 ppm | pass |
-| vctrl in lock, ff | ff -40°C 1.98 V | 0.914 V | 0.500 … 1.300 V | pass |
-| vctrl ripple p-p, ff | ff -40°C 1.98 V | 4.34 mV | ≤ 20.00 mV | pass |
-| period jitter (deterministic) RMS, ff | ff -40°C 1.98 V | 0.22 ps | ≤ 50.00 ps | pass |
+| lock time (±0.1 %) after reset, ff | ff -40°C 1.98 V | 1.24 µs | ≤ 10.00 µs | pass |
+| frequency error in lock, ff | ff -40°C 1.98 V | -0.6 ppm | -100.0 … 100.0 ppm | pass |
+| vctrl in lock, ff | ff -40°C 1.98 V | 0.906 V | 0.500 … 1.300 V | pass |
+| vctrl ripple p-p, ff | ff -40°C 1.98 V | 4.36 mV | ≤ 20.00 mV | pass |
+| period jitter (deterministic) RMS, ff | ff -40°C 1.98 V | 0.15 ps | ≤ 50.00 ps | pass |
 | static phase offset ref→fb, ff | ff -40°C 1.98 V | -75 ps | — |  |
 
 | Analysis | Result |
@@ -835,16 +835,16 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 
 ### 12.12 PLL random jitter (VCO device noise)
 
-**PASS**: 1 specifications met, 0 failed (simulated 2026-12-08 00:54).
+**PASS**: 1 specifications met, 0 failed (simulated 2026-12-09 09:05).
 
 Thermal noise of the ring's current-starving devices, injected as transient noise sources sized from their operating-point transconductance, gives the free-running VCO's period jitter; the loop bandwidth from [pll_lf](modules/pll_lf.md) turns it into the locked PLL's RMS jitter (datasheet: 50 ps typ, 100 ps max).
 
 | Parameter | Condition | Measured | Spec | Check |
 |:-----|:----|:---|:---|:-|
-| VCO period jitter (RMS) | free-running, 481 periods | 1.99 ps | — |  |
-| VCO cycle-to-cycle jitter (RMS) | free-running | 1.97 ps | — |  |
-| simulation floor (noise off) | free-running | 0.003 ps | — |  |
-| PLL absolute jitter (RMS), VCO noise | loop bandwidth 1.69 MHz | 4.7 ps | ≤ 50.0 ps | pass |
+| VCO period jitter (RMS) | free-running, 481 periods | 0.64 ps | — |  |
+| VCO cycle-to-cycle jitter (RMS) | free-running | 0.62 ps | — |  |
+| simulation floor (noise off) | free-running | 0.001 ps | — |  |
+| PLL absolute jitter (RMS), VCO noise | loop bandwidth 1.66 MHz | 1.5 ps | ≤ 50.0 ps | pass |
 
 **Notes**
 - Noise sources: channel thermal noise (γ = 1) of the ten current-starving devices, which set each stage's delay; the inverter devices switch fully and add little. Flicker noise is not included (it is suppressed inside the loop bandwidth).
@@ -852,7 +852,7 @@ Thermal noise of the ring's current-starving devices, injected as transient nois
 
 | Analysis | Result |
 |:----|:--------|
-| **Free-running VCO period jitter (240.9 MHz, tt).** Left: VCO period spread with the devices' thermal noise injected, against the noise-free run (numerical floor). Right: the locked PLL's absolute jitter vs. loop bandwidth for white-FM VCO noise; the star is the designed bandwidth. | ![jitter](modules/pll_jitter/jitter.png) |
+| **Free-running VCO period jitter (241.0 MHz, tt).** Left: VCO period spread with the devices' thermal noise injected, against the noise-free run (numerical floor). Right: the locked PLL's absolute jitter vs. loop bandwidth for white-FM VCO noise; the star is the designed bandwidth. | ![jitter](modules/pll_jitter/jitter.png) |
 
 ### 12.13 Device mismatch, Monte Carlo (rx_la, pll_cp)
 

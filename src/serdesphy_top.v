@@ -1,9 +1,7 @@
 
-module serdesphy_top #(
-	// CDR VCO frequency offset in ppm (for testing frequency acquisition)
-	// Default 0 = no offset. Set to ±2000 to test spec limits.
-	parameter real CDR_FREQ_OFFSET_PPM = 0.0
-)(
+// The digital core: everything but the analog blocks. serdesphy_digital (the hardened macro) wraps it
+// with the Tiny Tapeout pin map; the ana_* ports face the analog blocks (docs/info.md section 3).
+module serdesphy_top (
 	// Reset & Clock
 	input 	clk_ref_24m,
 	input 	rst_n,
@@ -16,15 +14,11 @@ module serdesphy_top #(
 	// Transmit
 	input 	[3:0]	tx_data,
 	input 	tx_valid,
-	output	txp,
-	output	txn,
 	// Receive
 	output 	[3:0]	rx_data,
 	output 	rx_valid,
 	output 	cdr_lock,
 	output 	prbs_err,
-	input	rxp,
-	input	rxn,
 	// Configuration
 	input 	test_mode,
 	input	lpbk_en,
@@ -45,7 +39,28 @@ module serdesphy_top #(
 	output 	phy_ready,
 	// Power Monitoring Inputs
 	input 	dvdd_ok,
-	input 	avdd_ok
+	input 	avdd_ok,
+	// Analog interface
+	input	ana_clk_240m_tx,	// PLL phase 0 (TX / logic clock)
+	input	ana_clk_240m_rx,	// the clock the RX samplers run on (the same PLL phase 0 on silicon)
+	input	[9:0] ana_snap,		// RX sampler outputs, sample k on phase k
+	input	ana_la_out,		// RX limiting amplifier output (CMOS)
+	input	ana_rx_sd,		// RX signal detect (tied high on silicon)
+	input	ana_vctrl_hi,		// vctrl window comparator (tied low on silicon)
+	input	ana_vctrl_lo,
+	output	ana_bias_en,
+	output	ana_pll_en,
+	output	ana_pll_rst_n,
+	output	[2:0] ana_cp_isel,
+	output	[3:0] ana_vco_trim,
+	output	ana_tx_en,
+	output	ana_tx_d,
+	output	ana_tx_db,
+	output	[1:0] ana_tx_swing,
+	output	ana_rx_en,
+	output	ana_rx_d,		// RX sampler input
+	output	[4:0] ana_dbg_en,	// DBG_ANA mux gates
+	output	ana_vext_en		// VCTRL_EXT switch
 	);
 
 	// Internal clocks
@@ -165,6 +180,16 @@ module serdesphy_top #(
 	// =========================================================================
 
 	// Connect 240 MHz clocks from PMA (PLL and CDR)
+	// PLL_BYPASS: the logic runs from the reference clock (a clock mux in front of both trees)
+	// (hardened: explicit mux cells, so the macro's SDC can time the PLL clocks through them with the
+	// select held at 0; bypass runs at 24 MHz and is not timed separately)
+`ifdef SYNTHESIS
+	sky130_fd_sc_hd__mux2_2 u_clkmux_tx (.A0(ana_clk_240m_tx), .A1(clk_ref_24m), .S(pll_bypass_en), .X(clk_240m_pll));
+	sky130_fd_sc_hd__mux2_2 u_clkmux_rx (.A0(ana_clk_240m_rx), .A1(clk_ref_24m), .S(pll_bypass_en), .X(clk_240m_cdr));
+`else
+	assign clk_240m_pll = pll_bypass_en ? clk_ref_24m : ana_clk_240m_tx;
+	assign clk_240m_cdr = pll_bypass_en ? clk_ref_24m : ana_clk_240m_rx;
+`endif
 	assign clk_240m_tx = clk_240m_pll;
 	assign clk_240m_rx = clk_240m_cdr;
 
@@ -376,93 +401,89 @@ module serdesphy_top #(
 	);
 
 	// Physical Medium Attachment
-	serdesphy_pma #(
-		.CDR_FREQ_OFFSET_PPM(CDR_FREQ_OFFSET_PPM)
-	) u_pma (
-		// Clock and Reset
-		.clk_ref_24m        (clk_ref_24m),
-		.rst_n              (rst_n),
-
-		.clk_240m_tx        (clk_240m_tx),
-		.clk_240m_rx        (clk_240m_rx),
-
-		// Power Control
-		.analog_iso_n       (analog_iso_n),
-		.analog_reset_n     (analog_reset_n),
-
-		// PLL Interface
-		.pll_enable         (pll_enable),
-		.pll_reset_n        (pll_reset_n),
-		.pll_bypass_en      (pll_bypass_en),
-		.pll_vco_trim       (vco_trim),
-		.pll_cp_current     (cp_current),
-		.pll_iso_n          (pll_iso_n),
-
-		// PLL Status
-		.pll_lock_raw       (pll_lock_raw),
-		.pll_vco_ok         (pll_vco_ok),
-		.pll_cp_ok          (pll_cp_ok),
-		.pll_vco_control_out(pll_vco_control),
-
-		// PMA Clock Outputs
-		.clk_240m_pll       (clk_240m_pll),
-		.clk_240m_cdr       (clk_240m_cdr),
-
-		// TX Serializer Interface
-		.serializer_enable  (serializer_enable),
-		.serializer_clock   (serializer_clock),
-		.serializer_reset_n (serializer_reset_n),
-		.serializer_data    (tx_serial_data),
-		.serializer_bypass  (test_mode),
-
-		// Serializer Status
-		.serializer_ready   (serializer_ready),
-		.serializer_error   (serializer_error),
-		.serializer_active  (serializer_active),
-		.serializer_status  (serializer_status),
-
-		// RX Deserializer Interface
-		.deserializer_enable(deserializer_enable),
-		.deserializer_clock (deserializer_clock),
-		.deserializer_reset_n(deserializer_reset_n),
-		.deserializer_bypass(test_mode),
-
-		// CDR Control
-		.cdr_gain           (cdr_gain),
-		.cdr_fast_lock      (cdr_fast_lock),
-		.cdr_rst            (cdr_rst),
-
-		// Deserializer Status
-		.deserializer_ready (deserializer_ready),
-		.deserializer_lock  (deserializer_lock),
-		.deserializer_error (deserializer_error),
-		.deserializer_active(deserializer_active),
-		.deserializer_status(deserializer_status),
-		.deserializer_data  (deserializer_data),
-		.deserializer_data2 (deserializer_data2),
-		.deserializer_nbits (deserializer_nbits),
-		.cdr_step           (cdr_step),
-		.cdr_pick           (cdr_pick),
-		.cdr_vote_early     (cdr_vote_early),
-		.cdr_vote_late      (cdr_vote_late),
-		.tx_swing           (tx_swing),
-		.dbg_ana_sel        (dbg_ana_sel),
-		.vctrl_ext_en       (vctrl_ext_en),
-
-		// Differential TX Outputs
-		.txp                (txp),
-		.txn                (txn),
-
-		// Differential RX Inputs
-		.rxp                (rxp),
-		.rxn                (rxn),
-
-		// Loopback Control
-		.lpbk_en            (lpbk_en),
-
-		// Debug Interface
-		.dbg_ana            (dbg_ana)
+	// =========================================================================
+	// Analog side: the PLL, CDR samplers, TX driver and RX amplifier are analog blocks outside the
+	// macro (analog/xschem/*.sch). What they need from here, and what comes back:
+	// =========================================================================
+	// PLL lock: frequency window on the PLL output (was inside the behavioral PLL model)
+	serdesphy_pll_lockdet u_lockdet (
+		.clk_ref_24m (clk_ref_24m),
+		.clk_240m    (ana_clk_240m_tx),
+		.rst_n       (rst_n),
+		.enable      (pll_enable && analog_iso_n && analog_reset_n && !pll_bypass_en),
+		.pll_lock    (pll_lock_raw)
 	);
+	assign pll_vco_ok = pll_lock_raw;
+	assign pll_cp_ok  = pll_enable && analog_iso_n && analog_reset_n;
+	// no ADC on the loop filter: a window comparator's high / low flags (tied low on silicon: the
+	// calibration then keeps the VCO_TRIM it starts from)
+	assign pll_vco_control = ana_vctrl_hi ? 8'd255 : ana_vctrl_lo ? 8'd0 : 8'd128;
+
+	// PLL controls (analog/xschem/pll.sch): enable, divider / PFD reset, CP current (thermometer),
+	// VCO trim. The 24 MHz reference goes to the PFD straight from the pin.
+	wire analog_en = analog_iso_n && analog_reset_n;
+	assign ana_pll_en    = pll_enable && analog_en && !pll_bypass_en;
+	assign ana_pll_rst_n = rst_n && analog_reset_n && pll_reset_n;
+	assign ana_cp_isel   = {cp_current == 2'd3, cp_current >= 2'd2, cp_current != 2'd0};
+	assign ana_vco_trim  = vco_trim;
+	assign ana_bias_en   = analog_en;
+
+	// TX: the serial bit and its complement from flops on the 240 MHz clock to the CML driver
+	reg tx_d_q, tx_db_q;
+	always @(posedge clk_240m_tx or negedge serializer_reset_n)
+		if (!serializer_reset_n) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
+		else if (!(serializer_enable && analog_en)) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
+		else begin tx_d_q <= tx_serial_data; tx_db_q <= ~tx_serial_data; end
+	assign ana_tx_d   = tx_d_q;
+	assign ana_tx_db  = tx_db_q;
+	assign ana_tx_en  = serializer_enable && analog_en;
+	assign ana_tx_swing = tx_swing;
+	assign serializer_ready  = serializer_enable && analog_en && pll_lock_raw;
+	assign serializer_error  = 1'b0;
+	assign serializer_active = serializer_enable && analog_en;
+	assign serializer_status = serializer_ready;
+
+	// RX: amplifier enable; the samplers' input is the amplifier output, or in loopback the TX bit
+	assign ana_rx_en = deserializer_enable && analog_en;
+	assign ana_rx_d  = lpbk_en ? tx_d_q : ana_la_out;
+
+	// CDR: the ten sampler outputs (each in its own phase's domain) retimed into clk_240m_rx, then
+	// the phase picker
+	wire [9:0] cdr_snap;
+	serdesphy_snap_retime u_retime (
+		.clk   (clk_240m_rx),
+		.rst_n (rst_n && analog_reset_n),
+		.s     (ana_snap),
+		.snap  (cdr_snap)
+	);
+	wire cdr_lock_int;
+	serdesphy_cdr_picker u_cdr_picker (
+		.clk           (clk_240m_rx),
+		.rst_n         (rst_n && analog_reset_n),
+		.cdr_rst       (cdr_rst),
+		.enable        (deserializer_enable && analog_en),
+		.cdr_gain      (cdr_gain),
+		.cdr_fast_lock (cdr_fast_lock),
+		.snap          (deserializer_enable && analog_en ? cdr_snap : 10'd0),
+		.nbits         (deserializer_nbits),
+		.bit0          (deserializer_data),
+		.bit1          (deserializer_data2),
+		.cdr_lock      (cdr_lock_int),
+		.step_toggle   (cdr_step),
+		.pick          (cdr_pick),
+		.vote_early    (cdr_vote_early),
+		.vote_late     (cdr_vote_late)
+	);
+	assign deserializer_ready  = deserializer_enable && analog_en;
+	assign deserializer_lock   = cdr_lock_int;
+	assign deserializer_error  = 1'b0;
+	assign deserializer_active = deserializer_enable && analog_en && ana_rx_sd;
+	assign deserializer_status = cdr_lock_int;
+
+	// debug: DBG_ANA mux gate enables (one-hot, sources 1..5), VCTRL_EXT switch
+	wire [2:0] dbg_src = (dbg_ana_sel != 3'd0) ? dbg_ana_sel : (dbg_vctrl ? 3'd1 : 3'd0);
+	assign ana_dbg_en  = (analog_en && dbg_src >= 3'd1 && dbg_src <= 3'd5) ? (5'd1 << (dbg_src - 3'd1)) : 5'd0;
+	assign ana_vext_en = analog_en && vctrl_ext_en;
 
 	// =========================================================================
 	// Bring-up debug outputs (docs/info.md section 3.1 and 8.2)

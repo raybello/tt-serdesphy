@@ -270,6 +270,23 @@ module serdesphy_rx_top (
     // valid_manchester_word() already confirmed, so nothing downstream
     // (the decoder in particular) needs to separately gate on alignment
     // status to avoid decoding noise.
+    // The CDR's bit(s) of the period and their count, registered once more before the accumulator: its
+    // shift / word registers are ~50 loads on the select (240 MHz timing).
+    reg       acc_two, acc_one, acc_d0, acc_d1;
+    always @(posedge clk_240m_rx or negedge rst_n_240m_rx) begin
+        if (!rst_n_240m_rx) begin
+            acc_two <= 1'b0;
+            acc_one <= 1'b0;
+            acc_d0  <= 1'b0;
+            acc_d1  <= 1'b0;
+        end else begin
+            acc_two <= rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd2;
+            acc_one <= rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd1;
+            acc_d0  <= rx_serial_data;
+            acc_d1  <= rx_serial_data2;
+        end
+    end
+
     always @(posedge clk_240m_rx or negedge rst_n_240m_rx) begin
         if (!rst_n_240m_rx) begin
             serial_shift_reg <= 16'h0000;
@@ -280,21 +297,21 @@ module serdesphy_rx_top (
             // The phase-picking CDR delivers 1 bit per cycle, 0 when its phase wraps later and 2
             // when it wraps earlier (docs/implementation/cdr/README.md). With 2, the window is
             // checked after each bit so no word position is skipped.
-            if (rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd2) begin
-                serial_shift_reg <= {serial_shift_reg[13:0], rx_serial_data, rx_serial_data2};
-                if (valid_manchester_word({serial_shift_reg[14:0], rx_serial_data})) begin
-                    manchester_word_reg   <= {serial_shift_reg[14:0], rx_serial_data};   // ends on bit 1 of 2
+            if (acc_two) begin
+                serial_shift_reg <= {serial_shift_reg[13:0], acc_d0, acc_d1};
+                if (valid_manchester_word({serial_shift_reg[14:0], acc_d0})) begin
+                    manchester_word_reg   <= {serial_shift_reg[14:0], acc_d0};   // ends on bit 1 of 2
                     manchester_word_valid <= 1'b1;
-                end else if (valid_manchester_word({serial_shift_reg[13:0], rx_serial_data, rx_serial_data2})) begin
-                    manchester_word_reg   <= {serial_shift_reg[13:0], rx_serial_data, rx_serial_data2};
+                end else if (valid_manchester_word({serial_shift_reg[13:0], acc_d0, acc_d1})) begin
+                    manchester_word_reg   <= {serial_shift_reg[13:0], acc_d0, acc_d1};
                     manchester_word_valid <= 1'b1;
                 end else begin
                     manchester_word_valid <= 1'b0;
                 end
-            end else if (rx_serial_valid && !rx_serial_error && rx_serial_nbits == 2'd1) begin
-                serial_shift_reg <= {serial_shift_reg[14:0], rx_serial_data};
-                if (valid_manchester_word({serial_shift_reg[14:0], rx_serial_data})) begin
-                    manchester_word_reg   <= {serial_shift_reg[14:0], rx_serial_data};
+            end else if (acc_one) begin
+                serial_shift_reg <= {serial_shift_reg[14:0], acc_d0};
+                if (valid_manchester_word({serial_shift_reg[14:0], acc_d0})) begin
+                    manchester_word_reg   <= {serial_shift_reg[14:0], acc_d0};
                     manchester_word_valid <= 1'b1;
                 end else begin
                     manchester_word_valid <= 1'b0;

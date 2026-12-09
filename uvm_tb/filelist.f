@@ -9,7 +9,7 @@
 +incdir+@@REPO_ROOT@@/src/digital/csr
 +incdir+@@REPO_ROOT@@/uvm_tb
 +incdir+@@REPO_ROOT@@/uvm_tb/ral
-// Analog-tile pin map in src/project.v (ua[] pins; see its header)
+// Analog-tile pin map (ua[] pins): the tile model src/serdesphy_tile_model.v
 +define+SERDESPHY_ANALOG_TILE
 
 -DUVM_NO_DPI
@@ -32,6 +32,8 @@
 @@REPO_ROOT@@/src/digital/rx/serdesphy_rx_fifo.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_rx_top.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_cdr_picker.v
+@@REPO_ROOT@@/src/digital/rx/serdesphy_snap_retime.v
+@@REPO_ROOT@@/src/digital/pll/serdesphy_pll_lockdet.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_word_disassembler.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_manchester_encoder.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_prbs_generator.v
@@ -41,11 +43,7 @@
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_top.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_word_assembler.v
 @@REPO_ROOT@@/src/digital/serdesphy_pcs.v
-@@REPO_ROOT@@/src/analog/ana_common/serdesphy_ana_analog_debug_buffer.v
-@@REPO_ROOT@@/src/analog/ana_common/serdesphy_ana_bias_generator.v
-@@REPO_ROOT@@/src/analog/ana_common/serdesphy_ana_clk_enable.v
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_frequency_divider.v
-@@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_loopback_switch.v
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_phase_frequency_detector.v
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_pll_charge_pump.v
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_pll_loop_filter.v
@@ -53,13 +51,11 @@
 @@REPO_ROOT@@/src/analog/ana_pll/serdesphy_ana_pll.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_cdr_vco.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_cdr_samplers.v
-@@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_deserializer.v
 @@REPO_ROOT@@/src/analog/ana_rx/serdesphy_ana_rx_differential_receiver.v
-@@REPO_ROOT@@/src/analog/ana_tx/serdesphy_ana_serializer.v
-@@REPO_ROOT@@/src/analog/ana_tx/serdesphy_ana_tx_differential_driver.v
 @@REPO_ROOT@@/src/analog/serdesphy_pma.v
 @@REPO_ROOT@@/src/serdesphy_top.v
-@@REPO_ROOT@@/src/project.v
+@@REPO_ROOT@@/src/digital/serdesphy_digital.v
+@@REPO_ROOT@@/src/serdesphy_tile_model.v
 
 // Test harness: defines, system_pkg, system_if, checkers, binds, system.sv
 -f @@REPO_ROOT@@/uvm_tb/test_harness/filelist.f

@@ -88,10 +88,10 @@ class prbs_checker_test extends uvm_test;
     #(50us);
     // The phase-picking CDR holds its phase through idle gaps (no edges, no votes), so the old
     // "CDR phase-tracking gap" tolerance is gone: any error on a clean link fails the test.
-    if (tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count !== 8'h00)
+    if (tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count !== 8'h00)
       `uvm_error("PRBS_CHK",
                  $sformatf("RX_016: error_count=%0d on a clean PRBS link, expected 0 (false detection)",
-                            tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count))
+                            tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count))
     else
       `uvm_info("PRBS_CHK", "RX_016: no false detections over 50us of clean PRBS traffic - OK", UVM_LOW)
 
@@ -105,7 +105,7 @@ class prbs_checker_test extends uvm_test;
     // double-counted, or counted on something other than a genuine
     // mismatch, would show up here as either a >1 jump or a jump with
     // error_detected not actually having pulsed for it) ---
-    err_count_prev    = tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count;
+    err_count_prev    = tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count;
     increments_seen       = 0;
     non_unit_jumps        = 0;
     mismatched_decrements = 0;
@@ -116,9 +116,9 @@ class prbs_checker_test extends uvm_test;
     // reliably both observe several individual increments (RX_017) and
     // eventually saturate (RX_018).
     while (poll_count < 200_000) begin
-      @(posedge tb_top.u_system.dut.u_top.u_pcs.u_rx.clk_240m_rx);
+      @(posedge tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.clk_240m_rx);
       poll_count++;
-      err_count_now = tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count;
+      err_count_now = tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count;
       if (err_count_now != err_count_prev) begin
         if (err_count_now == err_count_prev + 8'd1) begin
           increments_seen++;
@@ -160,10 +160,10 @@ class prbs_checker_test extends uvm_test;
     // still held asserted - the only race-free point, same reasoning as
     // uvm_tb/tests/init_sequence_test.sv's INIT_011 check. ---
     env.regmodel.write_reg_by_addr(system_pkg::REG_RX_CONFIG, 8'h0D, null);  // + RX_ALIGN_RST
-    if (tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count !== 8'h00)
+    if (tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count !== 8'h00)
       `uvm_error("PRBS_CHK",
                  $sformatf("RX_019: error_count=%0d while RX_ALIGN_RST is held, expected 0",
-                            tb_top.u_system.dut.u_top.u_pcs.u_rx.u_prbs_checker.error_count))
+                            tb_top.u_system.dut.u_dig.u_top.u_pcs.u_rx.u_prbs_checker.error_count))
     else
       `uvm_info("PRBS_CHK", "RX_019: error_count reset to 0 by RX_ALIGN_RST - OK", UVM_LOW)
     env.regmodel.write_reg_by_addr(system_pkg::REG_RX_CONFIG, 8'h05, null);  // release it

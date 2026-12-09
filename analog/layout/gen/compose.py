@@ -148,18 +148,91 @@ def moscap_part(ly, name, g, W, L, m, nf_row=6):
 
 
 # ---------------------------------------------------------------- assembly
+class GdsPart:
+    """A finished block's GDS (layout/<name>.gds) as a part: its hierarchy copied into ly. Standard cells
+    (sky130_fd_sc_* / sky130_ef_sc_*) are shared by name with what ly already holds (so LVS sees library
+    cells, not renamed copies); any other cell whose name is taken gets the file's name as a prefix."""
+    SHARED = ('sky130_fd_sc_', 'sky130_ef_sc_')
+
+    def __init__(self, ly, path):
+        src = pya.Layout()
+        src.read(path)
+        assert abs(src.dbu - ly.dbu) < 1e-9, (path, src.dbu, ly.dbu)
+        top = src.top_cell()
+        tag = os.path.splitext(os.path.basename(path))[0]
+        tree = set(top.called_cells()) | {top.cell_index()}
+        lmap = {li: ly.layer(src.get_info(li)) for li in src.layer_indexes()}
+        cmap = {}
+        for ci in src.each_cell_bottom_up():
+            if ci not in tree:
+                continue
+            c = src.cell(ci)
+            n = c.name
+            if n.startswith(self.SHARED) and ly.has_cell(n):
+                cmap[ci] = ly.cell(n).cell_index()
+                continue
+            name, k = n, 0
+            while ly.has_cell(name):
+                k += 1
+                name = f'{tag}__{n}' if k == 1 else f'{tag}__{n}_{k}'
+            nc = ly.create_cell(name)
+            for li, lt in lmap.items():
+                if not c.shapes(li).is_empty():
+                    nc.shapes(lt).insert(c.shapes(li))
+            for inst in c.each_inst():
+                ia = inst.cell_inst.dup()
+                ia.cell_index = cmap[ia.cell_index]
+                nc.insert(ia)
+            cmap[ci] = nc.cell_index()
+        self.cell = ly.cell(cmap[top.cell_index()])
+
+
+def fill_notches(R, blk, order, terms, with_terms=False):
+    """Same-net notches (a wire and a via pad offset diagonally leave a 0.1 um step: met4.1): close each
+    routed net's own shapes (grow / shrink 0.15) and add the fill where it keeps clear of the rest; a
+    diagonal neck (two pads one grid step apart) gets a square over both concave corners. terms: {net:
+    [terminal tags]} (their shapes are the net's own). with_terms: also close the notches between a routed
+    wire and its terminals' metal (a pad landing next to a macro's pin stub)."""
+    for L in LAYERS:
+        sp = int(round(route.SPACE[L] / DBU))
+        for n in order:
+            if n not in R.S.r[L]:
+                continue
+            reg = R.S.r[L][n].merged()
+            for t in (terms.get(n, []) if with_terms else []):
+                if t in R.S.r[L]:
+                    reg = (reg + R.S.r[L][t]).merged()
+            fill = reg.sized(150).sized(-150) - reg
+            wmin = int(round({'m1': 0.14, 'm2': 0.14, 'm3': 0.3, 'm4': 0.3}[L] / DBU))
+            for ep in reg.width_check(wmin).each():
+                fill += pya.Region(ep.bbox().enlarged(150, 150)) - reg
+            if fill.is_empty():
+                continue
+            other = pya.Region()
+            for t, r in R.S.r[L].items():
+                if t != n and not t.startswith('?h') and t not in terms.get(n, []):
+                    other += r
+            fill = fill - other.sized(sp)
+            for poly in fill.merged().each():
+                blk.cell.shapes(blk.li(L)).insert(poly)
+
+
 class Compose:
     def __init__(self, name):
         self.b = Block(name)
         self.ly = self.b.ly
         self.parts = {}                  # inst -> (Block, x, y)
 
-    def place(self, inst, part, x, y):
-        """Lower left of the part's bbox at (x, y)."""
+    def place(self, inst, part, x, y, nets=None):
+        """Lower left of the part's bbox at (x, y). nets: {part pin: net} when the part's pins are not
+        named after the nets they join (a placed block: its own port names, its internal labels); a pin
+        not in it is left out (the router sees its metal as an obstacle)."""
         bb = part.cell.dbbox()
         dx, dy = snap(x - bb.left), snap(y - bb.bottom)
         self.b.place(part.cell, dx, dy)
         self.parts[inst] = (part, dx, dy)
+        self.netmap = getattr(self, 'netmap', {})
+        self.netmap[inst] = nets
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
 
     def route(self, nets, skip=(), w=None, layers=None, margin=12):
@@ -172,6 +245,9 @@ class Compose:
         terms = {}
         for inst, (part, dx, dy) in self.parts.items():
             pins = cell_pins(part.cell)
+            nm = self.netmap.get(inst)
+            if nm is not None:
+                pins = {nm[n]: v for n, v in pins.items() if n in nm}
             moved = {n: [(L, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy]) for L, b in v] for n, v in pins.items()}
             R.add_cell_inst(part.cell, pya.DCplxTrans(1, 0, False, dx, dy).to_itrans(DBU), moved, inst)
             for n in moved:
@@ -206,28 +282,7 @@ class Compose:
                     for L in ('m2', 'm3', 'm4'))), 0.4)
                 ok[n] = R.route(dict(name=n, terms=[[t], anchor], own=own, w=wb,
                                      layers=['m2', 'm3', 'm4'], margin=margin, wide=wb > 1.0))
-        # same-net notches (a wire and a via pad offset diagonally leave a 0.1 um step: met4.1): close
-        # each routed net's own shapes (grow / shrink 0.15), add the fill where it keeps clear of the rest
-        for L in LAYERS:
-            sp = int(round(route.SPACE[L] / DBU))
-            for n in order:
-                if n not in R.S.r[L]:
-                    continue
-                reg = R.S.r[L][n].merged()
-                fill = reg.sized(150).sized(-150) - reg
-                # a diagonal neck (two pads one grid step apart): a square over both concave corners
-                wmin = int(round({'m1': 0.14, 'm2': 0.14, 'm3': 0.3, 'm4': 0.3}[L] / DBU))
-                for ep in reg.width_check(wmin).each():
-                    fill += pya.Region(ep.bbox().enlarged(150, 150)) - reg
-                if fill.is_empty():
-                    continue
-                other = pya.Region()
-                for t, r in R.S.r[L].items():
-                    if t != n and not t.startswith('?h') and t not in terms[n]:
-                        other += r
-                fill = fill - other.sized(sp)
-                for poly in fill.merged().each():
-                    self.b.cell.shapes(self.b.li(L)).insert(poly)
+        fill_notches(R, self.b, order, terms)
         bad = [n for n in order if not ok[n]]
         print(f'{self.b.name}: routed {len(order) - len(bad)} / {len(order)}' + (f', FAILED {bad}' if bad else ''))
         self.report = R.report

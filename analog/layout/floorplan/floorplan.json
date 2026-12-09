@@ -1,0 +1,146 @@
+{
+ "//": "Tile floorplan (layout/gen/tile.py): Tiny Tapeout analog 4x2 (682.64 x 225.76 um). The digital macro at the west edge under the TT digital pins (top-left), its N-edge pins straight under them (openlane/serdesphy_digital/mkdef.py); a 16 um strip under it carries the ua[] wires (pins bottom-left) from the analog blocks east of it. Bottom row: tx_cml (next to the macro: the 8 mA path to ua[0] / ua[1] is the shortest), rx_la, serdes_bias; top row: the PLL, the RX samplers next to the VCO's phase outputs, the debug mux and the VCTRL_EXT switch. The channel between the rows carries the macro's analog interface.",
+ "template": "tt_analog_4x2.def",
+ "tile": {
+  "w": 682.64,
+  "h": 225.76
+ },
+ "macro": {
+  "x": 0.0,
+  "y": 20.0,
+  "w": 320.0,
+  "h": 202.0,
+  "east_pins": {
+   "clk_240m_rx": 122.0,
+   "clk_240m": 120.4,
+   "snap[9]": 118.8,
+   "snap[8]": 117.2,
+   "snap[7]": 115.6,
+   "snap[6]": 114.0,
+   "snap[5]": 112.4,
+   "snap[4]": 110.8,
+   "snap[3]": 109.2,
+   "snap[2]": 107.6,
+   "snap[1]": 106.0,
+   "snap[0]": 104.4,
+   "rx_d": 102.8,
+   "la_out": 101.2,
+   "rx_en": 99.6,
+   "rx_sd": 98.0,
+   "dbg_en[4]": 96.4,
+   "dbg_en[3]": 94.8,
+   "dbg_en[2]": 93.2,
+   "dbg_en[1]": 91.6,
+   "dbg_en[0]": 90.0,
+   "vext_en": 88.4,
+   "vctrl_hi": 86.8,
+   "vctrl_lo": 85.2,
+   "bias_en": 83.6,
+   "tx_swing[1]": 40.0,
+   "tx_swing[0]": 38.0,
+   "tx_d": 36.0,
+   "tx_db": 34.0,
+   "tx_en": 32.0,
+   "pll_ref": 135.0,
+   "pll_rst_n": 138.0,
+   "cp_isel[0]": 146.0,
+   "cp_isel[1]": 148.0,
+   "cp_isel[2]": 150.0,
+   "pll_en": 205.0,
+   "vco_trim[0]": 208.0,
+   "vco_trim[1]": 210.0,
+   "vco_trim[2]": 212.0,
+   "vco_trim[3]": 214.0
+  },
+  "inputs": [
+   "clk_240m",
+   "clk_240m_rx",
+   "snap",
+   "la_out",
+   "rx_sd",
+   "vctrl_hi",
+   "vctrl_lo"
+  ]
+ },
+ "blocks": [
+  {
+   "inst": "xtx",
+   "cell": "tx_cml",
+   "x": 326.0,
+   "y": 16.0
+  },
+  {
+   "inst": "xla",
+   "cell": "rx_la",
+   "x": 446.0,
+   "y": 16.0
+  },
+  {
+   "inst": "xbias",
+   "cell": "serdes_bias",
+   "x": 590.0,
+   "y": 16.0
+  },
+  {
+   "inst": "xpll",
+   "cell": "pll",
+   "x": 326.0,
+   "y": 124.0
+  },
+  {
+   "inst": "xsmp",
+   "cell": "rx_samplers",
+   "x": 580.0,
+   "y": 176.0
+  },
+  {
+   "inst": "xdbg",
+   "cell": "dbg_mux",
+   "x": 580.0,
+   "y": 150.0
+  },
+  {
+   "inst": "xvext",
+   "cell": "dbg_tg",
+   "x": 640.0,
+   "y": 190.0
+  }
+ ],
+ "straps": [
+  {
+   "net": "VGND",
+   "x": 320.8,
+   "w": 1.6
+  },
+  {
+   "net": "VDPWR",
+   "x": 323.0,
+   "w": 1.6
+  },
+  {
+   "net": "VDPWR",
+   "x": 676.0,
+   "w": 1.6
+  },
+  {
+   "net": "VGND",
+   "x": 678.4,
+   "w": 1.6
+  }
+ ],
+ "bars": {
+  "VDPWR": [
+   14.6,
+   16.2
+  ],
+  "VGND": [
+   17.0,
+   18.6
+  ]
+ },
+ "join_bar": {
+  "net": "VDPWR",
+  "y0": 224.3,
+  "y1": 225.3
+ }
+}

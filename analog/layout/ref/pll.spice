@@ -1,0 +1,191 @@
+* pll: xschem/pll.sch with {} (lay.write_ref)
+** sch_path: /foss/designs/analog/xschem/pll.sch
+.subckt pll iref_vco iref_cp ref rst_n en isel0 isel1 isel2 trim0 trim1 trim2 trim3 vctrl fb ph0 ph1 ph2 ph3 ph4 VDD VSS
+*.PININFO VDD:B VSS:B iref_vco:B iref_cp:B ref:B rst_n:B en:B isel0:B isel1:B isel2:B trim0:B trim1:B trim2:B trim3:B vctrl:B fb:B
+*+ ph0:B ph1:B ph2:B ph3:B ph4:B
+xpfd ref fb rst_n up upb dn dnb VDD VSS pll_pfd
+xcp iref_cp isel0 isel1 isel2 up upb dn dnb vctrl VDD VSS pll_cp
+xlf vctrl VSS pll_lf
+xvco iref_vco vctrl en trim0 trim1 trim2 trim3 ph0 ph1 ph2 ph3 ph4 VDD VSS pll_vco
+xdiv ph0 rst_n fb VDD VSS pll_div
+.ends
+
+* expanding   symbol:  pll_pfd.sym # of pins=9
+** sym_path: /foss/designs/analog/xschem/pll_pfd.sym
+** sch_path: /foss/designs/analog/xschem/pll_pfd.sch
+.subckt pll_pfd ref fb rst_n up upb dn dnb VDD VSS
+*.PININFO VDD:B VSS:B ref:B fb:B rst_n:B up:B upb:B dn:B dnb:B
+xfu ref net1 rstb VSS VSS VDD VDD up sky130_fd_sc_hd__dfrtp_1
+xfd fb net1 rstb VSS VSS VDD VDD dn sky130_fd_sc_hd__dfrtp_1
+xtie VSS VSS VDD VDD net1 tie_lo sky130_fd_sc_hd__conb_1
+xiu up VSS VSS VDD VDD upb sky130_fd_sc_hd__inv_1
+xid dn VSS VSS VDD VDD dnb sky130_fd_sc_hd__inv_1
+xna up dn VSS VSS VDD VDD r0 sky130_fd_sc_hd__nand2_1
+xd0 r0 VSS VSS VDD VDD r1 sky130_fd_sc_hd__buf_1
+xd1 r1 VSS VSS VDD VDD r2 sky130_fd_sc_hd__buf_1
+xan r2 rst_n VSS VSS VDD VDD rstb sky130_fd_sc_hd__and2_1
+.ends
+
+
+* expanding   symbol:  pll_cp.sym # of pins=11
+** sym_path: /foss/designs/analog/xschem/pll_cp.sym
+** sch_path: /foss/designs/analog/xschem/pll_cp.sch
+.subckt pll_cp iref isel0 isel1 isel2 up upb dn dnb out VDD VSS
+*.PININFO VDD:B VSS:B iref:B isel0:B isel1:B isel2:B up:B upb:B dn:B dnb:B out:B
+XMsu out upb pu VDD sky130_fd_pr__pfet_01v8 L=0.15 W=4 nf=1
+XMsd out dn pdn VSS sky130_fd_pr__nfet_01v8 L=0.15 W=2 nf=1
+XMsud vdum up pu VDD sky130_fd_pr__pfet_01v8 L=0.15 W=4 nf=1
+XMsdd vdum dnb pdn VSS sky130_fd_pr__nfet_01v8 L=0.15 W=2 nf=1
+XMpo pu pr VDD VDD sky130_fd_pr__pfet_01v8 L=2 W=64 nf=1
+XMnr iref iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XMdb ldb iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XSdb pdn VDD ldb VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMd0 ld0 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XSd0 pdn isel0 ld0 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMd1 ld1 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1 m=2
+XSd1 pdn isel1 ld1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=2 nf=1
+XMd2 ld2 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1 m=4
+XSd2 pdn isel2 ld2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMrb lrb iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XSrb pr VDD lrb VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMr0 lr0 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XSr0 pr isel0 lr0 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMr1 lr1 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1 m=2
+XSr1 pr isel1 lr1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=2 nf=1
+XMr2 lr2 iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1 m=4
+XSr2 pr isel2 lr2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMpd pr pr VDD VDD sky130_fd_pr__pfet_01v8 L=2 W=64 nf=1
+XMbn3 na na VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=32 nf=1
+XMbn4 vdum na VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=32 nf=1
+XMbn1 na out tn VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=16 nf=1
+XMbn2 vdum vdum tn VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=16 nf=1
+XMbnt tn iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1 m=10
+XMbp1 pa out tp VDD sky130_fd_pr__pfet_01v8_lvt L=0.5 W=16 nf=1
+XMbp2 vdum vdum tp VDD sky130_fd_pr__pfet_01v8_lvt L=0.5 W=16 nf=1
+XMbp3 pa pa VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=8 nf=1
+XMbp4 vdum pa VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=8 nf=1
+XMbpt tp vbb VDD VDD sky130_fd_pr__pfet_01v8 L=2 W=16 nf=1 m=10
+XMbpd vbb vbb VDD VDD sky130_fd_pr__pfet_01v8 L=2 W=16 nf=1
+XMbpl vbb iref VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=4 nf=1
+XMcdum VSS vdum VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1
+.ends
+
+
+* expanding   symbol:  pll_lf.sym # of pins=2
+** sym_path: /foss/designs/analog/xschem/pll_lf.sym
+** sch_path: /foss/designs/analog/xschem/pll_lf.sch
+.subckt pll_lf vctrl VSS
+*.PININFO VSS:B vctrl:B
+XR1 vz vctrl VSS sky130_fd_pr__res_xhigh_po_0p35 L=2.43935 mult=1
+XMc1 VSS vz VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1 m=54
+XC2 vctrl VSS sky130_fd_pr__cap_mim_m3_1 W=23.108 L=23.108
+.ends
+
+
+* expanding   symbol:  pll_vco.sym # of pins=14
+** sym_path: /foss/designs/analog/xschem/pll_vco.sym
+** sch_path: /foss/designs/analog/xschem/pll_vco.sch
+.subckt pll_vco iref vctrl en trim0 trim1 trim2 trim3 ph0 ph1 ph2 ph3 ph4 VDD VSS
+*.PININFO VDD:B VSS:B iref:B vctrl:B en:B trim0:B trim1:B trim2:B trim3:B ph0:B ph1:B ph2:B ph3:B ph4:B
+xenb en VSS VSS VDD VDD enb tc_inv_1
+XMr iref iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=12
+XMb lb iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=10
+XSb isum en lb VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMt0 lt0 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1
+XSt0 ts trim0 lt0 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMt1 lt1 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=2
+XSt1 ts trim1 lt1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMt2 lt2 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=4
+XSt2 ts trim2 lt2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMt3 lt3 iref VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1 m=8
+XSt3 ts trim3 lt3 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XSte isum en ts VSS sky130_fd_pr__nfet_01v8 L=0.15 W=4 nf=1
+XMv lv vctrl sdeg VSS sky130_fd_pr__nfet_01v8 L=1 W=4 nf=1
+XSv isum en lv VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XRdeg VSS sdeg VSS sky130_fd_pr__res_high_po_0p35 L=42.2482 mult=1
+XMpd isum isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1
+XMpu isum en VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=1 nf=1
+XMpm vbn isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1
+XMnd vbn vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1
+XMpd0 vbn enb VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
+XMh0 h0 isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1 m=8
+XMip0 n1 n0 h0 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2 nf=1 m=8
+XMin0 n1 n0 f0 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 m=8
+XMf0 f0 vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1 m=8
+XMk0 n0 enb VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+xt1 n1 VSS VSS VDD VDD nb1 tc_inv_1
+xp1 nb1 VSS VSS VDD VDD ph1 tc_inv_2
+XMh1 h1 isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1 m=8
+XMip1 n2 n1 h1 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2 nf=1 m=8
+XMin1 n2 n1 f1 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 m=8
+XMf1 f1 vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1 m=8
+XMk1 n1 en VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.42 nf=1
+xt2 n2 VSS VSS VDD VDD nb2 tc_inv_1
+xp2 nb2 VSS VSS VDD VDD ph2 tc_inv_2
+XMh2 h2 isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1 m=8
+XMip2 n3 n2 h2 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2 nf=1 m=8
+XMin2 n3 n2 f2 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 m=8
+XMf2 f2 vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1 m=8
+XMk2 n2 enb VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+xt3 n3 VSS VSS VDD VDD nb3 tc_inv_1
+xp3 nb3 VSS VSS VDD VDD ph3 tc_inv_2
+XMh3 h3 isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1 m=8
+XMip3 n4 n3 h3 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2 nf=1 m=8
+XMin3 n4 n3 f3 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 m=8
+XMf3 f3 vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1 m=8
+XMk3 n3 en VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.42 nf=1
+xt4 n4 VSS VSS VDD VDD nb4 tc_inv_1
+xp4 nb4 VSS VSS VDD VDD ph4 tc_inv_2
+XMh4 h4 isum VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=2 nf=1 m=8
+XMip4 n0 n4 h4 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2 nf=1 m=8
+XMin4 n0 n4 f4 VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 m=8
+XMf4 f4 vbn VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1 nf=1 m=8
+XMk4 n4 enb VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+xt0 n0 VSS VSS VDD VDD nb0 tc_inv_1
+xp0 nb0 VSS VSS VDD VDD ph0 tc_inv_2
+.ends
+
+
+* expanding   symbol:  pll_div.sym # of pins=5
+** sym_path: /foss/designs/analog/xschem/pll_div.sym
+** sch_path: /foss/designs/analog/xschem/pll_div.sch
+.subckt pll_div clk rst_n fb VDD VSS
+*.PININFO VDD:B VSS:B clk:B rst_n:B fb:B
+xq0 clk d0 rst_n VSS VSS VDD VDD fb sky130_fd_sc_hd__dfrtp_1
+xq1 clk fb rst_n VSS VSS VDD VDD q1 sky130_fd_sc_hd__dfrtp_1
+xq2 clk q1 rst_n VSS VSS VDD VDD q2 sky130_fd_sc_hd__dfrtp_1
+xq3 clk q2 rst_n VSS VSS VDD VDD q3 sky130_fd_sc_hd__dfrtp_1
+xq4 clk q3 rst_n VSS VSS VDD VDD q4 sky130_fd_sc_hd__dfrtp_1
+xinv q4 VSS VSS VDD VDD d0 sky130_fd_sc_hd__inv_1
+.ends
+
+
+* tc_* cells: the sky130_fd_sc_hd inverters / and2 as transistors, for blocks whose layout draws these
+* gates in their own transistor rows (pll_vco, tx_cml, rx_la) instead of placing the std-cell layout.
+* Same devices as the hd cells (libs.ref/sky130_fd_sc_hd/spice): inv_k = k x (nfet 0.65 / pfet_hvt 1.0,
+* L 0.15). The schematic symbols are the std-cell ones with prefix=tc_ (xsch.stdcell(..., prefix='tc_')).
+.subckt tc_inv_1 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends
+.subckt tc_inv_2 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=2
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=2
+.ends
+.subckt tc_inv_4 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=4
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=4
+.ends
+.subckt tc_inv_8 A VGND VNB VPB VPWR Y
+XMn Y A VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=8
+XMp Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=8
+.ends
+.subckt tc_and2_1 A B VGND VNB VPB VPWR X
+XMpa nx A VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMpb nx B VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=0.42 L=0.15 nf=1 m=1
+XMna nx A nm VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnb nm B VGND VNB sky130_fd_pr__nfet_01v8 W=0.42 L=0.15 nf=1 m=1
+XMnx X nx VGND VNB sky130_fd_pr__nfet_01v8 W=0.65 L=0.15 nf=1 m=1
+XMpx X nx VPWR VPB sky130_fd_pr__pfet_01v8_hvt W=1 L=0.15 nf=1 m=1
+.ends
+

@@ -51,7 +51,7 @@ class test_mode_test extends uvm_test;
     cfg_seq.test_mode = 1'b0;
     cfg_seq.start(env.vseqr.phy_io_sqr);
     #(1us);
-    if (tb_top.u_system.dut.u_top.u_deserializer_if.deserializer_bypass !== 1'b0)
+    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.deserializer_bypass !== 1'b0)
       `uvm_error("TEST_MODE", "TM_001: deserializer_bypass should be 0 when TEST_MODE=0")
     else
       `uvm_info("TEST_MODE", "TM_001: TEST_MODE=0 -> deserializer_bypass=0 - OK", UVM_LOW)
@@ -61,7 +61,7 @@ class test_mode_test extends uvm_test;
     cfg_seq.test_mode = 1'b1;
     cfg_seq.start(env.vseqr.phy_io_sqr);
     #(1us);
-    if (tb_top.u_system.dut.u_top.u_deserializer_if.deserializer_bypass !== 1'b1)
+    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.deserializer_bypass !== 1'b1)
       `uvm_error("TEST_MODE", "TM_001: deserializer_bypass should be 1 when TEST_MODE=1")
     else
       `uvm_info("TEST_MODE", "TM_001: TEST_MODE=1 -> deserializer_bypass=1 - OK", UVM_LOW)
@@ -70,7 +70,7 @@ class test_mode_test extends uvm_test;
     // (docs/implementation Finding 2.2's deserializer_if fix) instead of
     // depending on the interface's own enable/lock sequencing FSM -
     // verified directly against the RTL's documented bypass expression.
-    if (tb_top.u_system.dut.u_top.u_deserializer_if.rx_serial_valid !== 1'b1)
+    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.rx_serial_valid !== 1'b1)
       `uvm_error("TEST_MODE", "TM_003: rx_serial_valid should be forced to 1 in deserializer bypass mode")
     else
       `uvm_info("TEST_MODE", "TM_003: deserializer bypass forces rx_serial_valid=1 - OK", UVM_LOW)

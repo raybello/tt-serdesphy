@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 
 jobs:
+  # The analog tile is a custom GDS (gds/, lef/: analog/layout/gen/tile.py + analog/layout/export_tt.sh);
+  # src/project.v is its stub.
   gds:
     runs-on: ubuntu-24.04
     steps:
@@ -13,47 +15,49 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttihp26a
+      - name: Read top module name
+        id: top_module
+        run: echo TOP_MODULE=`yq '.project.top_module' info.yaml` | tee $GITHUB_OUTPUT
+
+      - name: Create and publish the GDS artifact
+        uses: TinyTapeout/tt-gds-action/custom_gds@ttsky27a
         with:
-          pdk: ihp-sg13g2
-          librelane-version: 3.0.0
+          top_module: ${{ steps.top_module.outputs.TOP_MODULE }}
+          gds_path: gds/${{ steps.top_module.outputs.TOP_MODULE }}.gds
+          lef_path: lef/${{ steps.top_module.outputs.TOP_MODULE }}.lef
+          verilog_path: src/project.v
+          pdk: sky130A
 
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttihp26a
+        uses: TinyTapeout/tt-gds-action/precheck@ttsky27a
 
-  gl_test:
-    needs: gds
+  # Tile sign-off on the committed gds/: magic + KLayout DRC, antenna, LVS against the block schematics, the
+  # macro's gate netlist and analog/layout/gen/tile_nets.py (analog/layout/check_tile.sh), in the
+  # IIC-OSIC-TOOLS image pinned in tools/osic.conf.
+  tile_check:
     runs-on: ubuntu-24.04
     steps:
-      - name: checkout repo
+      - name: Checkout repo
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp26a
+      - name: Tile DRC / antenna / LVS
+        run: |
+          TAG=$(sed -n 's/^: "${OSIC_TAG:=\(.*\)}"$/\1/p' tools/osic.conf)
+          docker run --rm --user 0:0 -e IIC_OSIC_TOOLS_QUIET=1 -e GDS=/foss/designs/gds/tt_um_raybello_serdesphy_top.gds \
+            -v "$PWD:/foss/designs" -w /foss/designs/analog --entrypoint /bin/bash \
+            "hpretl/iic-osic-tools:$TAG" -lc "bash layout/check_tile.sh" | tee tile_check.log
+          grep -q "LVS PASS" tile_check.log
+          grep -q "precheck PASS" tile_check.log
 
-  # Builds the GDS viewer page from the gds job's own artifacts. Living in
-  # this same workflow (rather than a separate one triggered via
-  # workflow_run) means this can just "needs: gds" and pull tt_submission/
-  # gds_render straight from this run - no cross-workflow run-id lookup,
-  # no checking whether the OTHER workflow's gds job in particular
-  # succeeded (a plain `needs: gds` failure/skip already does that for
-  # free: if gds fails, this job - and regression/publish below, which
-  # chain off it - are automatically skipped too).
+  # The 3D viewer opens the submitted tile (digital macro and analog blocks); gds_render is TT's 2D render.
   viewer:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
-      # the analog block layouts (analog/layout/*.gds) for the digital | analog preview
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
       - name: Download tt_submission artifact
         uses: actions/download-artifact@v4
         with:
@@ -66,36 +70,23 @@ jobs:
           name: gds_render
           path: site/viewer
 
-      # The viewer opens a preview of the whole design: the digital tile from the TT flow next to
-      # the analog block layouts, grouped inside a 3x2-tile outline (analog/layout/preview.py; the
-      # digital | analog split of ook-asic-radio's tile). digital.html opens the digital tile alone.
-      - name: Build the digital + analog preview
-        run: |
-          pip install --quiet klayout
-          python3 analog/layout/preview.py --digital site/viewer/_tt_submission_dl/tt_submission/*.gds \
-            -o site/viewer/serdesphy_preview
-
       - name: Assemble viewer page
         run: |
           PDK=$(jq -r '.PDK' site/viewer/_tt_submission_dl/tt_submission/pdk.json)
-          cp site/viewer/_tt_submission_dl/tt_submission/*.gds site/viewer/tinytapeout.gds
           cp site/viewer/_tt_submission_dl/tt_submission/*.oas site/viewer/tinytapeout.oas
-          rm -rf site/viewer/_tt_submission_dl site/viewer/serdesphy_preview.gds
-          for page in index:serdesphy_preview.oas digital:tinytapeout.oas; do
-            name=${page%%:*}; model=${page#*:}
-            cat > site/viewer/$name.html <<EOF
+          rm -rf site/viewer/_tt_submission_dl
+          cat > site/viewer/index.html <<EOF
           <!DOCTYPE html>
           <html lang="en">
           <head><meta charset="UTF-8"></head>
           <body>
           <script>
             location.href = "https://gds-viewer.tinytapeout.com/?pdk=${PDK}&model=" +
-              encodeURIComponent(location.href.replace(/[^/]*$/, '') + '${model}');
+              encodeURIComponent(location.href.replace(/[^/]*$/, '') + 'tinytapeout.oas');
           </script>
           </body>
           </html>
           EOF
-          done
 
       - uses: actions/upload-artifact@v4
         with:

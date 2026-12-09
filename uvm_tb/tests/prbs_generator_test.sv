@@ -1,7 +1,7 @@
 // TX PRBS generator structural checks (TEST_CHECKLIST.md category 5.3,
 // TX_009-011). Deliberately TX-only (no CDR/RX involvement at all): the
 // generator's own correctness is fully observable via the digital
-// hierarchical probe below (tb_top.u_system.dut.u_top.u_pcs.u_tx.
+// hierarchical probe below (tb_top.u_system.dut.u_dig.u_top.u_pcs.u_tx.
 // u_prbs_generator, following the same hierarchical-reference convention
 // as uvm_tb/tests/test_mode_test.sv), so this test sidesteps the
 // analog-CDR-loop limitation documented in
@@ -133,9 +133,9 @@ class prbs_generator_test extends uvm_test;
     // independent reference model's own recurrence, not read from the
     // DUT.
     for (int unsigned i = 0; i < 21; i++) begin
-      @(posedge tb_top.u_system.dut.u_top.u_pcs.u_tx.u_tx_data_mux.mux_valid);
+      @(posedge tb_top.u_system.dut.u_dig.u_top.u_pcs.u_tx.u_tx_data_mux.mux_valid);
       t_now  = $realtime;
-      actual = tb_top.u_system.dut.u_top.u_pcs.u_tx.u_tx_data_mux.mux_data;
+      actual = tb_top.u_system.dut.u_dig.u_top.u_pcs.u_tx.u_tx_data_mux.mux_data;
       if (i == 0) begin
         ref_state = actual[6:0];
       end else begin

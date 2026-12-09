@@ -2,8 +2,8 @@
  "module": "pll_vco",
  "title": "PLL VCO (pll_vco)",
  "passed": true,
- "run": "2026-12-08 05:29",
- "elapsed_s": 1283.9351999759674,
+ "run": "2026-12-09 08:44",
+ "elapsed_s": 1712.019690990448,
  "headline": "vco_tuning",
  "summary": "5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V\u2192I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../../analog/xschem/gen/pll_vco.py).",
  "notes": [
@@ -33,18 +33,18 @@
   {
    "name": "vco_phases",
    "caption": "Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within \u00b10.05 UI of k\u00b7T/10; the falling-edge (complement) phases carry the taps' duty error.",
-   "title": "VCO taps at the lock point (240.1 MHz, tt)"
+   "title": "VCO taps at the lock point (240.2 MHz, tt)"
   },
   {
    "name": "vco_supply",
    "caption": "Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be.",
-   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.92 V)"
+   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.93 V)"
   }
  ],
  "metrics": [
   {
    "name": "f at trim 8, vctrl 0.9 V",
-   "value": 237.03759890393815,
+   "value": 235.37940806786457,
    "unit": "MHz",
    "lo": 215,
    "hi": 265,
@@ -55,7 +55,7 @@
   },
   {
    "name": "lock vctrl at trim 8",
-   "value": 0.9186191445161291,
+   "value": 0.9296610192992568,
    "unit": "V",
    "lo": 0.6,
    "hi": 1.2,
@@ -66,7 +66,7 @@
   },
   {
    "name": "tuning range low (trim 0, min vctrl)",
-   "value": 97.39089784668722,
+   "value": 109.49520520496408,
    "unit": "MHz",
    "lo": null,
    "hi": 200,
@@ -77,7 +77,7 @@
   },
   {
    "name": "tuning range high (trim 15, max vctrl)",
-   "value": 341.0431828878173,
+   "value": 327.1930111572818,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -88,7 +88,7 @@
   },
   {
    "name": "coarse step (min \u2026 max)",
-   "value": "8.9 \u2026 11.1",
+   "value": "7.5 \u2026 9.5",
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -110,7 +110,7 @@
   },
   {
    "name": "fine range / largest coarse step",
-   "value": 8.619015689458847,
+   "value": 9.57979018368834,
    "unit": "\u00d7",
    "lo": 1.3,
    "hi": null,
@@ -121,7 +121,7 @@
   },
   {
    "name": "Kvco at lock point",
-   "value": 157.19133056924167,
+   "value": 154.4941220628092,
    "unit": "MHz/V",
    "lo": 50,
    "hi": 300,
@@ -132,11 +132,11 @@
   },
   {
    "name": "worst-case lock margin over PVT",
-   "value": 0.2507473962919957,
+   "value": 0.13061229938650376,
    "unit": "V",
    "lo": 0.1,
    "hi": null,
-   "cond": "tt 27\u00b0 1.80 i6u",
+   "cond": "ss -40\u00b0 1.62",
    "ok": true,
    "fmt": "{:.2f}",
    "note": ""
@@ -154,7 +154,7 @@
   },
   {
    "name": "phase position error (max |\u00b7|)",
-   "value": 0.027772062830128237,
+   "value": 0.028992152049227626,
    "unit": "UI",
    "lo": null,
    "hi": 0.05,
@@ -165,7 +165,7 @@
   },
   {
    "name": "phase spacing error (max |\u00b7|)",
-   "value": 120.03472153638829,
+   "value": 121.04256787175238,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -187,7 +187,7 @@
   },
   {
    "name": "tap duty cycle (min)",
-   "value": 52.64209955396715,
+   "value": 52.84993995464079,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -198,7 +198,7 @@
   },
   {
    "name": "tap duty cycle (max)",
-   "value": 52.84913495892407,
+   "value": 52.89387705052335,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -209,18 +209,18 @@
   },
   {
    "name": "supply current at lock (incl. iref)",
-   "value": 88.94148749033548,
+   "value": 244.88518680127797,
    "unit": "\u00b5A",
    "lo": null,
-   "hi": 200,
+   "hi": 300,
    "cond": "tt 27 \u00b0C 1.80 V",
    "ok": true,
    "fmt": "{:.0f}",
-   "note": ""
+   "note": "budget raised from 200 \u00b5A: the ring stages are 8 units of the bias diode, so the layout's ring-node wiring (~22 fF) is a small part of the node C"
   },
   {
    "name": "normalised supply sensitivity",
-   "value": -0.38549910904865387,
+   "value": -0.16839253280623911,
    "unit": "",
    "lo": -1.5,
    "hi": 1.5,
@@ -242,7 +242,7 @@
   },
   {
    "name": "supply current, en = 0 (excl. iref)",
-   "value": 0.0017999999999988646,
+   "value": 0.011899999999998988,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 1.0,

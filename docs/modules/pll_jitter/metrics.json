@@ -2,8 +2,8 @@
  "module": "pll_jitter",
  "title": "PLL random jitter (VCO device noise)",
  "passed": true,
- "run": "2026-12-08 00:54",
- "elapsed_s": 420.6438298225403,
+ "run": "2026-12-09 09:05",
+ "elapsed_s": 335.42601895332336,
  "headline": "jitter",
  "summary": "Thermal noise of the ring's current-starving devices, injected as transient noise sources sized from their operating-point transconductance, gives the free-running VCO's period jitter; the loop bandwidth from [pll_lf](pll_lf.md) turns it into the locked PLL's RMS jitter (datasheet: 50 ps typ, 100 ps max).",
  "notes": [
@@ -13,13 +13,13 @@
   {
    "name": "jitter",
    "caption": "Left: VCO period spread with the devices' thermal noise injected, against the noise-free run (numerical floor). Right: the locked PLL's absolute jitter vs. loop bandwidth for white-FM VCO noise; the star is the designed bandwidth.",
-   "title": "Free-running VCO period jitter (240.9 MHz, tt)"
+   "title": "Free-running VCO period jitter (241.0 MHz, tt)"
   }
  ],
  "metrics": [
   {
    "name": "VCO period jitter (RMS)",
-   "value": 1.9860436441510434,
+   "value": 0.6355323811609396,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "VCO cycle-to-cycle jitter (RMS)",
-   "value": 1.9705882955594476,
+   "value": 0.6246614428916253,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -41,7 +41,7 @@
   },
   {
    "name": "simulation floor (noise off)",
-   "value": 0.0028478376441637334,
+   "value": 0.000977709378322036,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -52,11 +52,11 @@
   },
   {
    "name": "PLL absolute jitter (RMS), VCO noise",
-   "value": 4.729890985100524,
+   "value": 1.5252908620051386,
    "unit": "ps",
    "lo": null,
    "hi": 50,
-   "cond": "loop bandwidth 1.69 MHz",
+   "cond": "loop bandwidth 1.66 MHz",
    "ok": true,
    "fmt": "{:.1f}",
    "note": ""

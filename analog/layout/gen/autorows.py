@@ -61,14 +61,19 @@ def mosfets(path, cell):
     return out
 
 
-def make_devs(b, dv, nfmax=8.0, rail=None, gate=None, xmin=None):
-    """List of rows.py Devs for netlist device dv (one, or k parallel ones for a wide pass device)."""
+def make_devs(b, dv, nfmax=8.0, rail=None, gate=None, xmin=None, compact=False):
+    """List of rows.py Devs for netlist device dv (one, or k parallel ones for a wide pass device).
+    compact: the fewest fingers (each <= nfmax tall) whatever the multiplier: a rail device folds into
+    ceil(W*m / nfmax) fingers, a pass device becomes that many parallel single fingers (short wiring: the
+    VCO's ring nodes)."""
     rail_ = rail or ('VDD' if dv['kind'] == 'p' else 'VSS')
     wt = dv['W'] * dv['m']
-    if dv['s'] != rail_ and dv['d'] != rail_ and wt > nfmax + 1e-9:
-        k = int(-(-wt // nfmax))
+    k = max(1, int(-(-wt // nfmax)))
+    if dv['s'] != rail_ and dv['d'] != rail_ and (wt > nfmax + 1e-9 or (compact and dv['m'] > 1)):
         part = dict(dv, W=wt / k, m=1)
         return [make_dev(b, part, nfmax, rail, gate, nf=1, xmin=xmin if i == 0 else None) for i in range(k)]
+    if compact and dv['m'] > 1:
+        return [make_dev(b, dict(dv, W=wt, m=1), nfmax, rail, gate, nf=k, xmin=xmin)]
     return [make_dev(b, dv, nfmax, rail, gate, xmin=xmin)]
 
 

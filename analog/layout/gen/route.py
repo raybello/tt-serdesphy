@@ -214,7 +214,9 @@ class Router:
         for k, L in enumerate(LAYERS):
             o, f = self.S.split(L, own, wbox)
             owncell[k] = self.raster(o, win)
-            ownpad[k] = self.raster(o.merged().sized(-int(round(0.25 / DBU))), win)
+            # (0.245: a pad exactly as wide as a 0.5 um own wire, centred on it, still counts as inside: a
+            # channel track between two others at minimum spacing; tt-serdesphy change)
+            ownpad[k] = self.raster(o.merged().sized(-int(round(0.245 / DBU))), win)
             if L not in layers:
                 continue
             sp = SPACE[L]

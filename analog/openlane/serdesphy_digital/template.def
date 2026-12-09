@@ -1,0 +1,333 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN serdesphy_digital ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 320000 202000 ) ;
+PINS 81 ;
+    - uio_oe[7] + NET uio_oe[7] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 30820 201000 ) N ;
+    - uio_oe[6] + NET uio_oe[6] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 33580 201000 ) N ;
+    - uio_oe[5] + NET uio_oe[5] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 36340 201000 ) N ;
+    - uio_oe[4] + NET uio_oe[4] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 39100 201000 ) N ;
+    - uio_oe[3] + NET uio_oe[3] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 41860 201000 ) N ;
+    - uio_oe[2] + NET uio_oe[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 44620 201000 ) N ;
+    - uio_oe[1] + NET uio_oe[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 47380 201000 ) N ;
+    - uio_oe[0] + NET uio_oe[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 50140 201000 ) N ;
+    - uio_out[7] + NET uio_out[7] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 52900 201000 ) N ;
+    - uio_out[6] + NET uio_out[6] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 55660 201000 ) N ;
+    - uio_out[5] + NET uio_out[5] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 58420 201000 ) N ;
+    - uio_out[4] + NET uio_out[4] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 61180 201000 ) N ;
+    - uio_out[3] + NET uio_out[3] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 63940 201000 ) N ;
+    - uio_out[2] + NET uio_out[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 66700 201000 ) N ;
+    - uio_out[1] + NET uio_out[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 69460 201000 ) N ;
+    - uio_out[0] + NET uio_out[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 72220 201000 ) N ;
+    - uo_out[7] + NET uo_out[7] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 74980 201000 ) N ;
+    - uo_out[6] + NET uo_out[6] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 77740 201000 ) N ;
+    - uo_out[5] + NET uo_out[5] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 80500 201000 ) N ;
+    - uo_out[4] + NET uo_out[4] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 83260 201000 ) N ;
+    - uo_out[3] + NET uo_out[3] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 86020 201000 ) N ;
+    - uo_out[2] + NET uo_out[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 88780 201000 ) N ;
+    - uo_out[1] + NET uo_out[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 91540 201000 ) N ;
+    - uo_out[0] + NET uo_out[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 94300 201000 ) N ;
+    - uio_in[7] + NET uio_in[7] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 97060 201000 ) N ;
+    - uio_in[6] + NET uio_in[6] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 99820 201000 ) N ;
+    - uio_in[5] + NET uio_in[5] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 102580 201000 ) N ;
+    - uio_in[4] + NET uio_in[4] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 105340 201000 ) N ;
+    - uio_in[3] + NET uio_in[3] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 108100 201000 ) N ;
+    - uio_in[2] + NET uio_in[2] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 110860 201000 ) N ;
+    - uio_in[1] + NET uio_in[1] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 113620 201000 ) N ;
+    - uio_in[0] + NET uio_in[0] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 116380 201000 ) N ;
+    - ui_in[7] + NET ui_in[7] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 119140 201000 ) N ;
+    - ui_in[6] + NET ui_in[6] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 121900 201000 ) N ;
+    - ui_in[5] + NET ui_in[5] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 124660 201000 ) N ;
+    - ui_in[4] + NET ui_in[4] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 127420 201000 ) N ;
+    - ui_in[3] + NET ui_in[3] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 130180 201000 ) N ;
+    - ui_in[2] + NET ui_in[2] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 132940 201000 ) N ;
+    - ui_in[1] + NET ui_in[1] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 135700 201000 ) N ;
+    - ui_in[0] + NET ui_in[0] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 138460 201000 ) N ;
+    - ena + NET ena + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met4 ( -150 -1000 ) ( 150 1000 )
+        + PLACED ( 146740 201000 ) N ;
+    - clk_240m_rx + NET clk_240m_rx + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 102000 ) N ;
+    - clk_240m + NET clk_240m + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 100400 ) N ;
+    - snap[9] + NET snap[9] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 98800 ) N ;
+    - snap[8] + NET snap[8] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 97200 ) N ;
+    - snap[7] + NET snap[7] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 95600 ) N ;
+    - snap[6] + NET snap[6] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 94000 ) N ;
+    - snap[5] + NET snap[5] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 92400 ) N ;
+    - snap[4] + NET snap[4] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 90800 ) N ;
+    - snap[3] + NET snap[3] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 89200 ) N ;
+    - snap[2] + NET snap[2] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 87600 ) N ;
+    - snap[1] + NET snap[1] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 86000 ) N ;
+    - snap[0] + NET snap[0] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 84400 ) N ;
+    - rx_d + NET rx_d + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 82800 ) N ;
+    - la_out + NET la_out + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 81200 ) N ;
+    - rx_en + NET rx_en + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 79600 ) N ;
+    - rx_sd + NET rx_sd + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 78000 ) N ;
+    - dbg_en[4] + NET dbg_en[4] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 76400 ) N ;
+    - dbg_en[3] + NET dbg_en[3] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 74800 ) N ;
+    - dbg_en[2] + NET dbg_en[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 73200 ) N ;
+    - dbg_en[1] + NET dbg_en[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 71600 ) N ;
+    - dbg_en[0] + NET dbg_en[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 70000 ) N ;
+    - vext_en + NET vext_en + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 68400 ) N ;
+    - vctrl_hi + NET vctrl_hi + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 66800 ) N ;
+    - vctrl_lo + NET vctrl_lo + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 65200 ) N ;
+    - bias_en + NET bias_en + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 63600 ) N ;
+    - tx_swing[1] + NET tx_swing[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 20000 ) N ;
+    - tx_swing[0] + NET tx_swing[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 18000 ) N ;
+    - tx_d + NET tx_d + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 16000 ) N ;
+    - tx_db + NET tx_db + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 14000 ) N ;
+    - tx_en + NET tx_en + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 12000 ) N ;
+    - pll_ref + NET pll_ref + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 115000 ) N ;
+    - pll_rst_n + NET pll_rst_n + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 118000 ) N ;
+    - cp_isel[0] + NET cp_isel[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 126000 ) N ;
+    - cp_isel[1] + NET cp_isel[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 128000 ) N ;
+    - cp_isel[2] + NET cp_isel[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 130000 ) N ;
+    - pll_en + NET pll_en + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 185000 ) N ;
+    - vco_trim[0] + NET vco_trim[0] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 188000 ) N ;
+    - vco_trim[1] + NET vco_trim[1] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 190000 ) N ;
+    - vco_trim[2] + NET vco_trim[2] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 192000 ) N ;
+    - vco_trim[3] + NET vco_trim[3] + DIRECTION OUTPUT + USE SIGNAL
+      + PORT
+        + LAYER met3 ( -1000 -150 ) ( 1000 150 )
+        + PLACED ( 319000 194000 ) N ;
+END PINS
+END DESIGN

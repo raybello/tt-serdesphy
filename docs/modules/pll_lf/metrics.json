@@ -2,12 +2,12 @@
  "module": "pll_lf",
  "title": "PLL loop filter and loop dynamics (pll_lf)",
  "passed": true,
- "run": "2026-12-08 01:52",
- "elapsed_s": 205.9968180656433,
+ "run": "2026-12-09 08:48",
+ "elapsed_s": 244.85946011543274,
  "headline": "lf_bode",
  "summary": "Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capacitor) to ground, with C2 (MIM) directly on vctrl. Sized for a ~2 MHz loop bandwidth and ~60\u00b0 phase margin at the default 40 \u00b5A pump current. The loop analysis uses the *measured* filter impedance, the VCO gain from [pll_vco](pll_vco.md) and the pump currents from [pll_cp](pll_cp.md). Schematic: [`analog/xschem/pll_lf.sch`](../../analog/xschem/pll_lf.sch).",
  "notes": [
-  "### Component values (tt)\n- R \u2248 0.5 k\u03a9 (real part of Z at 50 MHz), C1 + C2 \u2248 17.3 pF at 0.9 V\n- Loop inputs: Kvco = 157 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.3, 77.8 \u00b5A (pll_cp), N = 10, f_ref = 24 MHz."
+  "### Component values (tt)\n- R \u2248 0.5 k\u03a9 (real part of Z at 50 MHz), C1 + C2 \u2248 17.3 pF at 0.9 V\n- Loop inputs: Kvco = 154 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.3, 77.8 \u00b5A (pll_cp), N = 10, f_ref = 24 MHz."
  ],
  "figures": [
   {
@@ -18,7 +18,7 @@
   {
    "name": "lf_bode",
    "caption": "Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/\u03c0.",
-   "title": "Loop gain with the measured filter (tt), Kvco 157 MHz/V, N = 10"
+   "title": "Loop gain with the measured filter (tt), Kvco 154 MHz/V, N = 10"
   },
   {
    "name": "lf_closed",
@@ -51,7 +51,7 @@
   },
   {
    "name": "crossover, code 2 (default)",
-   "value": 1.6902458483789673,
+   "value": 1.6646158742615436,
    "unit": "MHz",
    "lo": 0.5,
    "hi": 2.4,
@@ -62,7 +62,7 @@
   },
   {
    "name": "phase margin, code 2",
-   "value": 61.10075221406595,
+   "value": 61.00088508922319,
    "unit": "\u00b0",
    "lo": 50,
    "hi": null,
@@ -73,7 +73,7 @@
   },
   {
    "name": "closed-loop \u22123 dB bandwidth, code 2",
-   "value": 2.66072506,
+   "value": 2.51188643,
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -84,7 +84,7 @@
   },
   {
    "name": "phase margin, code 0",
-   "value": 42.36955987584889,
+   "value": 42.07868826057856,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
@@ -95,29 +95,29 @@
   },
   {
    "name": "phase margin, code 1",
-   "value": 53.6709915375491,
+   "value": 53.40970370000737,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
-   "cond": "tt, fc 0.95 MHz",
+   "cond": "tt, fc 0.93 MHz",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "phase margin, code 3",
-   "value": 60.545186277357445,
+   "value": 60.664142793000124,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
-   "cond": "tt, fc 3.11 MHz",
+   "cond": "tt, fc 3.06 MHz",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "crossover, code 3 (fastest)",
-   "value": 3.107373830518355,
+   "value": 3.0605231541765043,
    "unit": "MHz",
    "lo": null,
    "hi": 4.0,
@@ -128,7 +128,7 @@
   },
   {
    "name": "worst phase margin, code 2, filter corners \u00d7 Kvco \u00b130 % \u00d7 I_cp (bias \u00d70.6 \u2026 \u00d71.4)",
-   "value": 50.54161807358042,
+   "value": 50.26198255976368,
    "unit": "\u00b0",
    "lo": 45,
    "hi": null,
@@ -139,7 +139,7 @@
   },
   {
    "name": "crossover range, code 2, same set",
-   "value": "0.82 \u2026 2.88",
+   "value": "0.81 \u2026 2.84",
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -150,7 +150,7 @@
   },
   {
    "name": "max crossover, code 2, same set",
-   "value": 2.8822088829958714,
+   "value": 2.838478964398319,
    "unit": "MHz",
    "lo": null,
    "hi": 4.0,

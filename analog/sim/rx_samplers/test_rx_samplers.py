@@ -21,7 +21,7 @@ T0 = 10 * T                       # the measured cycle starts here (ph0 rising)
 TAP_RISE = {0: 0, 1: 6, 2: 2, 3: 8, 4: 4}         # tenths of T
 INVERTED = [False, True, False, True, False, True, False, True, False, True]
 TAP_OF = [0, 1, 2, 3, 4, 0, 1, 2, 3, 4]
-CORNERS = [sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)]
+CORNERS = [sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)] if not sk.PEX else [sk.NOMINAL]   # (extracted: ~10x slower)
 
 
 def deck(corner, td):

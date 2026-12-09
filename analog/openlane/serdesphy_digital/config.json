@@ -1,0 +1,87 @@
+{
+  "//": "LibreLane (v3) config of the digital macro (src/digital/serdesphy_digital.v). Die from the tile floorplan (analog/layout/floorplan.json); TT pins on the N edge in the TT template's order, the analog interface on the E edge (pin_order.cfg). met4 max (the tile owns met5); PDN met4 stripes become tile power pins.  Input ports get antenna diodes (DIODE_ON_PORTS): the tile routes to them run hundreds of um. Timing repair targets tt and ff (RSZ_CORNERS): 240 MHz in sky130 hd does not close at ss 100 C 1.60 V; that corner is reported.",
+  "DESIGN_NAME": "serdesphy_digital",
+  "VERILOG_FILES": [
+    "dir::../../../src/digital/common/serdesphy_debug_mux.v",
+    "dir::../../../src/digital/common/serdesphy_reset_synchronizer.v",
+    "dir::../../../src/digital/csr/serdesphy_csr_top.v",
+    "dir::../../../src/digital/csr/serdesphy_i2c_slave.v",
+    "dir::../../../src/digital/csr/serdesphy_registerInterface.v",
+    "dir::../../../src/digital/csr/serdesphy_serialInterface.v",
+    "dir::../../../src/digital/pll/serdesphy_pll_ctrl.v",
+    "dir::../../../src/digital/por/serdesphy_por.v",
+    "dir::../../../src/digital/rx/serdesphy_deserializer_if.v",
+    "dir::../../../src/digital/rx/serdesphy_manchester_decoder.v",
+    "dir::../../../src/digital/rx/serdesphy_prbs_checker.v",
+    "dir::../../../src/digital/rx/serdesphy_rx_fifo.v",
+    "dir::../../../src/digital/rx/serdesphy_rx_top.v",
+    "dir::../../../src/digital/rx/serdesphy_cdr_picker.v",
+    "dir::../../../src/digital/rx/serdesphy_snap_retime.v",
+    "dir::../../../src/digital/pll/serdesphy_pll_lockdet.v",
+    "dir::../../../src/digital/rx/serdesphy_word_disassembler.v",
+    "dir::../../../src/digital/tx/serdesphy_manchester_encoder.v",
+    "dir::../../../src/digital/tx/serdesphy_prbs_generator.v",
+    "dir::../../../src/digital/tx/serdesphy_serializer_if.v",
+    "dir::../../../src/digital/tx/serdesphy_tx_data_mux.v",
+    "dir::../../../src/digital/tx/serdesphy_tx_fifo.v",
+    "dir::../../../src/digital/tx/serdesphy_tx_top.v",
+    "dir::../../../src/digital/tx/serdesphy_word_assembler.v",
+    "dir::../../../src/digital/serdesphy_pcs.v",
+    "dir::../../../src/serdesphy_top.v",
+    "dir::../../../src/digital/serdesphy_digital.v"
+  ],
+  "VERILOG_INCLUDE_DIRS": [
+    "dir::../../../src/digital/csr"
+  ],
+  "VERILOG_DEFINES": [
+    "SYNTHESIS"
+  ],
+  "CLOCK_PORT": [
+    "ui_in[0]",
+    "clk_240m",
+    "clk_240m_rx"
+  ],
+  "CLOCK_PERIOD": 4.16,
+  "PNR_SDC_FILE": "dir::serdesphy_digital.sdc",
+  "SIGNOFF_SDC_FILE": "dir::serdesphy_digital.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [
+    0,
+    0,
+    320,
+    202
+  ],
+  "PL_TARGET_DENSITY_PCT": 68,
+  "FP_IO_HLENGTH": 2,
+  "FP_IO_VLENGTH": 2,
+  "RT_MAX_LAYER": "met4",
+  "FP_PDN_MULTILAYER": false,
+  "FP_PDN_VWIDTH": 1.6,
+  "FP_PDN_VPITCH": 40,
+  "FP_PDN_VOFFSET": 10,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_ALLOW_CONGESTION": true,
+  "RUN_KLAYOUT_XOR": false,
+  "RUN_KLAYOUT_DRC": false,
+  "DECAP_CELL": [
+    "sky130_fd_sc_hd__decap_3",
+    "sky130_fd_sc_hd__decap_4",
+    "sky130_fd_sc_hd__decap_6",
+    "sky130_fd_sc_hd__decap_8",
+    "sky130_ef_sc_hd__decap_12"
+  ],
+  "FP_DEF_TEMPLATE": "dir::template.def",
+  "LINTER_INCLUDE_PDK_MODELS": true,
+  "RSZ_CORNERS": [
+    "nom_tt_025C_1v80",
+    "nom_ff_n40C_1v95"
+  ],
+  "SYNTH_STRATEGY": "AREA 2",
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 0.4,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.3,
+  "DIODE_ON_PORTS": "in",
+  "MAX_TRANSITION_CONSTRAINT": 1.0
+}

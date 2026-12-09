@@ -38,6 +38,12 @@ MODELS = f'.lib {PDK}/libs.tech/combined/sky130.lib.spice {{corner}}'
 STDCELLS = f'.include {PDK}/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice'
 STDCELLS += f'\n.include {os.path.join(ANA, "xschem", "tcells.spice")}'   # tc_* gates as transistors
 WORKERS = int(os.environ.get('SIM_WORKERS', os.cpu_count() or 4))
+# PEX mode (tools/regress --pex): every block with an extracted netlist (analog/layout/pex/<cell>.spice, from
+# layout/pex.sh) is simulated as extracted, R + C, in place of its schematic. SIMKIT_PEX=all, or a comma list.
+_pex = os.environ.get('SIMKIT_PEX', '')
+PEX_DIR = os.path.join(ANA, 'layout', 'pex')
+PEX = (None if not _pex else
+       {f[:-6] for f in os.listdir(PEX_DIR) if f.endswith('.spice')} if _pex == 'all' else set(_pex.split(',')))
 
 # --- PVT (plan D8). Corner = (process, temp C, VDD V)
 PROCESSES = ['tt', 'ss', 'ff', 'sf', 'fs']
@@ -49,6 +55,9 @@ NOMINAL = ('tt', 27, 1.80)
 IREF_RANGE = (0.6, 1.4)
 # full grid for range-type specs; 'edges' = every process at the temp/supply extremes that matter
 PVT_FULL = [(p, t, v) for p in PROCESSES for t in TEMPS for v in SUPPLIES]
+# corner set for the extracted-layout re-runs (tools/regress --pex replaces PVT_FULL / PVT_EDGES with it):
+# nominal and the four extremes of process x temperature x supply
+PVT_PEX = [NOMINAL, ('ss', 85, 1.62), ('ss', -40, 1.62), ('ff', -40, 1.98), ('ff', 85, 1.98)]
 PVT_EDGES = [NOMINAL] + [(p, t, v) for p in PROCESSES for (t, v) in ((-40, 1.98), (85, 1.62), (27, 1.80))
                          if (p, t, v) != NOMINAL]
 
@@ -85,12 +94,31 @@ def netlist(cell, params=None):
         top = [b for b in blocks if re.match(rf'^\**\.subckt {cell} ', b)]
         kids = [b for b in blocks if b not in top]
         s = '\n\n'.join(re.sub(r'^\**\.(subckt|ends)', r'.\1', b, flags=re.M) for b in top + kids)
+        if PEX:
+            s = pex_swap(s)
         _netlist_cache[cell] = s
     s = _netlist_cache[cell]
     if params:
         extra = ' '.join(f'{k}={v}' for k, v in params.items())
         s = re.sub(rf'^(\.subckt {cell} [^\n]*)', rf'\1 {extra}', s, count=1, flags=re.M)
     return s + '\n'
+
+
+def pex_swap(s):
+    """Replace each .subckt ... .ends of a block in PEX with its extracted netlist (same name, port order).
+    The swapped blocks are listed in PEX_USED."""
+    for b in sorted(PEX):
+        pat = re.compile(rf'^\.subckt\s+{re.escape(b)}\s.*?^\.ends\b[^\n]*\n?', re.S | re.M | re.I)
+        if not pat.search(s):
+            continue
+        txt = open(os.path.join(PEX_DIR, b + '.spice')).read()
+        body = re.search(rf'^\.subckt\s+{re.escape(b)}\s.*?^\.ends\b[^\n]*', txt, re.S | re.M | re.I).group(0)
+        s = pat.sub(lambda _: body + '\n', s, count=1)
+        PEX_USED.add(b)
+    return s
+
+
+PEX_USED = set()
 
 
 def ports(cell):

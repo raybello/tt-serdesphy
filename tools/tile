@@ -1,0 +1,16 @@
+#!/bin/bash
+# Build and check the Tiny Tapeout tile (inside the tools image):
+#   tools/tile              place + route (analog/layout/gen/tile.py), check (DRC, antenna, LVS, TT pin rules:
+#                           analog/layout/check_tile.sh), export gds/ + lef/ (analog/layout/export_tt.sh)
+#   tools/tile check        check the routed tile only
+#   tools/tile macro        harden the digital macro first (LibreLane, analog/openlane/serdesphy_digital), export
+#                           its views to macros/serdesphy_digital/, then build the tile
+# The block layouts must exist (tools/layout).
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO/analog"
+case "${1:-}" in
+  check) exec ../tools/osic bash layout/check_tile.sh ;;
+  macro) ../tools/osic bash -c "cd openlane/serdesphy_digital && python3 mkdef.py && librelane --manual-pdk --run-tag run --overwrite config.json" || true
+         ../tools/osic bash openlane/serdesphy_digital/export.sh || exit 1 ;;
+esac
+../tools/osic bash -c "klayout -b -r layout/gen/tile.py && bash layout/check_tile.sh && bash layout/export_tt.sh"

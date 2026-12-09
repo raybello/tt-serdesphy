@@ -76,7 +76,9 @@ N 2190 -150 2190 -75 {}
 N 2190 -75 2190 0 {}
 N 2120 30 2120 0 {}
 N 2120 0 2190 0 {}
-N 2250 -75 2400 -75 {}
+N 2350 -45 2350 -75 {}
+N 2250 -75 2350 -75 {}
+N 2350 -75 2400 -75 {}
 N 2400 -75 2590 -75 {}
 N 2400 -75 2400 260 {}
 N 2400 340 2400 380 {}
@@ -93,7 +95,9 @@ N 2590 -150 2590 -75 {}
 N 2590 -75 2590 0 {}
 N 2520 -270 2520 -240 {}
 N 2520 -240 2590 -240 {}
-N 2650 -75 2800 -75 {}
+N 2750 -45 2750 -75 {}
+N 2650 -75 2750 -75 {}
+N 2750 -75 2800 -75 {}
 N 2800 -75 2990 -75 {}
 N 2800 -75 2800 260 {}
 N 2800 340 2800 380 {}
@@ -109,7 +113,9 @@ N 2990 -150 2990 -75 {}
 N 2990 -75 2990 0 {}
 N 2920 30 2920 0 {}
 N 2920 0 2990 0 {}
-N 3050 -75 3200 -75 {}
+N 3150 -45 3150 -75 {}
+N 3050 -75 3150 -75 {}
+N 3150 -75 3200 -75 {}
 N 3200 -75 3390 -75 {}
 N 3200 -75 3200 260 {}
 N 3200 340 3200 380 {}
@@ -126,7 +132,9 @@ N 3390 -150 3390 -75 {}
 N 3390 -75 3390 0 {}
 N 3320 -270 3320 -240 {}
 N 3320 -240 3390 -240 {}
-N 3450 -75 3600 -75 {}
+N 3550 -45 3550 -75 {}
+N 3450 -75 3550 -75 {}
+N 3550 -75 3600 -75 {}
 N 3600 -75 3790 -75 {}
 N 3600 -75 3600 260 {}
 N 3600 340 3600 380 {}
@@ -142,7 +150,9 @@ N 3790 -150 3790 -75 {}
 N 3790 -75 3790 0 {}
 N 3720 30 3720 0 {}
 N 3720 0 3790 0 {}
-N 3850 -75 4000 -75 {}
+N 3950 -45 3950 -75 {}
+N 3850 -75 3950 -75 {}
+N 3950 -75 4000 -75 {}
 N 4000 -75 4000 260 {}
 N 4000 340 4000 380 {}
 N 4000 460 4000 480 {}
@@ -244,9 +254,9 @@ N 400 500 600 500 {}
 N 600 500 800 500 {}
 N 800 500 1000 500 {}
 N 1000 500 1100 500 {}
-C {devices/iopin.sym} -400 -400 0 1 {name=p67
+C {devices/iopin.sym} -400 -400 0 1 {name=p72
 lab=VDD}
-C {devices/iopin.sym} -400 500 0 1 {name=p68
+C {devices/iopin.sym} -400 500 0 1 {name=p73
 lab=VSS}
 C {devices/iopin.sym} -400 290 0 1 {name=p3
 lab=iref}
@@ -262,15 +272,15 @@ C {devices/iopin.sym} -400 -160 0 1 {name=p11
 lab=trim2}
 C {devices/iopin.sym} -400 -200 0 1 {name=p13
 lab=trim3}
-C {devices/iopin.sym} 4150 480 0 0 {name=p65
+C {devices/iopin.sym} 4150 480 0 0 {name=p70
 lab=ph0}
-C {devices/iopin.sym} 4150 640 0 0 {name=p35
+C {devices/iopin.sym} 4150 640 0 0 {name=p36
 lab=ph1}
-C {devices/iopin.sym} 4150 600 0 0 {name=p42
+C {devices/iopin.sym} 4150 600 0 0 {name=p44
 lab=ph2}
-C {devices/iopin.sym} 4150 560 0 0 {name=p50
+C {devices/iopin.sym} 4150 560 0 0 {name=p53
 lab=ph3}
-C {devices/iopin.sym} 4150 520 0 0 {name=p57
+C {devices/iopin.sym} 4150 520 0 0 {name=p61
 lab=ph4}
 C {sky130_stdcells/inv_1.sym} -100 -300 0 0 {name=xenb
 VGND=VSS
@@ -300,7 +310,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 180 360 0 0 {name=Mb
 nf=1
-mult=8
+mult=10
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -550,7 +560,7 @@ C {devices/lab_pin.sym} 1260 240 0 0 {name=p17
 sig_type=std_logic
 lab=en}
 C {sky130_fd_pr/res_high_po_0p35.sym} 1300 450 0 1 {name=Rdeg
-L='max((50000-963)/995,0.5)'
+L='max((43000-963)/995,0.5)'
 model=res_high_po_0p35
 mult=1
 spiceprefix=X}
@@ -668,7 +678,7 @@ sig_type=std_logic
 lab=VSS}
 C {sky130_fd_pr/pfet3_01v8.sym} 2230 -300 0 0 {name=Mh0
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -685,7 +695,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet3_01v8.sym} 2230 -150 0 0 {name=Mip0
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -702,7 +712,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 2230 0 0 0 {name=Min0
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -719,7 +729,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 2230 120 0 0 {name=Mf0
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -769,6 +779,12 @@ lab=enb}
 C {devices/lab_pin.sym} 2120 90 0 1 {name=p33
 sig_type=std_logic
 lab=VSS}
+C {devices/capa.sym} 2350 -15 0 0 {name=Cw0
+value=22f
+m=1}
+C {devices/lab_pin.sym} 2350 15 0 1 {name=p34
+sig_type=std_logic
+lab=VSS}
 C {sky130_stdcells/inv_1.sym} 2400 300 1 0 {name=xt1
 VGND=VSS
 VNB=VSS
@@ -781,12 +797,12 @@ VNB=VSS
 VPB=VDD
 VPWR=VDD
 prefix=tc_}
-C {devices/lab_pin.sym} 2400 380 0 1 {name=p34
+C {devices/lab_pin.sym} 2400 380 0 1 {name=p35
 sig_type=std_logic
 lab=nb1}
 C {sky130_fd_pr/pfet3_01v8.sym} 2630 -300 0 0 {name=Mh1
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -803,7 +819,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet3_01v8.sym} 2630 -150 0 0 {name=Mip1
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -820,7 +836,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 2630 0 0 0 {name=Min1
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -837,7 +853,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 2630 120 0 0 {name=Mf1
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -852,16 +868,16 @@ L=0.5
 W=1
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 2650 -180 0 0 {name=p36
+C {devices/lab_pin.sym} 2650 -180 0 0 {name=p37
 sig_type=std_logic
 lab=h1}
-C {devices/lab_pin.sym} 2650 90 0 0 {name=p37
+C {devices/lab_pin.sym} 2650 90 0 0 {name=p38
 sig_type=std_logic
 lab=f1}
-C {devices/lab_pin.sym} 2650 150 0 1 {name=p38
+C {devices/lab_pin.sym} 2650 150 0 1 {name=p39
 sig_type=std_logic
 lab=VSS}
-C {devices/lab_pin.sym} 2590 -75 0 0 {name=p39
+C {devices/lab_pin.sym} 2590 -75 0 0 {name=p40
 sig_type=std_logic
 lab=n1}
 C {sky130_fd_pr/pfet3_01v8.sym} 2500 -300 0 0 {name=Mk1
@@ -881,9 +897,15 @@ L=0.15
 W=0.42
 model=pfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 2480 -300 0 0 {name=p40
+C {devices/lab_pin.sym} 2480 -300 0 0 {name=p41
 sig_type=std_logic
 lab=en}
+C {devices/capa.sym} 2750 -15 0 0 {name=Cw1
+value=22f
+m=1}
+C {devices/lab_pin.sym} 2750 15 0 1 {name=p42
+sig_type=std_logic
+lab=VSS}
 C {sky130_stdcells/inv_1.sym} 2800 300 1 0 {name=xt2
 VGND=VSS
 VNB=VSS
@@ -896,12 +918,12 @@ VNB=VSS
 VPB=VDD
 VPWR=VDD
 prefix=tc_}
-C {devices/lab_pin.sym} 2800 380 0 1 {name=p41
+C {devices/lab_pin.sym} 2800 380 0 1 {name=p43
 sig_type=std_logic
 lab=nb2}
 C {sky130_fd_pr/pfet3_01v8.sym} 3030 -300 0 0 {name=Mh2
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -918,7 +940,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet3_01v8.sym} 3030 -150 0 0 {name=Mip2
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -935,7 +957,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3030 0 0 0 {name=Min2
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -952,7 +974,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3030 120 0 0 {name=Mf2
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -967,16 +989,16 @@ L=0.5
 W=1
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 3050 -180 0 0 {name=p43
+C {devices/lab_pin.sym} 3050 -180 0 0 {name=p45
 sig_type=std_logic
 lab=h2}
-C {devices/lab_pin.sym} 3050 90 0 0 {name=p44
+C {devices/lab_pin.sym} 3050 90 0 0 {name=p46
 sig_type=std_logic
 lab=f2}
-C {devices/lab_pin.sym} 3050 150 0 1 {name=p45
+C {devices/lab_pin.sym} 3050 150 0 1 {name=p47
 sig_type=std_logic
 lab=VSS}
-C {devices/lab_pin.sym} 2990 -75 0 0 {name=p46
+C {devices/lab_pin.sym} 2990 -75 0 0 {name=p48
 sig_type=std_logic
 lab=n2}
 C {sky130_fd_pr/nfet3_01v8.sym} 2900 60 0 0 {name=Mk2
@@ -996,10 +1018,16 @@ L=0.15
 W=0.42
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 2880 60 0 0 {name=p47
+C {devices/lab_pin.sym} 2880 60 0 0 {name=p49
 sig_type=std_logic
 lab=enb}
-C {devices/lab_pin.sym} 2920 90 0 1 {name=p48
+C {devices/lab_pin.sym} 2920 90 0 1 {name=p50
+sig_type=std_logic
+lab=VSS}
+C {devices/capa.sym} 3150 -15 0 0 {name=Cw2
+value=22f
+m=1}
+C {devices/lab_pin.sym} 3150 15 0 1 {name=p51
 sig_type=std_logic
 lab=VSS}
 C {sky130_stdcells/inv_1.sym} 3200 300 1 0 {name=xt3
@@ -1014,12 +1042,12 @@ VNB=VSS
 VPB=VDD
 VPWR=VDD
 prefix=tc_}
-C {devices/lab_pin.sym} 3200 380 0 1 {name=p49
+C {devices/lab_pin.sym} 3200 380 0 1 {name=p52
 sig_type=std_logic
 lab=nb3}
 C {sky130_fd_pr/pfet3_01v8.sym} 3430 -300 0 0 {name=Mh3
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1036,7 +1064,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet3_01v8.sym} 3430 -150 0 0 {name=Mip3
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1053,7 +1081,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3430 0 0 0 {name=Min3
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1070,7 +1098,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3430 120 0 0 {name=Mf3
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1085,16 +1113,16 @@ L=0.5
 W=1
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 3450 -180 0 0 {name=p51
+C {devices/lab_pin.sym} 3450 -180 0 0 {name=p54
 sig_type=std_logic
 lab=h3}
-C {devices/lab_pin.sym} 3450 90 0 0 {name=p52
+C {devices/lab_pin.sym} 3450 90 0 0 {name=p55
 sig_type=std_logic
 lab=f3}
-C {devices/lab_pin.sym} 3450 150 0 1 {name=p53
+C {devices/lab_pin.sym} 3450 150 0 1 {name=p56
 sig_type=std_logic
 lab=VSS}
-C {devices/lab_pin.sym} 3390 -75 0 0 {name=p54
+C {devices/lab_pin.sym} 3390 -75 0 0 {name=p57
 sig_type=std_logic
 lab=n3}
 C {sky130_fd_pr/pfet3_01v8.sym} 3300 -300 0 0 {name=Mk3
@@ -1114,9 +1142,15 @@ L=0.15
 W=0.42
 model=pfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 3280 -300 0 0 {name=p55
+C {devices/lab_pin.sym} 3280 -300 0 0 {name=p58
 sig_type=std_logic
 lab=en}
+C {devices/capa.sym} 3550 -15 0 0 {name=Cw3
+value=22f
+m=1}
+C {devices/lab_pin.sym} 3550 15 0 1 {name=p59
+sig_type=std_logic
+lab=VSS}
 C {sky130_stdcells/inv_1.sym} 3600 300 1 0 {name=xt4
 VGND=VSS
 VNB=VSS
@@ -1129,12 +1163,12 @@ VNB=VSS
 VPB=VDD
 VPWR=VDD
 prefix=tc_}
-C {devices/lab_pin.sym} 3600 380 0 1 {name=p56
+C {devices/lab_pin.sym} 3600 380 0 1 {name=p60
 sig_type=std_logic
 lab=nb4}
 C {sky130_fd_pr/pfet3_01v8.sym} 3830 -300 0 0 {name=Mh4
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1151,7 +1185,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet3_01v8.sym} 3830 -150 0 0 {name=Mip4
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1168,7 +1202,7 @@ model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3830 0 0 0 {name=Min4
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1185,7 +1219,7 @@ model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet3_01v8.sym} 3830 120 0 0 {name=Mf4
 nf=1
-mult=1
+mult=8
 ad="'int((nf+1)/2) * W/nf * 0.29'"
 pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
 as="'int((nf+2)/2) * W/nf * 0.29'"
@@ -1200,16 +1234,16 @@ L=0.5
 W=1
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 3850 -180 0 0 {name=p58
+C {devices/lab_pin.sym} 3850 -180 0 0 {name=p62
 sig_type=std_logic
 lab=h4}
-C {devices/lab_pin.sym} 3850 90 0 0 {name=p59
+C {devices/lab_pin.sym} 3850 90 0 0 {name=p63
 sig_type=std_logic
 lab=f4}
-C {devices/lab_pin.sym} 3850 150 0 1 {name=p60
+C {devices/lab_pin.sym} 3850 150 0 1 {name=p64
 sig_type=std_logic
 lab=VSS}
-C {devices/lab_pin.sym} 3790 -75 0 0 {name=p61
+C {devices/lab_pin.sym} 3790 -75 0 0 {name=p65
 sig_type=std_logic
 lab=n4}
 C {sky130_fd_pr/nfet3_01v8.sym} 3700 60 0 0 {name=Mk4
@@ -1229,10 +1263,16 @@ L=0.15
 W=0.42
 model=nfet_01v8
 spiceprefix=X}
-C {devices/lab_pin.sym} 3680 60 0 0 {name=p62
+C {devices/lab_pin.sym} 3680 60 0 0 {name=p66
 sig_type=std_logic
 lab=enb}
-C {devices/lab_pin.sym} 3720 90 0 1 {name=p63
+C {devices/lab_pin.sym} 3720 90 0 1 {name=p67
+sig_type=std_logic
+lab=VSS}
+C {devices/capa.sym} 3950 -15 0 0 {name=Cw4
+value=22f
+m=1}
+C {devices/lab_pin.sym} 3950 15 0 1 {name=p68
 sig_type=std_logic
 lab=VSS}
 C {sky130_stdcells/inv_1.sym} 4000 300 1 0 {name=xt0
@@ -1247,9 +1287,9 @@ VNB=VSS
 VPB=VDD
 VPWR=VDD
 prefix=tc_}
-C {devices/lab_pin.sym} 4000 380 0 1 {name=p64
+C {devices/lab_pin.sym} 4000 380 0 1 {name=p69
 sig_type=std_logic
 lab=nb0}
-C {devices/lab_pin.sym} -60 430 0 0 {name=p66
+C {devices/lab_pin.sym} -60 430 0 0 {name=p71
 sig_type=std_logic
 lab=iref}

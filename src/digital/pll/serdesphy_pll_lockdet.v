@@ -1,0 +1,82 @@
+/*
+ * SerDes PHY PLL lock detector (synthesizable; part of the digital macro)
+ *
+ * A frequency window on the PLL output, the metric the behavioral PLL model used: the 240 MHz edges are
+ * counted over 32 reference cycles (320 expected at 10x); |error| <= 6 edges (+-1.875 %) in 2 windows in a
+ * row locks, 2 bad windows in a row unlock.
+ *
+ * Clock crossing: the reference domain toggles window_tog every 32 cycles; the 240 MHz domain
+ * synchronises it, and on each toggle stores the count of the window just ended (hold) and toggles
+ * done_tog. The reference domain synchronises done_tog and reads hold, which then has been stable for a
+ * whole window.
+ */
+`default_nettype none
+
+module serdesphy_pll_lockdet (
+    input  wire clk_ref_24m,
+    input  wire clk_240m,
+    input  wire rst_n,
+    input  wire enable,          // PLL enabled and not bypassed
+    output reg  pll_lock
+);
+    localparam integer FREQ_WINDOW         = 32;
+    localparam integer FREQ_EXPECTED       = 320;
+    localparam integer FREQ_LOCK_TOLERANCE = 6;
+    localparam integer LOCK_WINDOWS        = 2;
+
+    // ---- reference domain: the window
+    reg [4:0] ref_cnt;
+    reg       window_tog;
+    always @(posedge clk_ref_24m or negedge rst_n)
+        if (!rst_n)                          begin ref_cnt <= 5'd0; window_tog <= 1'b0; end
+        else if (!enable)                    begin ref_cnt <= 5'd0; end
+        else if (ref_cnt == FREQ_WINDOW - 1) begin ref_cnt <= 5'd0; window_tog <= ~window_tog; end
+        else                                 ref_cnt <= ref_cnt + 5'd1;
+
+    // ---- 240 MHz domain: count edges, store at each window boundary
+    reg [2:0]  wt_sync;
+    reg [9:0]  cnt, hold;
+    reg        done_tog;
+    always @(posedge clk_240m or negedge rst_n)
+        if (!rst_n) begin
+            wt_sync <= 3'd0; cnt <= 10'd0; hold <= 10'd0; done_tog <= 1'b0;
+        end else begin
+            wt_sync <= {wt_sync[1:0], window_tog};
+            if (wt_sync[2] != wt_sync[1]) begin
+                hold     <= cnt;
+                cnt      <= 10'd1;
+                done_tog <= ~done_tog;
+            end else if (cnt != 10'h3ff)
+                cnt <= cnt + 10'd1;
+        end
+
+    // ---- reference domain: judge each window
+    reg [2:0] dt_sync;
+    reg       first;                       // the first window after enable is partial: skip it
+    reg [1:0] good, bad;
+    wire signed [10:0] err = $signed(11'd320) - $signed({1'b0, hold});
+    wire in_win = (err <= FREQ_LOCK_TOLERANCE) && (err >= -FREQ_LOCK_TOLERANCE);
+    always @(posedge clk_ref_24m or negedge rst_n)
+        if (!rst_n) begin
+            dt_sync <= 3'd0; first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0;
+        end else begin
+            dt_sync <= {dt_sync[1:0], done_tog};
+            if (!enable) begin
+                first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0;
+            end else if (dt_sync[2] != dt_sync[1]) begin
+                if (first)
+                    first <= 1'b0;
+                else if (in_win) begin
+                    bad <= 2'd0;
+                    if (good < LOCK_WINDOWS) good <= good + 2'd1;
+                    if (good >= LOCK_WINDOWS - 1) pll_lock <= 1'b1;
+                end else begin
+                    good <= 2'd0;
+                    if (bad < LOCK_WINDOWS) bad <= bad + 2'd1;
+                    if (bad >= LOCK_WINDOWS - 1) pll_lock <= 1'b0;
+                end
+            end
+        end
+endmodule
+
+`default_nettype wire

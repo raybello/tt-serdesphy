@@ -98,6 +98,14 @@ def make():
     b.via('via2', box(col.left, st.bottom, col.right, st.top), enc=(0.04, 0.085))
     b.via('via3', box(col.left, st.bottom, col.right, st.top), enc=(0.065, 0.065))
     b.pin('m4', box(st.right - 0.6, st.bottom, st.right, st.top), 'vctrl')
+    # a second VSS pin, clear of the MIM: a met2 pad hanging below the ring's south side (west end), for
+    # an assembly's router (the plate pin can only be reached on met3, inside the plate's halo)
+    pad = box(outer.left + 1.0, outer.bottom, outer.left + 3.0, outer.bottom + GRW)
+    b.rect('m1', pad)
+    b.via('via1', pad, enc=(0.085, 0.055))
+    mp = box(pad.left, outer.bottom - 1.2, pad.right, pad.top)
+    b.rect('m2', mp)
+    b.pin('m2', box(mp.left, mp.bottom, mp.right, mp.bottom + 0.8), 'VSS')
     bb = b.cell.dbbox()
     print(f'pll_lf: C1 {ROWS} x {NF} fingers W {UW} L {UL}; C2 {side} um square; R1 {r.lseg} um; '
           f'block {bb.width():.2f} x {bb.height():.2f} um')
