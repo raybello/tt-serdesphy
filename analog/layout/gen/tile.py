@@ -140,7 +140,30 @@ def main():
         for n, v in cp.items():
             if n in nm:
                 pins.setdefault(nm[n], []).extend((L, [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]) for L, r in v)
-        R.add_cell_inst(part.cell, pya.DCplxTrans(1, 0, False, dx, dy).to_itrans(DBU), pins, blk['inst'])
+        solid = None
+        if blk.get('macro'):
+            # a LibreLane block (edge pins, wiring right behind them): solid on met1-3 to the router, each edge
+            # signal pin continued 0.8 um outward at its own height, the router lands there (met4: its supplies)
+            x0, y0, x1, y1 = bb.left + dx, bb.bottom + dy, bb.right + dx, bb.top + dy
+            solid = {L: pya.Box(int(x0 / DBU), int(y0 / DBU), int(x1 / DBU), int(y1 / DBU)) for L in ('m1', 'm2', 'm3')}
+            for n, v in list(pins.items()):
+                if n in ('VDD', 'VSS'):
+                    continue
+                ext = []
+                for L, r in v:
+                    xc, yc = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+                    if xc - x0 < 2.5:
+                        e = box(x0 - 0.8, yc - 0.15, x0 + 0.1, yc + 0.15)
+                    elif x1 - xc < 2.5:
+                        e = box(x1 - 0.1, yc - 0.15, x1 + 0.8, yc + 0.15)
+                    elif yc - y0 < 2.5:
+                        e = box(xc - 0.15, y0 - 0.8, xc + 0.15, y0 + 0.1)
+                    else:
+                        e = box(xc - 0.15, y1 - 0.1, xc + 0.15, y1 + 0.8)
+                    b.rect(L, e)
+                    ext.append((L, [e.left, e.bottom, e.right, e.top]))
+                pins[n] = ext
+        R.add_cell_inst(part.cell, pya.DCplxTrans(1, 0, False, dx, dy).to_itrans(DBU), pins, blk['inst'], solid=solid)
         allpins[blk['inst']] = pins
         insts[blk['inst']] = [round(v, 3) for v in (bb.left + dx, bb.bottom + dy, bb.right + dx, bb.top + dy)]
         missing = set(nm) - set(cp)

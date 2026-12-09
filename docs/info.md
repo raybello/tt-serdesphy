@@ -105,6 +105,12 @@ The digital pins are the hardened macro's (`src/digital/serdesphy_digital.v`); `
 
 All analog pins are thin-oxide (1.8 V) circuits: keep them within 0–1.8 V. Each TT analog pin path adds about 125 Ω in series (a 3.3 V-gated transmission gate and 50 Ω) and about 5 pF. That is why the receiver termination belongs on the board at the RX pins (a termination inside the chip would sit behind the path's resistance and divide the signal), and why the transmitter needs no separate back-termination: the path's series resistance is the source termination.
 
+
+### 3.2 Tile layout
+
+![Tile layout](tile.png)
+
+The tile is a Tiny Tapeout analog 4×2 (682.6 × 225.8 µm, `gds/tt_um_raybello_serdesphy_top.gds`). The hardened digital macro (320 × 202 µm) sits at the west edge with its pins straight under the digital TT pins; the analog blocks are east of it: the TX CML driver, RX amplifier and bias generator along the bottom; the PLL (phase detector, charge pump, loop filter, VCO, divider) across the top with the RX samplers next to the VCO's phase outputs; the debug mux and the VCTRL_EXT switch at the top right. The `ua[]` wires run in a strip under the macro to the analog pins at the bottom left. Two pairs of full-height VDPWR / VGND straps (east of the macro, east edge) are the supply pins; the macro's power stripes and every block's supplies are routed to them. Layout, checks and export: `tools/tile` (README §8).
 ---
 
 ## 4\. DETAILED FUNCTIONAL DESCRIPTION
