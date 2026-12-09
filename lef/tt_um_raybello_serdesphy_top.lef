@@ -380,13 +380,13 @@ MACRO tt_um_raybello_serdesphy_top
   END VDPWR
   OBS
       LAYER nwell ;
-        RECT 5.330 16.250 674.150 222.400 ;
+        RECT 5.330 16.250 674.150 223.200 ;
       LAYER li1 ;
-        RECT 5.520 16.380 673.650 221.900 ;
+        RECT 5.520 16.380 673.650 222.700 ;
       LAYER met1 ;
-        RECT 5.520 16.000 673.950 223.500 ;
+        RECT 5.520 16.000 673.950 224.300 ;
       LAYER met2 ;
-        RECT 7.000 16.000 673.950 223.500 ;
+        RECT 7.000 16.000 673.950 224.300 ;
       LAYER met3 ;
         RECT 9.265 3.110 679.700 225.300 ;
       LAYER met4 ;

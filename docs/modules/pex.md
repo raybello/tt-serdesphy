@@ -8,11 +8,11 @@ Each module test re-run with every block that has a layout simulated from its ma
 |:--|:--|:--|:--|
 | [Bias generator and distribution (serdes_bias)](pex/bias.md) | pass | 9 / 9 | `bias_gen`, `serdes_bias` |
 | [PLL VCO (pll_vco)](pex/pll_vco.md) | pass | 17 / 17 | `pll_vco` |
-| [PLL phase-frequency detector (pll_pfd)](pex/pll_pfd.md) | **FAIL** | 0 / 1 | `pll_pfd` |
-| [PLL charge pump (pll_cp)](pex/pll_cp.md) | **FAIL** | 15 / 16 | `pll_cp` |
+| [PLL charge pump (pll_cp)](pex/pll_cp.md) | pass | 16 / 16 | `pll_cp` |
 | [PLL loop filter and loop dynamics (pll_lf)](pex/pll_lf.md) | pass | 10 / 10 | `pll_lf` |
 | [PLL feedback divider ÷10 (pll_div)](pex/pll_div.md) | pass | 3 / 3 | `pll_div` |
 | [TX CML driver (tx_cml)](pex/tx_cml.md) | **FAIL** | 0 / 1 | `tx_cml` |
+| [RX limiting amplifier (rx_la)](pex/rx_la.md) | **FAIL** | 10 / 18 | `rx_la` |
 | [Analog debug multiplexer (dbg_mux)](pex/debug_mux.md) | pass | 10 / 10 | `dbg_mux` |
 
 ## Bias generator and distribution (serdes_bias)
@@ -53,12 +53,6 @@ Each module test re-run with every block that has a layout simulated from its ma
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +12.6 % | ≤ 1.00 | pass |
 
-## PLL phase-frequency detector (pll_pfd)
-
-| Metric | Schematic | Extracted | Change | Spec | |
-|:--|--:|--:|--:|:--|:-:|
-| test ran to completion | –  | n/a  |  | ≥ 1 | **FAIL** |
-
 ## PLL charge pump (pll_cp)
 
 | Metric | Schematic | Extracted | Change | Spec | |
@@ -77,13 +71,13 @@ Each module test re-run with every block that has a layout simulated from its ma
 | I_up at 0.9 V, code 3 | 77.8 µA | 77.6 µA | -0.3 % | 72.0 … 88.0 | pass |
 | I_dn at 0.9 V, code 3 | 79.7 µA | 79.8 µA | +0.0 % | 72.0 … 88.0 | pass |
 | compliance (both within ±10 %), code 3 | 0.24 … 1.50 V | 0.24 … 1.50 V |  |  |  |
-| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.84 % | +6.3 % | ≤ 5.00 | pass |
-| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.62 % | -15.7 % | ≤ 10.00 | pass |
+| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.84 % | +6.4 % | ≤ 5.00 | pass |
+| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.62 % | -15.6 % | ≤ 10.00 | pass |
 | current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.2 µA |  |  |  |
 | min current over PVT, code 2 | 38.5 µA | 38.5 µA | -0.1 % | ≥ 36.0 | pass |
 | max current over PVT, code 2 | 40.2 µA | 40.2 µA | -0.1 % | ≤ 44.0 | pass |
-| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | -17.6 % | ≤ 50.00 | pass |
-| static phase offset from CP (max \|·\|) | 18.4 ps | 70.1 ps | +281.2 % | ≤ 50.0 | **FAIL** |
+| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | -96.9 % | ≤ 50.00 | pass |
+| static phase offset from CP (max \|·\|) | 18.4 ps | 31.7 ps | +72.5 % | ≤ 50.0 | pass |
 
 ## PLL loop filter and loop dynamics (pll_lf)
 
@@ -115,6 +109,30 @@ Each module test re-run with every block that has a layout simulated from its ma
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
 | test ran to completion | –  | n/a  |  | ≥ 1 | **FAIL** |
+
+## RX limiting amplifier (rx_la)
+
+| Metric | Schematic | Extracted | Change | Spec | |
+|:--|--:|--:|--:|:--|:-:|
+| mid-band gain (min over corners) | 37.5 dB | 34.9 dB | -6.8 % | ≥ 35.0 | **FAIL** |
+| upper −3 dB frequency (min over corners) | 434 MHz | 434 MHz | +0.0 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 5.22 MHz | 344.24 MHz | +6491.1 % | ≤ 15.00 | **FAIL** |
+| chip errors at 25 mV p-p | 0  | 3  |  | ≤ 0 | **FAIL** |
+| edge jitter p-p at 25 mV | 0.103 UI | 0.924 UI | +794.6 % | ≤ 0.200 | **FAIL** |
+| edge jitter p-p at 800 mV | 0.075 UI | 0.160 UI | +113.2 % | ≤ 0.200 | pass |
+| latency pin → out | 0.76 ns | 2.10 ns | +176.3 % |  |  |
+| supply current | 0.69 mA | 0.72 mA | +3.9 % | ≤ 3.00 | pass |
+| smallest error-free input | 5 mV p-p | 50 mV p-p | +900.0 % | ≤ 25 | **FAIL** |
+| chip errors at 25 mV, worst corner | 0  | 3  |  | ≤ 0 | **FAIL** |
+| edge jitter p-p at 25 mV, worst corner | 0.123 UI | 0.924 UI | +653.7 % | ≤ 0.250 | **FAIL** |
+| mid-band gain, iref 6 µA (bias ×0.6) | 36.0 dB | 32.3 dB | -10.1 % | ≥ 35.0 | **FAIL** |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 548 MHz | 387 MHz | -29.5 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 43.2 dB | 38.1 dB | -11.7 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 548 MHz | 548 MHz | +0.0 % | ≥ 300 | pass |
+| chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.096 UI | 0.096 UI | +0.0 % | ≤ 0.250 | pass |
+| chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.121 UI | 0.121 UI | +0.0 % | ≤ 0.250 | pass |
 
 ## Analog debug multiplexer (dbg_mux)
 

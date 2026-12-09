@@ -18,7 +18,7 @@ from lay import Block, REPO, box, write_ref     # noqa: E402
 from rows import Net, build                     # noqa: E402
 from autorows import mosfets, make_devs         # noqa: E402
 
-P_ORDER = ['XMbpd', 'XMbpt', 'XMbp1', 'XMbp2', 'XMpd', 'XMpo', 'XMsu', 'XMsud', 'XMbn3', 'XMbn4']
+P_ORDER = ['XMsu', 'XMsud', 'XMbpd', 'XMbpt', 'XMbp1', 'XMbp2', 'XMpd', 'XMpo', 'XMbn3', 'XMbn4']
 # the code / up-down switches first, next to the west control pins: their gates are tiny (W 1 / L 0.15),
 # so long control tracks would break the antenna ratio (met3 400:1); their source / drain nets (diffusion
 # both ends) may run any length

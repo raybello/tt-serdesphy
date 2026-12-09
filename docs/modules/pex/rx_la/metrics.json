@@ -1,0 +1,235 @@
+{
+ "module": "rx_la",
+ "title": "RX limiting amplifier (rx_la) (extracted layout)",
+ "passed": false,
+ "run": "2026-12-09 13:39",
+ "elapsed_s": 2461.7457761764526,
+ "headline": "la_sensitivity",
+ "summary": "AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 \u03a9 termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../../analog/xschem/gen/serdes_rx.py).",
+ "notes": [
+  "**Extracted views (R + C, `analog/layout/pex/`):** `rx_la`. Schematic results: [../rx_la.md](../rx_la.md)."
+ ],
+ "figures": [
+  {
+   "name": "la_ac",
+   "caption": "Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop.",
+   "title": "Limiting amplifier small-signal gain (incl. pad path)"
+  },
+  {
+   "name": "la_sensitivity",
+   "caption": "Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target.",
+   "title": "Output edge jitter vs. input (tt)"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "mid-band gain (min over corners)",
+   "value": 34.902404,
+   "unit": "dB",
+   "lo": 35,
+   "hi": null,
+   "cond": "5 corners",
+   "ok": false,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "upper \u22123 dB frequency (min over corners)",
+   "value": 434.422451,
+   "unit": "MHz",
+   "lo": 300,
+   "hi": null,
+   "cond": "5 corners",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "lower \u22123 dB frequency (max over corners)",
+   "value": 344.238264,
+   "unit": "MHz",
+   "lo": null,
+   "hi": 15,
+   "cond": "5 corners",
+   "ok": false,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV p-p",
+   "value": 3,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "tt, 92 chips",
+   "ok": false,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV",
+   "value": 0.9237034949824307,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.2,
+   "cond": "tt",
+   "ok": false,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 800 mV",
+   "value": 0.1596375315901016,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.2,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "latency pin \u2192 out",
+   "value": 2.0999999999999996,
+   "unit": "ns",
+   "lo": null,
+   "hi": null,
+   "cond": "tt, 200 mV",
+   "ok": null,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "supply current",
+   "value": 0.715136,
+   "unit": "mA",
+   "lo": null,
+   "hi": 3,
+   "cond": "tt, incl. iref",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "smallest error-free input",
+   "value": 50.0,
+   "unit": "mV p-p",
+   "lo": null,
+   "hi": 25,
+   "cond": "tt",
+   "ok": false,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV, worst corner",
+   "value": 3,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "5 corners",
+   "ok": false,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV, worst corner",
+   "value": 0.9237034949824307,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.25,
+   "cond": "5 corners",
+   "ok": false,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "mid-band gain, iref 6 \u00b5A (bias \u00d70.6)",
+   "value": 32.3420768,
+   "unit": "dB",
+   "lo": 35,
+   "hi": null,
+   "cond": "tt",
+   "ok": false,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "upper \u22123 dB frequency, iref 6 \u00b5A (bias \u00d70.6)",
+   "value": 386.710267,
+   "unit": "MHz",
+   "lo": 300,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "mid-band gain, iref 14 \u00b5A (bias \u00d71.4)",
+   "value": 38.1093096,
+   "unit": "dB",
+   "lo": 35,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "upper \u22123 dB frequency, iref 14 \u00b5A (bias \u00d71.4)",
+   "value": 548.23326,
+   "unit": "MHz",
+   "lo": 300,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV, iref 6 \u00b5A (bias \u00d70.6)",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV, iref 6 \u00b5A (bias \u00d70.6)",
+   "value": 0.09603893045372293,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.25,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "chip errors at 25 mV, iref 14 \u00b5A (bias \u00d71.4)",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "edge jitter p-p at 25 mV, iref 14 \u00b5A (bias \u00d71.4)",
+   "value": 0.12121282476348853,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.25,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  }
+ ]
+}

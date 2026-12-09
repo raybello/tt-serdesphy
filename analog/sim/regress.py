@@ -177,7 +177,7 @@ def update_info():
 
 # not re-run on extracted views: mismatch is Monte Carlo on schematic device parameters
 PEX_SKIP = {'mismatch'}
-PEX_WORKERS = {'tx_cml': 3, 'rx_la': 3}
+PEX_WORKERS = {'tx_cml': 2, 'rx_la': 3, 'pll_pfd': 4}
 
 
 def pex_compare():
