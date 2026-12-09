@@ -1,0 +1,27 @@
+{
+ "module": "pll_pfd",
+ "title": "PLL phase-frequency detector (pll_pfd) (extracted layout)",
+ "passed": false,
+ "run": "2026-12-09 11:54",
+ "elapsed_s": 1155.8805916309357,
+ "headline": null,
+ "summary": "Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference and the feedback clock; when both outputs are high a NAND, a short buffer delay and an AND with `rst_n` reset them. The reset pulse (both outputs high together) removes the dead zone. Schematic: [`analog/xschem/pll_pfd.sch`](../../analog/xschem/pll_pfd.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
+ "notes": [
+  "```\nTraceback (most recent call last):\n  File \"/foss/designs/analog/sim/regress.py\", line 214, in main\n    mod.run(r)\n  File \"/foss/designs/analog/sim/pll_pfd/test_pll_pfd.py\", line 72, in run\n    res = {d.tag: sk.results(log)[0] for d, wd, log in runs}\n                  ~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n\n```",
+  "**Extracted views (R + C, `analog/layout/pex/`):** `pll_pfd`. Schematic results: [../pll_pfd.md](../pll_pfd.md)."
+ ],
+ "figures": [],
+ "metrics": [
+  {
+   "name": "test ran to completion",
+   "value": null,
+   "unit": "",
+   "lo": 1,
+   "hi": null,
+   "cond": "",
+   "ok": false,
+   "fmt": "{:.3g}",
+   "note": ""
+  }
+ ]
+}

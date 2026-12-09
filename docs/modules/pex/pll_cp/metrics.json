@@ -1,0 +1,267 @@
+{
+ "module": "pll_cp",
+ "title": "PLL charge pump (pll_cp) (extracted layout)",
+ "passed": false,
+ "run": "2026-12-09 12:21",
+ "elapsed_s": 1623.87251162529,
+ "headline": "cp_currents",
+ "summary": "Current-steering charge pump with 10 / 20 / 40 / 80 \u00b5A settings (`CP_CURRENT`, thermometer `isel[2:0]`). The down current comes from switched NMOS mirror legs, the up current from an identical replica set mirrored 1:1 through a PMOS diode; idle current is steered into a dummy node that a unity-gain buffer (complementary low-Vt OTAs) holds at vctrl, so the sources never switch off and switching causes no charge sharing. Schematic: [`analog/xschem/pll_cp.sch`](../../analog/xschem/pll_cp.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
+ "notes": [
+  "**Extracted views (R + C, `analog/layout/pex/`):** `pll_cp`. Schematic results: [../pll_cp.md](../pll_cp.md)."
+ ],
+ "figures": [
+  {
+   "name": "cp_currents",
+   "caption": "Up (solid) and down (dashed) currents for every CP_CURRENT code. The flat region must cover the VCO's control range (blue).",
+   "title": "Charge-pump currents vs. output voltage (tt, 27 \u00b0C, 1.80 V)"
+  },
+  {
+   "name": "cp_mismatch",
+   "caption": "Mismatch between up and down currents. In lock, mismatch is cancelled by a static phase offset and leaks a reference spur onto vctrl, so it is kept small over the control range.",
+   "title": "Up/down current mismatch (tt)"
+  },
+  {
+   "name": "cp_pvt",
+   "caption": "Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it.",
+   "title": "Code 2 (40 \u00b5A) across PVT, ideal 10 \u00b5A reference"
+  },
+  {
+   "name": "cp_charge",
+   "caption": "Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback.",
+   "title": "Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "I_up at 0.9 V, code 0",
+   "value": 9.875749129999999,
+   "unit": "\u00b5A",
+   "lo": 9.0,
+   "hi": 11.000000000000002,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 0",
+   "value": 10.0249191,
+   "unit": "\u00b5A",
+   "lo": 9.0,
+   "hi": 11.000000000000002,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 0",
+   "value": "0.20 \u2026 1.68",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 1",
+   "value": 19.6750713,
+   "unit": "\u00b5A",
+   "lo": 18.0,
+   "hi": 22.000000000000004,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 1",
+   "value": 20.0330498,
+   "unit": "\u00b5A",
+   "lo": 18.0,
+   "hi": 22.000000000000004,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 1",
+   "value": "0.20 \u2026 1.64",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 2",
+   "value": 39.1448445,
+   "unit": "\u00b5A",
+   "lo": 36.0,
+   "hi": 44.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 2",
+   "value": 40.0136058,
+   "unit": "\u00b5A",
+   "lo": 36.0,
+   "hi": 44.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 2",
+   "value": "0.22 \u2026 1.60",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "compliance low edge, code 2",
+   "value": 0.22,
+   "unit": "V",
+   "lo": null,
+   "hi": 0.5,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "compliance high edge, code 2",
+   "value": 1.6,
+   "unit": "V",
+   "lo": 1.3,
+   "hi": null,
+   "cond": "tt",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "I_up at 0.9 V, code 3",
+   "value": 77.60251009999999,
+   "unit": "\u00b5A",
+   "lo": 72.0,
+   "hi": 88.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "I_dn at 0.9 V, code 3",
+   "value": 79.7822895,
+   "unit": "\u00b5A",
+   "lo": 72.0,
+   "hi": 88.00000000000001,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "compliance (both within \u00b110 %), code 3",
+   "value": "0.24 \u2026 1.50",
+   "unit": "V",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "max |mismatch| in 0.5\u20131.3 V, all codes",
+   "value": 3.8395191202897356,
+   "unit": "%",
+   "lo": null,
+   "hi": 5,
+   "cond": "tt 27 \u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "worst |mismatch| over PVT, code 2",
+   "value": 5.620548882423988,
+   "unit": "%",
+   "lo": null,
+   "hi": 10,
+   "cond": "45 corners",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "current spread over PVT, code 2",
+   "value": "38.5 \u2026 40.2",
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": null,
+   "cond": "45 corners",
+   "ok": null,
+   "fmt": "{:.3g}",
+   "note": ""
+  },
+  {
+   "name": "min current over PVT, code 2",
+   "value": 38.50733505,
+   "unit": "\u00b5A",
+   "lo": 36,
+   "hi": null,
+   "cond": "45 corners",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "max current over PVT, code 2",
+   "value": 40.15145895,
+   "unit": "\u00b5A",
+   "lo": null,
+   "hi": 44,
+   "cond": "45 corners",
+   "ok": true,
+   "fmt": "{:.1f}",
+   "note": ""
+  },
+  {
+   "name": "idle output current at 0.9 V (up = dn = 0)",
+   "value": 3.2369575600000003e-07,
+   "unit": "nA",
+   "lo": null,
+   "hi": 50,
+   "cond": "tt, code 2",
+   "ok": true,
+   "fmt": "{:.2f}",
+   "note": ""
+  },
+  {
+   "name": "static phase offset from CP (max |\u00b7|)",
+   "value": 70.11174999999999,
+   "unit": "ps",
+   "lo": null,
+   "hi": 50,
+   "cond": "tt, code 2, vctrl 0.5\u20131.3 V",
+   "ok": false,
+   "fmt": "{:.1f}",
+   "note": ""
+  }
+ ]
+}

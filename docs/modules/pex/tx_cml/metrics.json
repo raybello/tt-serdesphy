@@ -1,0 +1,27 @@
+{
+ "module": "tx_cml",
+ "title": "TX CML driver (tx_cml) (extracted layout)",
+ "passed": false,
+ "run": "2026-12-09 12:58",
+ "elapsed_s": 1522.0140948295593,
+ "headline": null,
+ "summary": "CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched rail-to-rail by std-cell pre-drivers, poly load resistors to VDDPWR as back-termination, programmable tail current (`TX_SWING`: 4.0 / 5.3 / 6.7 / 8.0 mA). The link model is the TT analog pad path at both ends ([`pad_model`](../../analog/xschem/pad_model.sch) from ook-asic-radio: 3.3 V transmission gate, 50 \u03a9, 5 pF, 1 nH), 5 cm of 50 \u03a9 line, a 100 \u03a9 differential termination on the board at the receiver's pins, and the receiver's high-impedance input behind its own pad path. Schematic: [`analog/xschem/tx_cml.sch`](../../analog/xschem/tx_cml.sch), generator [`serdes_tx.py`](../../analog/xschem/gen/serdes_tx.py).",
+ "notes": [
+  "```\nTraceback (most recent call last):\n  File \"/foss/designs/analog/sim/regress.py\", line 214, in main\n    mod.run(r)\n  File \"/foss/designs/analog/sim/tx_cml/test_tx_cml.py\", line 84, in run\n    ivd = -sk.results(log)[0]['ivd']\n           ~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n\n```",
+  "**Extracted views (R + C, `analog/layout/pex/`):** `tx_cml`. Schematic results: [../tx_cml.md](../tx_cml.md)."
+ ],
+ "figures": [],
+ "metrics": [
+  {
+   "name": "test ran to completion",
+   "value": null,
+   "unit": "",
+   "lo": 1,
+   "hi": null,
+   "cond": "",
+   "ok": false,
+   "fmt": "{:.3g}",
+   "note": ""
+  }
+ ]
+}
