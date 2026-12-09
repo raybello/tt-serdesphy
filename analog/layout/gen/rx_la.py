@@ -3,7 +3,7 @@
 #          three gain stages' pairs, tails and enable switches, the offset loop's pair, the converter
 #          (Mc1-4) and the output inverters; nets that leave the rows get 0.8 um tracks (router landings)
 #   R*     the poly resistors: vcm divider (Rd0-2, 60 k), input bias (Rbn / Rbp, 50 k), stage loads
-#          (R1-3 n / p, 6.5 k high_po, pairs side by side), offset-loop filters (Rfp / Rfn, 1 M)
+#          (R1-3 n / p, 5 k high_po, pairs side by side), offset-loop filters (Rfp / Rfn, 1 M)
 #   Cin / Cip   the 1 pF input coupling MIMs (top plate = the pin inn / inp)
 #   Ccv, Ccfp, Ccfn   MOS caps (vcm; the offset filters lfp / lfn)
 # The router (route.py) joins every net that spans parts; supplies 0.8 um.
@@ -19,9 +19,9 @@ from compose import Compose, rows_part, res_part, mim_part, moscap_part   # noqa
 
 XH, H = 'sky130_fd_pr__res_xhigh_po_0p35', 'sky130_fd_pr__res_high_po_0p35'
 RES = [  # inst, a, b, R, type: in placement order
-    ('XR1n', 'o1n', 'VDD', 5.9e3, H), ('XR1p', 'o1p', 'VDD', 5.9e3, H),
-    ('XR2n', 'o2n', 'VDD', 5.9e3, H), ('XR2p', 'o2p', 'VDD', 5.9e3, H),
-    ('XR3n', 'o3n', 'VDD', 5.9e3, H), ('XR3p', 'o3p', 'VDD', 5.9e3, H),
+    ('XR1n', 'o1n', 'VDD', 5.0e3, H), ('XR1p', 'o1p', 'VDD', 5.0e3, H),
+    ('XR2n', 'o2n', 'VDD', 5.0e3, H), ('XR2p', 'o2p', 'VDD', 5.0e3, H),
+    ('XR3n', 'o3n', 'VDD', 5.0e3, H), ('XR3p', 'o3p', 'VDD', 5.0e3, H),
     ('XRd0', 'vcm', 'VDD', 60e3, XH), ('XRd1', 'vdx', 'vcm', 60e3, XH), ('XRd2', 'vds', 'vdx', 60e3, XH),
     ('XRbn', 'vcm', 'g1n', 50e3, XH), ('XRbp', 'vcm', 'g1p', 50e3, XH),
     ('XRfp', 'lfp', 'o3p', 1e6, XH), ('XRfn', 'lfn', 'o3n', 1e6, XH),

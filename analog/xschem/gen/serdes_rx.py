@@ -4,8 +4,10 @@ Generate the RX limiting amplifier (rx_la).
   rx_la : RXP / RXN (behind the TT pad path, terminated on the board) -> CMOS data for the samplers.
     input   : cin (MIM) AC coupling to the stage-1 gates, rb (xhigh poly) to vcm: high-pass ~3 MHz
               (Manchester has no energy near DC). vcm = 2/3 VDD from an xhigh-poly divider (en-gated).
-    stages  : NST x NMOS differential pair, poly loads RL to VDD, tail mirrored from iref (MT units of
-              iref), DC coupled stage to stage (output CM ~ VDD - I RL / 2 feeds the next pair).
+    stages  : NST x NMOS differential pair (low Vt: headroom for the DC-coupled next stage at high bias),
+              poly loads RL to VDD, tail mirrored from iref (MT units of iref, drawn as MT / WT devices of
+              W = WT), DC coupled stage to stage (output CM ~ VDD - I RL / 2 feeds the next pair). RL 5 k:
+              the extracted wiring (~30 fF per output) still leaves > 300 MHz at every corner.
     offset  : the last stage's output, low-passed (rf xhigh poly + cf MOS cap per side), drives an
               auxiliary pair (tail MA units) on stage 1's loads with the polarity that cancels offset
               (negative feedback at DC only).
@@ -19,7 +21,7 @@ from sgen import XDIR, Sch, fet, gate_bus, mim, moscap_tie, poly_r  # noqa: F401
 from xsch import stdcell, write_symbol
 
 NST = 3
-P = dict(w=8, rl=5.9e3, mt=24, cin=1e-12, rb=50e3, rdiv=60e3, rf=1e6, cfw=10, cfl=4, cfm=6, wa=2, ma=6,
+P = dict(w=8, rl=5.0e3, mt=24, wt=2, cin=1e-12, rb=50e3, rdiv=60e3, rf=1e6, cfw=10, cfl=4, cfm=6, wa=2, ma=6,
          wc=4, mc=10)
 
 
@@ -79,9 +81,9 @@ def rx_la():
     s.route((700, -40), (xs[0] + 380, -40), (xs[0] + 380, 0), (xs[0] + 340, 0))
 
     # --- gain stages
-    def tail(x, name_t, name_s, mult, top):
+    def tail(x, name_t, name_s, mult, top, w=1):
         st = fet(s, 'n', x, YT, 4, 0.15, name_s)
-        mt = fet(s, 'n', x, YM, 1, 1, name_t, mult=mult)
+        mt = fet(s, 'n', x, YM, w, 1, name_t, mult=mult)
         s.route(st.pin('D'), (x, top))
         s.route(st.pin('S'), mt.pin('D'))
         s.label(st.pin('G'), 'en')
@@ -91,8 +93,8 @@ def rx_la():
 
     for k in range(1, NST + 1):
         x = xs[k - 1]
-        ma = fet(s, 'n', x, 0, p['w'], 0.15, f'M{k}a')
-        mb = fet(s, 'n', x + 300, 0, p['w'], 0.15, f'M{k}b', flip=True)
+        ma = fet(s, 'n', x, 0, p['w'], 0.15, f'M{k}a', vt='lvt')
+        mb = fet(s, 'n', x + 300, 0, p['w'], 0.15, f'M{k}b', flip=True, vt='lvt')
         rn = poly_r(s, x, -250, f"{p['rl']:g}", kind='high', w='0p35', name=f'R{k}n', flip=1)
         rp = poly_r(s, x + 300, -250, f"{p['rl']:g}", kind='high', w='0p35', name=f'R{k}p')
         for r in (rn, rp):
@@ -107,7 +109,7 @@ def rx_la():
         s.route(mb.pin('S'), (x + 300, 80))
         s.bus((x, 80), (x + 300, 80), [(x + 150, 80)])
         s.label((x + 150, 80), f't{k}', right=True)
-        st = tail(x + 150, f'Mt{k}', f'St{k}', p['mt'], 80)
+        st = tail(x + 150, f'Mt{k}', f'St{k}', p['mt'] // p['wt'], 80, p['wt'])
         s.label(st.pin('S'), f'tl{k}', right=True)
         if k > 1:
             s.label(ma.pin('G'), f'o{k - 1}p')
@@ -134,8 +136,8 @@ def rx_la():
     _split(s, (4200, -120 if NST % 2 else -140))
     # aux pair on stage 1's loads (Mfb: lfn -> o1n, Mfa: lfp -> o1p): negative feedback at DC
     xa = X1 + 520
-    mfb = fet(s, 'n', xa, 150, p['wa'], 0.5, 'Mfb')
-    mfa = fet(s, 'n', xa + 200, 150, p['wa'], 0.5, 'Mfa', flip=True)
+    mfb = fet(s, 'n', xa, 150, p['wa'], 0.5, 'Mfb', vt='lvt')
+    mfa = fet(s, 'n', xa + 200, 150, p['wa'], 0.5, 'Mfa', flip=True, vt='lvt')
     s.route(mfb.pin('D'), (xa, -60), (X1, -60))
     s.route(mfa.pin('D'), (xa + 200, -50), (X1 + 300, -50))
     s.route((4200, 360), (xa - 60, 360), (xa - 60, 150), mfb.pin('G'))

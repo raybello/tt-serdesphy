@@ -12,6 +12,8 @@ Each module test re-run with every block that has a layout simulated from its ma
 | [PLL charge pump (pll_cp)](pex/pll_cp.md) | pass | 16 / 16 | `pll_cp` |
 | [PLL loop filter and loop dynamics (pll_lf)](pex/pll_lf.md) | pass | 10 / 10 | `pll_lf` |
 | [PLL feedback divider ÷10 (pll_div)](pex/pll_div.md) | pass | 3 / 3 | `pll_div` |
+| [TX CML driver (tx_cml)](pex/tx_cml.md) | pass | 13 / 13 | `tx_cml` |
+| [RX limiting amplifier (rx_la)](pex/rx_la.md) | pass | 18 / 18 | `rx_la` |
 | [Analog debug multiplexer (dbg_mux)](pex/debug_mux.md) | pass | 10 / 10 | `dbg_mux` |
 
 ## Bias generator and distribution (serdes_bias)
@@ -114,6 +116,56 @@ Each module test re-run with every block that has a layout simulated from its ma
 | division ratio at 240 MHz | 10.000  | 10.000  | +0.0 % | 9.990 … 10.010 | pass |
 | output duty cycle | 50.0 % | 50.0 % | +0.0 % | 48.0 … 52.0 | pass |
 | max clock with ÷10 correct (worst corner) | 1500 MHz | 800 MHz | -46.7 % | ≥ 450 | pass |
+
+## TX CML driver (tx_cml)
+
+| Metric | Schematic | Extracted | Change | Spec | |
+|:--|--:|--:|--:|:--|:-:|
+| far-end eye height, TX_SWING 0 | 197 mV | 199 mV | +1.2 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 213 mV | +8.0 % |  |  |
+| supply current, TX_SWING 0 | 4.15 mA | 4.34 mA | +4.5 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 1 | 262 mV | 264 mV | +1.0 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 1 | 263 mV | 283 mV | +7.4 % |  |  |
+| supply current, TX_SWING 1 | 5.33 mA | 5.55 mA | +4.2 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2 | 324 mV | 326 mV | +0.8 % | ≥ 100 | pass |
+| far-end swing (p-p, diff), TX_SWING 2 | 326 mV | 347 mV | +6.5 % |  |  |
+| supply current, TX_SWING 2 | 6.46 mA | 6.69 mA | +3.6 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 3 | 381 mV | 382 mV | +0.3 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 3 | 384 mV | 401 mV | +4.6 % |  |  |
+| supply current, TX_SWING 3 | 7.48 mA | 7.67 mA | +2.5 % | ≤ 10.00 | pass |
+| far-end eye width, TX_SWING 2 | 0.97 UI | 0.96 UI | -1.0 % | ≥ 0.75 | pass |
+| eye height at the TX pin, TX_SWING 2 | 328 mV | 336 mV | +2.2 % |  |  |
+| worst far-end eye height over corners, TX_SWING 2 | 258 mV | 261 mV | +1.0 % | ≥ 100 | pass |
+| worst far-end eye width over corners, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.70 | pass |
+| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 207 mV | 207 mV | +0.1 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.33 mA | +3.5 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 402 mV | 406 mV | +1.1 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.00 mA | 8.14 mA | +1.8 % | ≤ 10.00 | pass |
+| supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +0.0 % | ≤ 5.00 | pass |
+
+## RX limiting amplifier (rx_la)
+
+| Metric | Schematic | Extracted | Change | Spec | |
+|:--|--:|--:|--:|:--|:-:|
+| mid-band gain (min over corners) | 36.8 dB | 38.1 dB | +3.6 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 616 MHz | 344 MHz | -44.1 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.65 MHz | 4.14 MHz | -11.0 % | ≤ 15.00 | pass |
+| chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.110 UI | +24.2 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.082 UI | +13.5 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 1.16 ns | +65.7 % |  |  |
+| supply current | 0.87 mA | 0.88 mA | +1.0 % | ≤ 3.00 | pass |
+| smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
+| chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.144 UI | +35.3 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 38.6 dB | -0.3 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 777 MHz | 387 MHz | -50.2 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.8 dB | -0.4 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 777 MHz | 434 MHz | -44.1 % | ≥ 300 | pass |
+| chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.133 UI | +54.6 % | ≤ 0.250 | pass |
+| chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.150 UI | +41.5 % | ≤ 0.250 | pass |
 
 ## Analog debug multiplexer (dbg_mux)
 
