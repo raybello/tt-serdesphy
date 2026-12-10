@@ -36,6 +36,17 @@ Cout out 0 10f
 """
 
 
+def band_edges(f, g, level):
+    """(f_L, f_H): where the gain crosses level (dB), interpolated in log f between the sweep's points (20 per
+    decade: reading the nearest point instead quantises the edges to 12 % steps)."""
+    band = np.where(g >= level)[0]
+    i0, i1 = band[0], band[-1]
+    lf = np.log10(f)
+    fl = f[i0] if i0 == 0 else 10 ** np.interp(level, [g[i0 - 1], g[i0]], [lf[i0 - 1], lf[i0]])
+    fh = f[i1] if i1 == len(f) - 1 else 10 ** np.interp(level, [g[i1 + 1], g[i1]], [lf[i1 + 1], lf[i1]])
+    return fl, fh
+
+
 def ac_deck(corner, iref=10e-6):
     return f"""* rx_la ac
 {head(corner, iref)}
@@ -111,8 +122,7 @@ def run(r):
         a = sk.wrdata(os.path.join(wd, 'ac.txt'))
         f, g = a[:, 0], a[:, 1]
         gm = g.max()
-        band = np.where(g >= gm - 3)[0]
-        fl, fh = f[band[0]], f[band[-1]]
+        fl, fh = band_edges(f, g, gm - 3)
         gains.append(gm); bws.append(fh); fls.append(fl)
         is_nom = d.tag == nom
         ax.semilogx(f, g, color='tab:red' if is_nom else 'tab:gray', lw=1.6 if is_nom else 0.6, alpha=1 if is_nom else 0.5,
@@ -184,10 +194,10 @@ def run(r):
     for d, wd, _ in runs:
         a = sk.wrdata(os.path.join(wd, 'ac.txt'))
         f, g = a[:, 0], a[:, 1]
-        band = np.where(g >= g.max() - 3)[0]
         lab = f'iref {d.tag * 1e6:.0f} µA (bias ×{d.tag / 10e-6:.1f})'
         r.metric(f'mid-band gain, {lab}', g.max(), 'dB', 35, None, 'tt', fmt='{:.1f}')
-        r.metric(f'upper −3 dB frequency, {lab}', f[band[-1]] / 1e6, 'MHz', 300, None, 'tt', fmt='{:.0f}')
+        r.metric(f'upper −3 dB frequency, {lab}', band_edges(f, g, g.max() - 3)[1] / 1e6, 'MHz', 300, None, 'tt',
+                 fmt='{:.0f}')
     decks = []
     for ir in irefs:
         txt, chips = tr_deck(nom, 25e-3, ir)

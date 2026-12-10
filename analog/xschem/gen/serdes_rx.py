@@ -69,12 +69,14 @@ def rx_la():
     X1, DX = 1300, 1100
     xs = [X1 + DX * k for k in range(NST)]
     for side, xc, yin, yc, gtap in (('n', 700, -220, -150, (700, -40)), ('p', 900, -260, -60, (900, 0))):
-        c = mim(s, xc, yc, f"{p['cin']:g}", name=f'Ci{side}')
+        # turned over (rot=2): the bottom plate (c1) on the pin, which is driven, so the plate's parasitic to substrate
+        # loads the pin and not the amplifier input; the top plate (c0) on g1 (layout/gen/rx_la.py)
+        c = mim(s, xc, yc, f"{p['cin']:g}", rot=2, name=f'Ci{side}')
         r = poly_r(s, xc, 100, f"{p['rb']:g}", kind='xhigh', w='0p35', name=f'Rb{side}')
         s.connect(r, B='VSS')
-        s.route((XL, yin), (xc, yin), c.pin('c0'))
+        s.route((XL, yin), (xc, yin), c.pin('c1'))
         s.port((XL, yin), f'in{side}')
-        s.bus(c.pin('c1'), r.pin('P'), [gtap])
+        s.bus(c.pin('c0'), r.pin('P'), [gtap])
         s.label(gtap, f'g1{side}', right=True)
         s.route(r.pin('M'), (xc, 180))
     s.route((900, 0), (xs[0] - 40, 0))

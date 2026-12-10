@@ -8,9 +8,9 @@ XRd1 vdx vcm VSS sky130_fd_pr__res_xhigh_po_0p35 L=8.13118 mult=1
 XRd2 vds vdx VSS sky130_fd_pr__res_xhigh_po_0p35 L=8.13118 mult=1
 XSdv vds en VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
 XMcv VSS vcm VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1
-XCin inn g1n sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
+XCin g1n inn sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
 XRbn vcm g1n VSS sky130_fd_pr__res_xhigh_po_0p35 L=6.77599 mult=1
-XCip inp g1p sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
+XCip g1p inp sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
 XRbp vcm g1p VSS sky130_fd_pr__res_xhigh_po_0p35 L=6.77599 mult=1
 XM1a o1n g1p t1 VSS sky130_fd_pr__nfet_01v8_lvt L=0.15 W=8 nf=1
 XM1b o1p g1n t1 VSS sky130_fd_pr__nfet_01v8_lvt L=0.15 W=8 nf=1

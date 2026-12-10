@@ -2,8 +2,8 @@
  "module": "rx_la",
  "title": "RX limiting amplifier (rx_la)",
  "passed": true,
- "run": "2026-12-09 19:33",
- "elapsed_s": 207.33405876159668,
+ "run": "2026-12-10 08:32",
+ "elapsed_s": 297.1910891532898,
  "headline": "la_sensitivity",
  "summary": "AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 \u03a9 termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../../analog/xschem/gen/serdes_rx.py).",
  "notes": [],
@@ -33,7 +33,7 @@
   },
   {
    "name": "upper \u22123 dB frequency (min over corners)",
-   "value": 615.874098,
+   "value": 674.0032841601001,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -44,7 +44,7 @@
   },
   {
    "name": "lower \u22123 dB frequency (max over corners)",
-   "value": 4.6491809900000005,
+   "value": 4.606532966659329,
    "unit": "MHz",
    "lo": null,
    "hi": 15,
@@ -154,7 +154,7 @@
   },
   {
    "name": "upper \u22123 dB frequency, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 777.22195,
+   "value": 806.2860865543154,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -176,7 +176,7 @@
   },
   {
    "name": "upper \u22123 dB frequency, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 777.22195,
+   "value": 841.1163084399017,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
