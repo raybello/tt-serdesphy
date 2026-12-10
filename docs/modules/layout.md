@@ -23,14 +23,14 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_samplers](layout/rx_samplers.md) | `7845ec6+wt` | 5.43 | – | – | – | – | – | – | – | 6.4 | 0.19 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
-| [tile](layout/tile.md) | `769479c+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
+| [tile](layout/tile.md) | `3e8f742+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `6aad21e+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `3e8f742+wt` |
 |:--|:--|--:|--:|
-| dbg_mux | area | 888 | 838.2 |
-| dbg_mux | worst critical-net C | 29.67 | 30.15 |
+| tile | weighted placement cost (HPWL) | 1.234e+04 | 7990 |
+| tile | min victim–aggressor distance | 3.6 | 6 |
 
 ## What was tried
 

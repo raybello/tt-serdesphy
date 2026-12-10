@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "769479c+wt",
- "run": "2026-12-10 15:31",
- "elapsed_s": 7.2,
+ "rev": "3e8f742+wt",
+ "run": "2026-12-10 20:53",
+ "elapsed_s": 4.6,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 39863.455,
+   "value": 39570.885,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 10920, m2 8054, m3 16609, m4 4280",
+   "note": "m1 10913, m2 8125, m3 16355, m4 4177",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 8061.772499999998,
+   "value": 7990.172500000002,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 55.387724999999996,
+   "value": 52.73720000000001,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -78,7 +78,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 64.45,
+   "value": 62.68315,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -102,7 +102,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 54.400000000000006,
+   "value": 54.699999999999996,
    "unit": "%",
    "lo": null,
    "hi": 60,
