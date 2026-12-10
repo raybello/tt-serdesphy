@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "7845ec6+wt",
- "run": "2026-12-10 14:41",
- "elapsed_s": 6.0,
+ "rev": "769479c+wt",
+ "run": "2026-12-10 15:31",
+ "elapsed_s": 7.2,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,14 +42,14 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 40512.47,
+   "value": 39863.455,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 10920, m2 8030, m3 17192, m4 4372",
+   "note": "m1 10920, m2 8054, m3 16609, m4 4280",
    "level": "info"
   },
   {

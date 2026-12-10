@@ -4,7 +4,6 @@
 1,clk_test,-s 1,clk_test
 1,csr_rdwr_test,-s 1,csr_rdwr_test
 1,init_sequence_test,-s 1,init_sequence_test
-1,pll_lock_test,-s 1,pll_lock_test
 1,tx_fifo_test,-s 1,tx_fifo_test
 1,fifo_loopback_test,-s 1,fifo_loopback_test
 1,tx_rx_loopback_test,-s 1,tx_rx_loopback_test

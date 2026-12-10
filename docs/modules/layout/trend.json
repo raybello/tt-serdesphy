@@ -2,12 +2,14 @@
  "revs": [
   "eec5be2",
   "656e41d+wt",
-  "7845ec6+wt"
+  "7845ec6+wt",
+  "769479c+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
   "656e41d+wt",
-  "7845ec6+wt"
+  "7845ec6+wt",
+  "769479c+wt"
  ],
  "data": {
   "eec5be2": {
@@ -773,6 +775,20 @@
     "weighted placement cost (HPWL)": 139.98000000000002,
     "worst critical-net C": 78.11576,
     "worst gradient-induced mismatch": 0.05
+   }
+  },
+  "769479c+wt": {
+   "tile": {
+    "area": 154112.8064,
+    "device-area utilisation": 5.960350790808778,
+    "wirelength met1\u2013met4 (half perimeter)": 39863.455,
+    "weighted placement cost (HPWL)": 8061.772499999998,
+    "m1 window density max": 55.387724999999996,
+    "m2 window density max": 64.45,
+    "m3 window density max": 80.0,
+    "m4 window density max": 54.400000000000006,
+    "worst latch-up distance": 12.747548783981962,
+    "min victim\u2013aggressor distance": 6.0
    }
   }
  }

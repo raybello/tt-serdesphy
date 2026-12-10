@@ -8,7 +8,7 @@
  "macro": {
   "x": 0.0,
   "y": 20.0,
-  "w": 320.0,
+  "w": 220.0,
   "h": 202.0,
   "east_pins": {
    "clk_240m_rx": 122.0,
@@ -66,56 +66,56 @@
   {
    "inst": "xtx",
    "cell": "tx_cml",
-   "x": 326.0,
+   "x": 226.0,
    "y": 16.0
   },
   {
    "inst": "xla",
    "cell": "rx_la",
-   "x": 458.0,
+   "x": 358.0,
    "y": 16.0
   },
   {
    "inst": "xbias",
    "cell": "serdes_bias",
-   "x": 490.0,
+   "x": 390.0,
    "y": 146.0
   },
   {
    "inst": "xpll",
    "cell": "pll",
-   "x": 326.0,
+   "x": 226.0,
    "y": 90.0
   },
   {
    "inst": "xsmp",
    "cell": "rx_samplers",
-   "x": 490.0,
+   "x": 390.0,
    "y": 108.0,
    "macro": true
   },
   {
    "inst": "xdbg",
    "cell": "dbg_mux",
-   "x": 536.0,
+   "x": 436.0,
    "y": 108.0
   },
   {
    "inst": "xvext",
    "cell": "dbg_tg",
-   "x": 536.0,
+   "x": 436.0,
    "y": 88.0
   }
  ],
  "straps": [
   {
    "net": "VGND",
-   "x": 320.8,
+   "x": 220.8,
    "w": 1.6
   },
   {
    "net": "VDPWR",
-   "x": 323.0,
+   "x": 223.0,
    "w": 1.6
   },
   {

@@ -23,48 +23,12 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_samplers](layout/rx_samplers.md) | `7845ec6+wt` | 5.43 | – | – | – | – | – | – | – | 6.4 | 0.19 |
 | [dbg_mux](layout/dbg_mux.md) | `01b4d6b` | 29.7 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
-| [tile](layout/tile.md) | `7845ec6+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
+| [tile](layout/tile.md) | `769479c+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `7845ec6+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `769479c+wt` |
 |:--|:--|--:|--:|
-| pll_vco | area | 6726 | 4694 |
-| pll_vco | weighted placement cost (HPWL) | 2776 | 2727 |
-| pll_vco | worst critical-net C | 51.9 | 51.36 |
-| pll_vco | worst clock-to-high-Z coupling | 2.183 | 1.43 |
-| pll_vco | C spread n0..n4 | 20.7 | 15.64 |
-| pll_vco | worst extracted spec margin | 4.253 | 4.738 |
-| rx_la | area | 1.129e+04 | 7629 |
-| rx_la | weighted placement cost (HPWL) | 4589 | 2929 |
-| rx_la | worst critical-net C | 41.58 | 40.84 |
-| rx_la | worst J / J_max | 0.101 | 0.1535 |
-| rx_la | worst J / J_max | 0.101 | 0.1535 |
-| rx_la | worst differential ΔC | 24 | 29.73 |
-| rx_la | worst extracted spec margin | 8.811 | 9.704 |
-| tx_cml | area | 7410 | 6960 |
-| tx_cml | weighted placement cost (HPWL) | 1794 | 1750 |
-| tx_cml | worst critical-net C | 60.5 | 72.32 |
-| tx_cml | worst J / J_max | 1.859 | 0.771 |
-| tx_cml | worst J / J_max | 1.859 | 0.771 |
-| tx_cml | worst extracted spec margin | 18.55 | 18.11 |
-| serdes_bias | weighted placement cost (HPWL) | 290.7 | 140 |
-| serdes_bias | worst critical-net C | 78.9 | 78.12 |
-| serdes_bias | worst gradient-induced mismatch | 0.7415 | 0.05 |
-| pll_pfd | area | 960 | 320 |
-| pll_pfd | worst critical-net C | 7.928 | 5.265 |
-| pll_pfd | worst differential ΔC | 20.99 | 17.24 |
-| pll_pfd | worst extracted spec margin | 5.333 | 6.386 |
-| pll_div | area | 1080 | 576 |
-| pll_div | worst critical-net C | 12.18 | 15.38 |
-| pll_div | worst extracted spec margin | 49.53 | 49.77 |
-| pll | area | 2.489e+04 | 1.931e+04 |
-| pll | weighted placement cost (HPWL) | 3011 | 2817 |
-| pll | worst critical-net C | 142.8 | 143.1 |
-| pll | worst clock-to-high-Z coupling | 3.784 | 1.816 |
-| pll | worst differential ΔC | 92.73 | 81.46 |
-| rx_samplers | area | 2300 | 1260 |
-| rx_samplers | worst critical-net C | 7.493 | 5.429 |
 | tile | weighted placement cost (HPWL) | 1.234e+04 | 8062 |
 | tile | min victim–aggressor distance | 3.6 | 6 |
 
