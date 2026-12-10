@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:16",
- "elapsed_s": 8.3,
+ "rev": "7845ec6+wt",
+ "run": "2026-12-10 14:41",
+ "elapsed_s": 6.0,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 5.918840418313217,
+   "value": 5.960350790808778,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 45864.475,
+   "value": 40512.47,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 11885, m2 8610, m3 20673, m4 4696",
+   "note": "m1 10920, m2 8030, m3 17192, m4 4372",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 12343.870000000003,
+   "value": 8061.772499999998,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 54.343624999999996,
+   "value": 55.387724999999996,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -114,7 +114,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 11.5,
+   "value": 12.747548783981962,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -126,15 +126,15 @@
   },
   {
    "name": "min victim\u2013aggressor distance",
-   "value": 3.599999999999966,
+   "value": 6.0,
    "unit": "\u00b5m",
    "lo": 10,
    "hi": null,
    "ok": false,
    "fmt": "{:.1f}",
    "area": "Isolation",
-   "note": "rx_la \u2013 tx_cml (0 tap rows between)",
-   "level": "fail"
+   "note": "pll_lf \u2013 pll_vco (0 tap rows between)",
+   "level": "warn"
   }
  ],
  "figures": [

@@ -1,8 +1,10 @@
 # pll layout: the five PLL blocks (xschem/gen/pll.py:pll) placed and routed with compose.py.
-# Bottom row: pll_pfd, pll_cp (its control pins face the PFD's up / dn outputs), pll_div at the east end.
-# Top row: pll_lf over the PFD and the charge pump's west half, pll_vco east of it (vctrl between the
-# two: the charge pump's output comes up the gap east of the pump), so vctrl stays short; the divider
-# sits under the VCO's east end (ph0 down the east side to its clock), fb back west under the rows.
+# Compact 3-row stack (~154 x 136 um, -94 um narrower in X than the old 248 x 100 um 2-row layout,
+# freeing contiguous east-side tile area while keeping all five blocks' signal paths short):
+#   Row 1 (bottom): pll_pfd (west) + pll_cp (east of PFD, up/dn 6 um hops); width ~145 um.
+#   Row 2 (middle): pll_lf (west, over PFD + CP west) + pll_div (east, 20 um from LF, under VCO ph0).
+#   Row 3 (top):    pll_vco (full width ~146 um; west pins face the digital macro, ph0 above div).
+# Routing: vctrl routed before clocks with avoid against ph0/fb/rst_n/up/dn; supplies 0.8 um.
 # Pins on the block pins they join: iref_vco / en / trim* / vctrl / ph* (pll_vco), ref / rst_n / fb
 # (pll_pfd), VDD / VSS (pll_cp's rails); iref_cp / isel* on the west edge (routed out from pll_cp).
 # Run: tools/osic klayout -b -r layout/gen/pll.py   (from analog/; the five block GDS must exist)
@@ -12,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lay import REPO, Block, box, write_ref    # noqa: E402
 from compose import Compose, GdsPart           # noqa: E402
 
-M = 6.0          # margin round the blocks (routes pass under the bottom row and round the sides)
-GAP = 10.0       # between blocks in a row (pin escapes)
-ROWGAP = 12.0    # between the rows (vctrl, ph0, the VCO's west pins)
+M = 4.0          # margin round the blocks
+GAP = 8.0        # between PFD and CP (short up / dn + CP west-edge escapes)
+ROWGAP = 6.0     # between the three rows
 POWER = {'VDD': 'VDD', 'VSS': 'VSS'}
 PINS = {
     'pfd': dict(POWER, ref='ref', rst_n='rst_n', fb='fb', up='up', upb='upb', dn='dn', dnb='dnb'),
@@ -26,9 +28,10 @@ PINS = {
     'div': dict(POWER, clk='ph0', rst_n='rst_n', fb='fb'),
 }
 # the charge pump's bias / select pins are mid-block (its west channel ends, between the PFD's up / dn
-# wires): routed out to pins on the PLL's west edge, in the row gap, so the tile can reach them
+# wires): routed out to pins on the PLL's west edge, in the gap above PFD, so the tile can reach them
 ESCAPE = ['iref_cp', 'isel1', 'isel2', 'isel0']          # top to bottom, as on pll_cp's west edge
-NETS = ESCAPE + ['up', 'upb', 'dn', 'dnb', 'vctrl', 'ph0', 'fb', 'rst_n', 'VSS', 'VDD']
+CLOCKS = ['ph0', 'fb', 'rst_n']
+NETS = ['upb', 'up', 'dn', 'dnb'] + ESCAPE + ['vctrl'] + CLOCKS + ['VSS', 'VDD']
 
 
 def make():
@@ -36,25 +39,31 @@ def make():
     C = Compose('pll')
     p = {k: GdsPart(C.ly, os.path.join(REPO, 'layout', f'pll_{k}.gds')) for k in PINS}
     bb = {k: v.cell.dbbox() for k, v in p.items()}
-    # bottom row
+    # Row 1 (bottom): PFD + CP
     y0 = M
     pfd = C.place('pfd', p['pfd'], M, y0 + (bb['cp'].height() - bb['pfd'].height()) / 2, PINS['pfd'])
     # +0.05: pll_cp's west channel tracks (0.8 um pitch, 0.3 um apart) then sit centred on the router's
     # 0.2 um grid, so a via pad as wide as a track can land on the middle ones
     cp = C.place('cp', p['cp'], pfd.right + GAP, y0 + 0.05, PINS['cp'])
-    # top row
+    # Row 2 (middle): LF (west) + DIV (east, well clear of LF, under VCO ph0)
     y1 = cp.top + ROWGAP
     lf = C.place('lf', p['lf'], M, y1, PINS['lf'])
-    vco = C.place('vco', p['vco'], max(lf.right + GAP, cp.right + GAP - bb['vco'].width() + 40), y1, PINS['vco'])
-    div = C.place('div', p['div'], vco.right - bb['div'].width(), y0, PINS['div'])
-    assert div.left > cp.right + GAP - 1e-6, (div, cp)
+    div = C.place('div', p['div'], max(lf.right + 16.0, cp.right - bb['div'].width()),
+                  y1 + (bb['lf'].height() - bb['div'].height()) / 2, PINS['div'])
+    # Row 3 (top): VCO (full width, aligned west so its control pins face the digital macro)
+    y2 = lf.top + ROWGAP
+    C.place('vco', p['vco'], M, y2, PINS['vco'])
     io = Block('pll_io', C.ly)
     for k, n in enumerate(ESCAPE):
         bx = box(0, 1.6 * (len(ESCAPE) - 1 - k), 1.0, 1.6 * (len(ESCAPE) - 1 - k) + 0.6)
         io.rect('m3', bx)
         io.label('m3', bx, n)
     C.place('io', io, 0.4, pfd.top + 2.0, {n: n for n in ESCAPE})
-    C.route(NETS, w={'VDD': 0.8, 'VSS': 0.8, 'vctrl': 0.6}, margin=12)
+    # Keep digital clocks (fb, rst_n, ph0) completely off the loop filter (vz MOS-cap array)
+    lf_zone = [(lf.left - 1.0, lf.bottom - 1.0, lf.right + 1.0, lf.top + 1.0, None, 50.0)]
+    C.route(NETS, w={'VDD': 0.8, 'VSS': 0.8, 'vctrl': 0.6},
+            avoid={n: ['vctrl'] for n in CLOCKS}, avoid_dist=2.0,
+            zones={n: lf_zone for n in CLOCKS}, margin=10)
     for inst, m in PINS.items():
         for pin, net in m.items():
             if net in ('up', 'upb', 'dn', 'dnb') or (inst, pin) in (('div', 'clk'), ('div', 'rst_n'), ('div', 'fb'),

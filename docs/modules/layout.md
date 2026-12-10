@@ -11,24 +11,82 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | Block | Revision | worst critical-net C | worst clock-to-high-Z coupling | worst differential ΔC | worst gradient-induced mismatch | worst centroid offset | worst IR drop VDD | worst IR drop VSS | worst J / J_max | worst latch-up distance | worst antenna ratio / limit |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `eec5be2` | 73.6 | 1.82 | 197 | 0.275 | 27.53 | 3.21 | 5.26 | 0.04 | 5.0 | 0.23 |
-| [pll_vco](layout/pll_vco.md) | `eec5be2` | 51.9 | 2.18 | – | 0.561 | 28.73 | 6.93 | 6.41 | 0.06 | 5.0 | 0.37 |
-| [rx_la](layout/rx_la.md) | `01b4d6b` | 41.6 | 0.00901 | 24 | 0.817 | 42.27 | 3.10 | 2.53 | 0.10 | 10.5 | 0.20 |
+| [pll_vco](layout/pll_vco.md) | `7845ec6+wt` | 51.4 | 1.43 | – | 0.561 | 28.73 | 6.92 | 6.41 | 0.06 | 5.0 | 0.38 |
+| [rx_la](layout/rx_la.md) | `7845ec6+wt` | 40.8 | 0.00901 | 29.7 | 0.817 | 42.27 | 2.87 | 2.51 | 0.15 | 10.8 | 0.17 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | 6.5 | 0.00 |
-| [tx_cml](layout/tx_cml.md) | `01b4d6b` | 60.5 | 4.36 | 19.3 | 0.180 | 19.16 | 12.94 | 18.33 | 1.86 | 8.8 | 0.42 |
-| [serdes_bias](layout/serdes_bias.md) | `01b4d6b` | 78.9 | – | – | 0.742 | 51.35 | 1.19 | 1.01 | 0.05 | 8.0 | 0.01 |
+| [tx_cml](layout/tx_cml.md) | `7845ec6+wt` | 72.3 | 4.36 | 19.3 | 0.180 | 19.16 | 12.94 | 18.40 | 0.77 | 8.8 | 0.42 |
+| [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 | 0.01 |
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 | 0.09 |
-| [pll_pfd](layout/pll_pfd.md) | `01b4d6b` | 7.93 | – | 21 | – | – | – | – | – | 6.4 | 0.15 |
-| [pll_div](layout/pll_div.md) | `01b4d6b` | 12.2 | – | – | – | – | – | – | – | 6.3 | 0.09 |
-| [pll](layout/pll.md) | `01b4d6b` | 143 | 3.78 | 92.7 | 0.561 | 28.73 | – | – | – | 6.5 | 0.80 |
-| [rx_samplers](layout/rx_samplers.md) | `01b4d6b` | 7.49 | – | – | – | – | – | – | – | 6.4 | 0.27 |
+| [pll_pfd](layout/pll_pfd.md) | `7845ec6+wt` | 5.27 | – | 17.2 | – | – | – | – | – | 6.3 | 0.12 |
+| [pll_div](layout/pll_div.md) | `7845ec6+wt` | 15.4 | – | – | – | – | – | – | – | 6.3 | 0.11 |
+| [pll](layout/pll.md) | `7845ec6+wt` | 143 | 1.82 | 81.5 | 0.561 | 28.73 | – | – | – | 6.5 | 0.59 |
+| [rx_samplers](layout/rx_samplers.md) | `7845ec6+wt` | 5.43 | – | – | – | – | – | – | – | 6.4 | 0.19 |
 | [dbg_mux](layout/dbg_mux.md) | `01b4d6b` | 29.7 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
-| [tile](layout/tile.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 11.5 | – |
+| [tile](layout/tile.md) | `7845ec6+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2` | `01b4d6b` |
+| Block | Metric | `eec5be2 (baseline)` | `7845ec6+wt` |
 |:--|:--|--:|--:|
+| pll_vco | area | 6726 | 4694 |
+| pll_vco | weighted placement cost (HPWL) | 2776 | 2727 |
+| pll_vco | worst critical-net C | 51.9 | 51.36 |
+| pll_vco | worst clock-to-high-Z coupling | 2.183 | 1.43 |
+| pll_vco | C spread n0..n4 | 20.7 | 15.64 |
+| pll_vco | worst extracted spec margin | 4.253 | 4.738 |
+| rx_la | area | 1.129e+04 | 7629 |
+| rx_la | weighted placement cost (HPWL) | 4589 | 2929 |
+| rx_la | worst critical-net C | 41.58 | 40.84 |
+| rx_la | worst J / J_max | 0.101 | 0.1535 |
+| rx_la | worst J / J_max | 0.101 | 0.1535 |
+| rx_la | worst differential ΔC | 24 | 29.73 |
+| rx_la | worst extracted spec margin | 8.811 | 9.704 |
+| tx_cml | area | 7410 | 6960 |
+| tx_cml | weighted placement cost (HPWL) | 1794 | 1750 |
+| tx_cml | worst critical-net C | 60.5 | 72.32 |
+| tx_cml | worst J / J_max | 1.859 | 0.771 |
+| tx_cml | worst J / J_max | 1.859 | 0.771 |
+| tx_cml | worst extracted spec margin | 18.55 | 18.11 |
+| serdes_bias | weighted placement cost (HPWL) | 290.7 | 140 |
+| serdes_bias | worst critical-net C | 78.9 | 78.12 |
+| serdes_bias | worst gradient-induced mismatch | 0.7415 | 0.05 |
+| pll_pfd | area | 960 | 320 |
+| pll_pfd | worst critical-net C | 7.928 | 5.265 |
+| pll_pfd | worst differential ΔC | 20.99 | 17.24 |
+| pll_pfd | worst extracted spec margin | 5.333 | 6.386 |
+| pll_div | area | 1080 | 576 |
+| pll_div | worst critical-net C | 12.18 | 15.38 |
+| pll_div | worst extracted spec margin | 49.53 | 49.77 |
+| pll | area | 2.489e+04 | 1.931e+04 |
+| pll | weighted placement cost (HPWL) | 3011 | 2817 |
+| pll | worst critical-net C | 142.8 | 143.1 |
+| pll | worst clock-to-high-Z coupling | 3.784 | 1.816 |
+| pll | worst differential ΔC | 92.73 | 81.46 |
+| rx_samplers | area | 2300 | 1260 |
+| rx_samplers | worst critical-net C | 7.493 | 5.429 |
+| tile | weighted placement cost (HPWL) | 1.234e+04 | 8062 |
+| tile | min victim–aggressor distance | 3.6 | 6 |
+
+## What was tried
+
+| Block | Outcome | Change | Measured |
+|:--|:--|:--|:--|
+| rx_la | helped | stage loads placed straight over their pairs | stage nodes 20-27 -> 14-21 fF, o1n-o2p 4.6 fF gone, o3n-o3p 6.6 -> 2.2 fF, placement cost 4589 -> 3449 um; extracted 18/18, edge jitter 0.110 -> 0.103 UI (tt), 0.144 -> 0.127 UI (worst corner); f_H at ss 85 C 349 -> 364 MHz (interpolated AC) |
+| rx_la | rejected | tails grouped west, pairs side by side | o2 47.6 -> 22 fF and tail mismatch 0.82 -> 0.34 %, but f_H 475 -> 393 MHz (tt): lfp / lfn beside o1 and o3 couple stage 3 back to stage 1 |
+| tx_cml | helped | output pair 10 fingers instead of 5 | worst DC current density 1.86 -> 0.77 of the met1 EM limit at 8 mA |
+| tx_cml | helped | 1 pF across outp / outn (two MIMs, west of the loads, block outline unchanged) | post-edge dip at the receiver 16.8 -> 3.6 % (tt), worst corner 17.9 -> 4.2 %; settling 3.05 -> 2.90 ns (corners: up to 7.5 -> 2.9 ns); eye 324 -> 320 mV (tt) |
+| tx_cml | rejected | slower pre-driver edges (0.6 pF on the pair gates) | best at tt (dip 1.0 %, window ripple 18 %) but at ss 85 C the window eye falls to 225 mV and the width to 0.92 UI |
+| serdes_bias | helped | output mirror as one common-centroid cluster with dummies, NMOS mirror ABBA | centroid offset 51.4 -> 5.0 um, gradient mismatch 0.742 -> 0.050 %, dummies added (also in the schematic) |
+| pll_vco | helped | bias / static nets routed first, ring nodes keep 2 um from them (router avoid, kit feature) | ring-node C spread 20.7 -> 15.8 %, n1-en 2.8 -> 1.0 fF, n2-isum 2.2 -> 1.4 fF |
+| pll_cp | rejected | up mirror next to its switches (pu 36 -> 23 fF) | offset at 0.9 V 16.7 -> 0.6 ps but the worst over 0.5-1.3 V 31.7 -> 34.9 ps: placement shifts the offset curve, its slope is the circuit's |
+| pll_cp | rejected | C on pdn to balance pu (6 / 12 fF) | worst offset 37.5 / 40.1 ps |
+| pll_lf | no change | measured only | clean: latch-up 6.5 um, antenna 0.00, no clock coupling; its tight extracted margin (phase margin at code 0, 3.5 %) is the loop design, vz 198 fF is C1 itself |
+| bias_gen | no change | measured only | mirror already ABBA: centroid offset 2.1 um, gradient mismatch 0.021 %; its margin (output current min over PVT, 1.6 %) is the reference circuit |
+| pll_pfd | left to do | LibreLane macro: placement not constrained | inside the macro up carries 1.66 fF (21 %) more than dn, but in the PLL the charge pump loads dn more (13.5 vs 4.9 fF), so up / dn as assembled are 12.8 / 19.8 fF: balancing the macro alone would widen that. The fix is a PLL-level up / dn balance (the pump's dn / dnb tracks); the reset pulse max has 5.3 % margin (757 / 800 ps) |
+| rx_samplers | left to do | LibreLane macro | ph0..ph4 loads 6.6 .. 7.5 fF (13 % spread); sampling-grid error 0.010 UI against 0.05 UI: no action needed now |
+| pll_div / dbg_mux / dbg_tg | no change | measured only | nothing flagged |
+| tile | helped | rx_la 16 um further from tx_cml | rx_la - tx_cml 3.6 -> 19.6 um (the closest victim-aggressor pair is now serdes_bias - pll_div, 7.8 um, unchanged) |
 
 ## Scratch analyses (analog/build/) and where they went
 

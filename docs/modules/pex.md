@@ -13,18 +13,19 @@ Each module test re-run with every block that has a layout simulated from its ma
 | [PLL loop filter and loop dynamics (pll_lf)](pex/pll_lf.md) | pass | 10 / 10 | `pll_lf` |
 | [PLL feedback divider ÷10 (pll_div)](pex/pll_div.md) | pass | 3 / 3 | `pll_div` |
 | [PLL closed loop (pll)](pex/pll_loop.md) | pass | 15 / 15 | `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco` |
-| [TX CML driver (tx_cml)](pex/tx_cml.md) | pass | 13 / 13 | `tx_cml` |
+| [TX CML driver (tx_cml)](pex/tx_cml.md) | **FAIL** | 15 / 17 | `tx_cml` |
 | [RX limiting amplifier (rx_la)](pex/rx_la.md) | pass | 18 / 18 | `rx_la` |
+| [CDR phase samplers (rx_samplers)](pex/rx_samplers.md) | pass | 2 / 2 | `rx_samplers` |
 | [Analog debug multiplexer (dbg_mux)](pex/debug_mux.md) | pass | 10 / 10 | `dbg_mux` |
 
 ## Bias generator and distribution (serdes_bias)
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| output current (tt, 27 °C, 1.80 V) | 8.87 µA | 8.87 µA | -0.1 % | 8.50 … 11.00 | pass |
-| output-to-output spread | 0.00 % | 0.03 % |  | ≤ 2.00 | pass |
-| output current min over PVT | 6.09 µA | 6.09 µA | +0.1 % | ≥ 6.00 | pass |
-| output current max over PVT | 13.29 µA | 13.28 µA | -0.1 % | ≤ 14.00 | pass |
+| output current (tt, 27 °C, 1.80 V) | 8.87 µA | 8.86 µA | -0.2 % | 8.50 … 11.00 | pass |
+| output-to-output spread | 0.00 % | 0.02 % |  | ≤ 2.00 | pass |
+| output current min over PVT | 6.09 µA | 6.09 µA | -0.0 % | ≥ 6.00 | pass |
+| output current max over PVT | 13.29 µA | 13.26 µA | -0.3 % | ≤ 14.00 | pass |
 | supply current incl. 5 × 10 µA outputs | 206 µA | 206 µA | -0.2 % | ≤ 250 | pass |
 | vcm output | 1.201 V | 1.201 V | -0.0 % | 1.150 … 1.250 | pass |
 | compliance (within 5 %) up to | 1.18 V | 1.18 V | +0.0 % | ≥ 1.00 | pass |
@@ -35,37 +36,37 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| f at trim 8, vctrl 0.9 V | 235 MHz | 235 MHz | -0.3 % | 215 … 265 | pass |
-| lock vctrl at trim 8 | 0.93 V | 0.94 V | +0.6 % | 0.60 … 1.20 | pass |
-| tuning range low (trim 0, min vctrl) | 109 MHz | 108 MHz | -0.9 % | ≤ 200 | pass |
-| tuning range high (trim 15, max vctrl) | 327 MHz | 326 MHz | -0.3 % | ≥ 300 | pass |
-| coarse step (min … max) | 7.5 … 9.5 MHz | 7.7 … 9.8 MHz |  |  |  |
+| f at trim 8, vctrl 0.9 V | 235 MHz | 236 MHz | +0.3 % | 215 … 265 | pass |
+| lock vctrl at trim 8 | 0.93 V | 0.93 V | -0.4 % | 0.60 … 1.20 | pass |
+| tuning range low (trim 0, min vctrl) | 109 MHz | 109 MHz | -0.3 % | ≤ 200 | pass |
+| tuning range high (trim 15, max vctrl) | 327 MHz | 328 MHz | +0.4 % | ≥ 300 | pass |
+| coarse step (min … max) | 7.5 … 9.5 MHz | 7.6 … 9.9 MHz |  |  |  |
 | coarse steps monotonic | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | fine range / largest coarse step | 9.58 × | 8.91 × | -7.0 % | ≥ 1.3 | pass |
-| Kvco at lock point | 154 MHz/V | 147 MHz/V | -5.0 % | 50 … 300 | pass |
-| worst-case lock margin over PVT | 0.13 V | 0.18 V | +41.6 % | ≥ 0.10 | pass |
+| Kvco at lock point | 154 MHz/V | 148 MHz/V | -4.2 % | 50 … 300 | pass |
+| worst-case lock margin over PVT | 0.13 V | 0.20 V | +53.7 % | ≥ 0.10 | pass |
 | corners lockable at 240 MHz | 47 of 7 | 7 of 7 | -85.1 % | ≥ 7 | pass |
-| phase position error (max \|·\|) | 0.029 UI | 0.015 UI | -49.3 % | ≤ 0.050 | pass |
-| phase spacing error (max \|·\|) | 121 ps | 83 ps | -31.4 % |  |  |
+| phase position error (max \|·\|) | 0.029 UI | 0.022 UI | -25.8 % | ≤ 0.050 | pass |
+| phase spacing error (max \|·\|) | 121 ps | 86 ps | -28.9 % |  |  |
 | ten phases in order | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| tap duty cycle (min) | 52.8 % | 50.5 % | -4.5 % | 45.0 … 55.0 | pass |
+| tap duty cycle (min) | 52.8 % | 50.2 % | -5.0 % | 45.0 … 55.0 | pass |
 | tap duty cycle (max) | 52.9 % | 51.3 % | -3.1 % | 45.0 … 55.0 | pass |
-| supply current at lock (incl. iref) | 245 µA | 287 µA | +17.3 % | ≤ 300 | pass |
-| normalised supply sensitivity | -0.17  | -0.31  | -87.0 % | -1.50 … 1.50 | pass |
+| supply current at lock (incl. iref) | 245 µA | 286 µA | +16.7 % | ≤ 300 | pass |
+| normalised supply sensitivity | -0.17  | -0.30  | -80.4 % | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +12.6 % | ≤ 1.00 | pass |
+| supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +10.9 % | ≤ 1.00 | pass |
 
 ## PLL phase-frequency detector (pll_pfd)
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| small-signal gain around 0 (normalised) | 1.079  | 1.057  | -2.0 % | 0.900 … 1.100 | pass |
-| linearity error over ±0.8 T | 0.04 % of T | 0.05 % of T | +36.4 % | ≤ 3.00 | pass |
-| reset pulse width at Δt = 0 | 288 ps | 472 ps | +63.8 % | 150 … 800 | pass |
-| reset pulse min over corners | 195 ps | 316 ps | +61.8 % | ≥ 150 | pass |
-| reset pulse max over corners | 456 ps | 757 ps | +66.0 % | ≤ 800 | pass |
+| small-signal gain around 0 (normalised) | 1.079  | 1.060  | -1.8 % | 0.900 … 1.100 | pass |
+| linearity error over ±0.8 T | 0.04 % of T | 0.04 % of T | +23.1 % | ≤ 3.00 | pass |
+| reset pulse width at Δt = 0 | 288 ps | 466 ps | +62.0 % | 150 … 800 | pass |
+| reset pulse min over corners | 195 ps | 313 ps | +60.2 % | ≥ 150 | pass |
+| reset pulse max over corners | 456 ps | 749 ps | +64.2 % | ≤ 800 | pass |
 | frequency detection sign correct | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -36.7 % | ≤ 0.100 | pass |
+| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -24.5 % | ≤ 0.100 | pass |
 
 ## PLL charge pump (pll_cp)
 
@@ -145,51 +146,76 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| far-end eye height, TX_SWING 0 | 197 mV | 199 mV | +1.2 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 213 mV | +8.0 % |  |  |
-| supply current, TX_SWING 0 | 4.15 mA | 4.34 mA | +4.5 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 1 | 262 mV | 264 mV | +1.0 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 1 | 263 mV | 283 mV | +7.4 % |  |  |
-| supply current, TX_SWING 1 | 5.33 mA | 5.55 mA | +4.2 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2 | 324 mV | 326 mV | +0.8 % | ≥ 100 | pass |
-| far-end swing (p-p, diff), TX_SWING 2 | 326 mV | 347 mV | +6.5 % |  |  |
-| supply current, TX_SWING 2 | 6.46 mA | 6.69 mA | +3.6 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 3 | 381 mV | 382 mV | +0.3 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 3 | 384 mV | 401 mV | +4.6 % |  |  |
-| supply current, TX_SWING 3 | 7.48 mA | 7.67 mA | +2.5 % | ≤ 10.00 | pass |
-| far-end eye width, TX_SWING 2 | 0.97 UI | 0.96 UI | -1.0 % | ≥ 0.75 | pass |
-| eye height at the TX pin, TX_SWING 2 | 328 mV | 336 mV | +2.2 % |  |  |
-| worst far-end eye height over corners, TX_SWING 2 | 258 mV | 261 mV | +1.0 % | ≥ 100 | pass |
-| worst far-end eye width over corners, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.70 | pass |
-| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 207 mV | 207 mV | +0.1 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.33 mA | +3.5 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 402 mV | 406 mV | +1.1 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.00 mA | 8.14 mA | +1.8 % | ≤ 10.00 | pass |
-| supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +0.0 % | ≤ 5.00 | pass |
+| far-end eye height, TX_SWING 0 | 194 mV | 197 mV | +1.5 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 211 mV | +7.2 % |  |  |
+| supply current, TX_SWING 0 | 4.15 mA | 4.33 mA | +4.5 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 1 | 258 mV | 261 mV | +1.1 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 280 mV | +6.8 % |  |  |
+| supply current, TX_SWING 1 | 5.33 mA | 5.55 mA | +4.1 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2 | 320 mV | 322 mV | +0.7 % | ≥ 100 | pass |
+| far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 344 mV | +6.0 % |  |  |
+| supply current, TX_SWING 2 | 6.46 mA | 6.70 mA | +3.6 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 3 | 377 mV | 378 mV | +0.3 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 398 mV | +4.5 % |  |  |
+| supply current, TX_SWING 3 | 7.49 mA | 7.69 mA | +2.7 % | ≤ 10.00 | pass |
+| far-end eye width, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.75 | pass |
+| eye height at the TX pin, TX_SWING 2 | 328 mV | 329 mV | +0.3 % |  |  |
+| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 311 mV | +2.2 % | ≥ 100 | pass |
+| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 5.8 % of settled | +59.4 % | ≤ 5.0 | **FAIL** |
+| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 8.4 % of settled | +78736.3 % |  |  |
+| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 9.3 % of settled | +822.0 % |  |  |
+| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 27.1 % of settled | +2.7 % |  |  |
+| RX-core settling to ±5 %, TX_SWING 2 | 2.90 ns | 6.18 ns | +112.9 % |  |  |
+| RX-core ringing frequency, TX_SWING 2 | 1370 MHz | 1332 MHz | -2.8 % |  |  |
+| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 22.4 % of settled | +33.4 % |  |  |
+| far-end eye height without the edge cap (reference), TX_SWING 2 | 324 mV | 326 mV | +0.6 % |  |  |
+| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 257 mV | +0.6 % | ≥ 100 | pass |
+| worst far-end eye width over corners, TX_SWING 2 | 0.95 UI | 0.95 UI | +0.0 % | ≥ 0.70 | pass |
+| worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 243 mV | +0.4 % | ≥ 100 | pass |
+| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 8.2 % of settled | +95.8 % | ≤ 5.0 | **FAIL** |
+| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 12.7 % of settled | +85061.1 % |  |  |
+| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 27.6 % of settled | +3.6 % |  |  |
+| worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 7.50 ns | +158.3 % |  |  |
+| far-end eye width, TX_SWING 2, 35 cm line | 0.71 UI | 0.74 UI | +4.2 % |  |  |
+| far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 325 mV | +0.5 % |  |  |
+| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 202 mV | -1.2 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.33 mA | +3.4 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 403 mV | +1.3 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.19 mA | +2.1 % | ≤ 10.00 | pass |
+| supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +50.0 % | ≤ 5.00 | pass |
 
 ## RX limiting amplifier (rx_la)
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| mid-band gain (min over corners) | 36.8 dB | 38.1 dB | +3.6 % | ≥ 35.0 | pass |
-| upper −3 dB frequency (min over corners) | 616 MHz | 344 MHz | -44.1 % | ≥ 300 | pass |
-| lower −3 dB frequency (max over corners) | 4.65 MHz | 4.14 MHz | -11.0 % | ≤ 15.00 | pass |
+| mid-band gain (min over corners) | 36.8 dB | 38.4 dB | +4.4 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 674 MHz | 392 MHz | -41.8 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.14 MHz | -10.2 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.110 UI | +24.2 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.082 UI | +13.5 % | ≤ 0.200 | pass |
-| latency pin → out | 0.70 ns | 1.16 ns | +65.7 % |  |  |
-| supply current | 0.87 mA | 0.88 mA | +1.0 % | ≤ 3.00 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.100 UI | +12.7 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.079 UI | +9.2 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 1.07 ns | +52.9 % |  |  |
+| supply current | 0.87 mA | 0.88 mA | +0.9 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.144 UI | +35.3 % | ≤ 0.250 | pass |
-| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 38.6 dB | -0.3 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 777 MHz | 387 MHz | -50.2 % | ≥ 300 | pass |
-| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.8 dB | -0.4 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 777 MHz | 434 MHz | -44.1 % | ≥ 300 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.120 UI | +13.2 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 38.9 dB | +0.6 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 474 MHz | -41.2 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 44.3 dB | +0.8 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 491 MHz | -41.6 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.133 UI | +54.6 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.135 UI | +57.5 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.150 UI | +41.5 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.130 UI | +23.2 % | ≤ 0.250 | pass |
+
+## CDR phase samplers (rx_samplers)
+
+| Metric | Schematic | Extracted | Change | Spec | |
+|:--|--:|--:|--:|:--|:-:|
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.009 UI | +46.9 % | ≤ 0.050 | pass |
+| phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
+| complement vs true phase skew | 50 ps | 69 ps | +37.5 % |  |  |
+| common clock-to-sample delay | 55 ps | 81 ps | +45.8 % |  |  |
 
 ## Analog debug multiplexer (dbg_mux)
 

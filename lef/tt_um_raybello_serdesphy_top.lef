@@ -28,14 +28,14 @@ MACRO tt_um_raybello_serdesphy_top
     END
   END rst_n
   PIN ua[0]
-    ANTENNADIFFAREA 7.200000 ;
+    ANTENNADIFFAREA 6.000000 ;
     PORT
       LAYER met4 ;
         RECT 151.810 0.000 152.710 1.000 ;
     END
   END ua[0]
   PIN ua[1]
-    ANTENNADIFFAREA 7.200000 ;
+    ANTENNADIFFAREA 6.000000 ;
     PORT
       LAYER met4 ;
         RECT 132.490 0.000 133.390 1.000 ;
@@ -367,8 +367,8 @@ MACRO tt_um_raybello_serdesphy_top
   END VGND
   PIN VDPWR
     USE POWER ;
-    ANTENNAGATEAREA 1991.966309 ;
-    ANTENNADIFFAREA 4198.704590 ;
+    ANTENNAGATEAREA 2003.966309 ;
+    ANTENNADIFFAREA 4062.694580 ;
     PORT
       LAYER met4 ;
         RECT 323.000 0.000 324.600 225.760 ;
@@ -380,13 +380,13 @@ MACRO tt_um_raybello_serdesphy_top
   END VDPWR
   OBS
       LAYER nwell ;
-        RECT 5.330 16.250 666.150 223.200 ;
+        RECT 5.330 16.250 581.000 217.170 ;
       LAYER li1 ;
-        RECT 5.520 16.380 665.650 222.700 ;
+        RECT 5.520 16.380 580.870 217.915 ;
       LAYER met1 ;
-        RECT 5.520 16.000 665.950 224.300 ;
+        RECT 5.520 16.000 582.370 218.270 ;
       LAYER met2 ;
-        RECT 7.000 3.115 665.950 224.300 ;
+        RECT 7.000 16.000 582.370 225.100 ;
       LAYER met3 ;
         RECT 9.265 3.110 679.700 225.300 ;
       LAYER met4 ;
@@ -444,7 +444,7 @@ MACRO tt_um_raybello_serdesphy_top
         RECT 114.470 0.000 132.090 1.400 ;
         RECT 133.790 0.000 151.410 1.400 ;
         RECT 153.110 0.000 320.400 1.400 ;
-        RECT 325.000 0.000 665.265 224.760 ;
+        RECT 325.000 0.000 579.465 224.760 ;
   END
 END tt_um_raybello_serdesphy_top
 END LIBRARY
