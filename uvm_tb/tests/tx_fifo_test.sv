@@ -48,11 +48,8 @@ class tx_fifo_test extends uvm_test;
     if (!vif.pll_lock)
       `uvm_error("TX_FIFO", "PLL did not lock; TX serializer has no clock")
 
-    // TX_003: FIFO depth = 8 words. TX_005: full flag at 7... datasheet
-    // wording aside (see docs/implementation/01-spec-vs-implementation.md
-    // "TX FIFO full threshold" note), the RTL's full flag asserts at
-    // true 8/8 occupancy - verified below by filling exactly 8 and
-    // checking full asserts on/after the 8th, not before.
+    // TX_003: FIFO depth = 4 words (shrunk from 8 to 4 for area). Verify full
+    // asserts after 4 writes.
     //
     // TX_DATA_SEL=0 (PRBS) so the FIFO write side fills but is never
     // drained by the output mux; TX_FIFO_EN=1 so word_assembler/tx_fifo
@@ -66,7 +63,7 @@ class tx_fifo_test extends uvm_test;
     else
       `uvm_info("TX_FIFO", "TX_006: TX_FIFO_EMPTY asserted before any writes - OK", UVM_LOW)
 
-    for (int unsigned i = 0; i < 8; i++) begin
+    for (int unsigned i = 0; i < 4; i++) begin
       phy_send_byte_seq seq = phy_send_byte_seq::type_id::create($sformatf("fill_%0d", i));
       seq.byte_val = 8'h00 + i;
       seq.start(env.vseqr.phy_io_sqr);
@@ -75,9 +72,9 @@ class tx_fifo_test extends uvm_test;
 
     env.regmodel.read_csr("status", "tx_fifo_full", rdata, null);
     if (rdata != 1'h1)
-      `uvm_error("TX_FIFO", $sformatf("TX_005: expected TX_FIFO_FULL=1 after 8 writes, got %0d", rdata))
+      `uvm_error("TX_FIFO", $sformatf("TX_005: expected TX_FIFO_FULL=1 after 4 writes, got %0d", rdata))
     else
-      `uvm_info("TX_FIFO", "TX_005: TX_FIFO_FULL asserted after 8 writes - OK", UVM_LOW)
+      `uvm_info("TX_FIFO", "TX_005: TX_FIFO_FULL asserted after 4 writes - OK", UVM_LOW)
 
     // TX_007: one more write while full should overflow and set
     // FIFO_ERR (sticky, docs/info.md 4.2/5.7), discarding the data.

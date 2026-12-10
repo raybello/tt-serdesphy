@@ -10,6 +10,7 @@ relative to) - see uvm_tb/scripts/regress.md for the CSV formats.
 """
 
 import argparse
+import concurrent.futures
 import csv
 import datetime
 import json
@@ -175,6 +176,8 @@ def main():
                          help="directory to store captured logs (default: <config's parent>/../results)")
     parser.add_argument("--out", default=None,
                          help="output report path (default: <config's parent>/../report.html)")
+    parser.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 4,
+                         help="parallel test jobs per build (default: CPU count)")
     args = parser.parse_args()
 
     config_path = args.config
@@ -197,22 +200,40 @@ def main():
 
         groups = plan.groups.get(build_name, {})
         report_groups = []
+        # Flatten all tests for this build so they run in parallel across CPU cores.
+        flat_jobs = []
         for group_name, tests in groups.items():
-            report_tests = []
             for i, test in enumerate(tests, start=1):
-                run_cmd = ([sys.executable, test["run_script"], "-t", test["test_name"],
-                            "-b", build_name] + shlex.split(test["run_options"]))
-                test_output, test_returncode, test_elapsed = run_step(run_cmd, cwd=os.getcwd())
-                write_log(run_results_dir, build_name, group_name,
-                          f"{test['test_name']}_{i}.log", content=test_output)
-                report_tests.append({
-                    "test_name": test["display_name"],
-                    "run_command": shlex.join(run_cmd),
-                    "status": "pass" if test_returncode == 0 else "fail",
-                    "run_time_sec": round(test_elapsed, 2),
-                    "log": test_output,
-                })
-            report_groups.append({"group_name": group_name, "tests": report_tests})
+                flat_jobs.append((group_name, i, test))
+
+        def _exec_test(job):
+            group_name, i, test = job
+            run_cmd = ([sys.executable, test["run_script"], "-t", test["test_name"],
+                        "-b", build_name, "--tag", f"{group_name}_{i}"] + shlex.split(test["run_options"]))
+            start = time.monotonic()
+            proc = subprocess.run(run_cmd, cwd=os.getcwd(), stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, text=True)
+            test_elapsed = time.monotonic() - start
+            write_log(run_results_dir, build_name, group_name,
+                      f"{test['test_name']}_{i}.log", content=proc.stdout)
+            status = "pass" if proc.returncode == 0 else "fail"
+            print(f"  [{status.upper()}] {build_name}/{group_name}/{test['display_name']} ({test_elapsed:.1f}s)",
+                  flush=True)
+            return group_name, {
+                "test_name": test["display_name"],
+                "run_command": shlex.join(run_cmd),
+                "status": status,
+                "run_time_sec": round(test_elapsed, 2),
+                "log": proc.stdout,
+            }
+
+        grouped_results = {g: [] for g in groups}
+        if returncode == 0 and flat_jobs:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+                for gname, entry in pool.map(_exec_test, flat_jobs):
+                    grouped_results[gname].append(entry)
+        for group_name in groups:
+            report_groups.append({"group_name": group_name, "tests": grouped_results[group_name]})
 
         report_builds.append({
             "build_name": build_name,

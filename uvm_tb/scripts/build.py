@@ -152,6 +152,16 @@ def main():
     parser.add_argument(
         "--no-trace", action="store_true",
         help="build without waveform (VCD) dumping support")
+    parser.add_argument(
+        "--fast-build", action="store_true",
+        help="compile C++ with -O0 (fastest compile, slowest sim; default is -O1)")
+    parser.add_argument(
+        "--O2", action="store_true",
+        help="compile C++ with -O2 (slower compile, fastest sim)")
+    parser.add_argument(
+        "-g", "--gate-level", action="store_true",
+        help="compile the post-PnR gate-level digital netlist (macros/serdesphy_digital/serdesphy_digital.nl.v) "
+             "with sky130_fd_sc_hd primitives instead of RTL")
     args = parser.parse_args()
 
     verilator = find_verilator()
@@ -164,14 +174,35 @@ def main():
         shutil.rmtree(vbuild_dir)
     os.makedirs(vbuild_dir, exist_ok=True)
 
-    resolved_filelist = resolve_filelist(FILELIST, vbuild_dir)
+    if args.gate_level:
+        pdk_dir = os.path.join(BUILD_DIR, "pdk_models")
+        os.makedirs(pdk_dir, exist_ok=True)
+        for fn in ("primitives.v", "sky130_fd_sc_hd.v"):
+            dst = os.path.join(pdk_dir, fn)
+            if not os.path.exists(dst):
+                src_pdk = os.path.join(
+                    os.environ.get("PDK_ROOT", "/foss/pdks"),
+                    "sky130A/libs.ref/sky130_fd_sc_hd/verilog", fn)
+                if os.path.exists(src_pdk):
+                    shutil.copyfile(src_pdk, dst)
+                else:
+                    # Fetch from the running OSIC container once
+                    osic = os.path.join(REPO_ROOT, "tools", "osic")
+                    subprocess.run(
+                        [osic, "cp", f"/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/{fn}",
+                         f"/foss/designs/uvm_tb/build/pdk_models/{fn}"],
+                        check=True)
 
+    src_filelist = os.path.join(UVM_TB_DIR, "filelist_gl.f") if args.gate_level else FILELIST
+    resolved_filelist = resolve_filelist(src_filelist, vbuild_dir)
+
+    cflags = "-O0" if args.fast_build else ("-O2" if args.O2 else "-O1")
     cmd = [
         verilator,
         "--timing",
         "--binary",
         "--build-jobs", "0",
-        "-CFLAGS", "-O0",
+        "-CFLAGS", cflags,
         "-Wno-fatal",
         "-Wno-UNOPTFLAT",
         "-Wno-BLKANDNBLK",

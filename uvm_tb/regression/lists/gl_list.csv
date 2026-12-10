@@ -1,0 +1,11 @@
+<NUM_SIMS>,<TEST_NAME>,<RUN_OPTIONS>,<SIMULATION_NAME>
+1,basic_test,-s 1,basic_test
+1,reset_test,-s 1,reset_test
+1,clk_test,-s 1,clk_test
+1,csr_rdwr_test,-s 1,csr_rdwr_test
+1,init_sequence_test,-s 1,init_sequence_test
+1,pll_lock_test,-s 1,pll_lock_test
+1,tx_fifo_test,-s 1,tx_fifo_test
+1,fifo_loopback_test,-s 1,fifo_loopback_test
+1,tx_rx_loopback_test,-s 1,tx_rx_loopback_test
+1,corner_case_test,-s 1,corner_case_test

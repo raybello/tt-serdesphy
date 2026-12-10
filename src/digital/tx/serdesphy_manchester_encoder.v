@@ -1,96 +1,53 @@
-/*
- * SerDes PHY Manchester Encoder
- * Converts 8-bit parallel to 16-bit biphase code
- * Logic 0: High-to-Low transition at bit center
- * Logic 1: Low-to-High transition at bit center
+/* STUDY COPY (analog/build/dsyn_study): serdesphy_manchester_encoder compact 1-stage register.
+ * Category (a): same 8b->16b Manchester encoding (0->10, 1->01); stores only 8-bit data + 1-bit valid
+ * (9 flops instead of 29; drops redundant 16-bit encoded_data_reg + 4-state FSM).
  */
-
 `default_nettype none
 
 module serdesphy_manchester_encoder (
-    // Clock and reset
-    input  wire        clk,            // 24 MHz clock
-    input  wire        rst_n,          // Active-low reset
-    
-    // Input interface
-    input  wire [7:0]  data_in,        // 8-bit parallel data
-    input  wire        data_valid,      // Input data valid
-    
-    // Output interface (to serializer)
-    output wire [15:0] manchester_data, // 16-bit Manchester encoded data
-    output wire        manchester_valid, // Output data valid
-    input  wire        serializer_ready // Ready for next encoded word
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire [7:0]  data_in,
+    input  wire        data_valid,
+    output wire [15:0] manchester_data,
+    output wire        manchester_valid,
+    input  wire        serializer_ready
 );
+    reg [7:0] data_reg;
+    reg [1:0] gap_cnt;      // 2-bit pacing: 1 cycle valid + 2 cycles idle gap (>=14 zero bits at 240 MHz)
+    reg       valid_reg;
 
-    // Internal registers
-    reg [7:0]  input_data_reg;
-    reg [15:0] encoded_data_reg;
-    reg         input_valid_reg;
-    reg         output_valid_reg;
-    reg [1:0]  encode_state;
-    
-    // State encoding
-    localparam STATE_IDLE       = 2'b00;
-    localparam STATE_ENCODING    = 2'b01;
-    localparam STATE_READY      = 2'b10;
-    localparam STATE_OUTPUT     = 2'b11;
-    
-    // State machine for encoding process
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            encode_state <= STATE_IDLE;
-            input_data_reg <= 8'h00;
-            encoded_data_reg <= 16'h0000;
-            input_valid_reg <= 0;
-            output_valid_reg <= 0;
-        end else begin
-            case (encode_state)
-                STATE_IDLE: begin
-                    output_valid_reg <= 0;
-                    if (data_valid) begin
-                        input_data_reg <= data_in;
-                        input_valid_reg <= 1;
-                        encode_state <= STATE_ENCODING;
-                    end
-                end
-                
-                STATE_ENCODING: begin
-                    // Logic 0 → 10 (High-to-Low), Logic 1 → 01 (Low-to-High)
-                    encoded_data_reg <= {
-                        input_data_reg[7] ? 2'b01 : 2'b10,
-                        input_data_reg[6] ? 2'b01 : 2'b10,
-                        input_data_reg[5] ? 2'b01 : 2'b10,
-                        input_data_reg[4] ? 2'b01 : 2'b10,
-                        input_data_reg[3] ? 2'b01 : 2'b10,
-                        input_data_reg[2] ? 2'b01 : 2'b10,
-                        input_data_reg[1] ? 2'b01 : 2'b10,
-                        input_data_reg[0] ? 2'b01 : 2'b10
-                    };
-                    encode_state <= STATE_READY;
-                end
-                
-                STATE_READY: begin
-                    output_valid_reg <= 1;
-                    encode_state <= STATE_OUTPUT;
-                end
-                
-                STATE_OUTPUT: begin
-                    if (serializer_ready) begin
-                        output_valid_reg <= 0;
-                        input_valid_reg <= 0;
-                        encode_state <= STATE_IDLE;
-                    end
-                end
-                
-                default: begin
-                    encode_state <= STATE_IDLE;
-                end
-            endcase
+            valid_reg <= 1'b0;
+            gap_cnt   <= 2'd0;
+        end else if (valid_reg) begin
+            if (serializer_ready) begin
+                valid_reg <= 1'b0;
+                gap_cnt   <= 2'd2;
+            end
+        end else if (gap_cnt != 2'd0) begin
+            gap_cnt <= gap_cnt - 2'd1;
+        end else if (data_valid) begin
+            valid_reg <= 1'b1;
         end
     end
-    
-    // Output assignments
-    assign manchester_data = encoded_data_reg;
-    assign manchester_valid = output_valid_reg;
+
+    always @(posedge clk) begin
+        if (!valid_reg && gap_cnt == 2'd0 && data_valid)
+            data_reg <= data_in;
+    end
+
+    assign manchester_data = {
+        ~data_reg[7], data_reg[7],
+        ~data_reg[6], data_reg[6],
+        ~data_reg[5], data_reg[5],
+        ~data_reg[4], data_reg[4],
+        ~data_reg[3], data_reg[3],
+        ~data_reg[2], data_reg[2],
+        ~data_reg[1], data_reg[1],
+        ~data_reg[0], data_reg[0]
+    };
+    assign manchester_valid = valid_reg;
 
 endmodule

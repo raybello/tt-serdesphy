@@ -1,4 +1,8 @@
 /*
+ * STUDY COPY (analog/build/dsyn_study): the window is judged in the 240 MHz domain at the window boundary
+ * (two flags, slow / fast, instead of the 10-bit count held for the reference domain and subtracted there).
+ * Same lock decisions.
+ *
  * SerDes PHY PLL lock detector (synthesizable; part of the digital macro)
  *
  * A frequency window on the PLL output, the metric the behavioral PLL model used: the 240 MHz edges are
@@ -35,15 +39,17 @@ module serdesphy_pll_lockdet (
 
     // ---- 240 MHz domain: count edges, store at each window boundary
     reg [2:0]  wt_sync;
-    reg [9:0]  cnt, hold;
+    reg [9:0]  cnt;
+    reg        slow, fast;           // the window just ended: count < 314 / > 326
     reg        done_tog;
     always @(posedge clk_240m or negedge rst_n)
         if (!rst_n) begin
-            wt_sync <= 3'd0; cnt <= 10'd0; hold <= 10'd0; done_tog <= 1'b0;
+            wt_sync <= 3'd0; cnt <= 10'd0; slow <= 1'b1; fast <= 1'b0; done_tog <= 1'b0;
         end else begin
             wt_sync <= {wt_sync[1:0], window_tog};
             if (wt_sync[2] != wt_sync[1]) begin
-                hold     <= cnt;
+                slow     <= cnt < FREQ_EXPECTED - FREQ_LOCK_TOLERANCE;
+                fast     <= cnt > FREQ_EXPECTED + FREQ_LOCK_TOLERANCE;
                 cnt      <= 10'd1;
                 done_tog <= ~done_tog;
             end else if (cnt != 10'h3ff)
@@ -54,8 +60,7 @@ module serdesphy_pll_lockdet (
     reg [2:0] dt_sync;
     reg       first;                       // the first window after enable is partial: skip it
     reg [1:0] good, bad;
-    wire signed [10:0] err = $signed(11'd320) - $signed({1'b0, hold});
-    wire in_win = (err <= FREQ_LOCK_TOLERANCE) && (err >= -FREQ_LOCK_TOLERANCE);
+    wire in_win = !slow && !fast;
     always @(posedge clk_ref_24m or negedge rst_n)
         if (!rst_n) begin
             dt_sync <= 3'd0; first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0;

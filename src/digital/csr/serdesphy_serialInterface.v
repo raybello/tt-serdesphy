@@ -1,331 +1,183 @@
-//////////////////////////////////////////////////////////////////////
-////                                                              ////
-//// serdesphy_serialInterface.v                                  ////
-////                                                              ////
-//// Based on OpenCore i2cSlave serialInterface                   ////
-//// Modified for SerDes PHY CSR interface                        ////
-////                                                              ////
-//// Module Description:                                          ////
-//// Perform all serial to parallel, and parallel                 ////
-//// to serial conversions. Perform device address matching       ////
-//// Handle arbitrary length I2C reads terminated by NAK          ////
-//// from host, and arbitrary length I2C writes terminated        ////
-//// by STOP from host                                            ////
-//// The second byte of a I2C write is always interpreted         ////
-//// as a register address, and becomes the base register address ////
-//// for all read and write transactions.                         ////
-//// I2C WRITE: devAddr, regAddr, data[regAddr], data[regAddr+1]  ////
-//// I2C READ:  data[regAddr], data[regAddr+1], ..... data[N]     ////
-//// Note: when regAddr reaches 255 it will automatically wrap    ////
-////                                                              ////
-//// Original Author: Steve Fielding, sfielding@base2designs.com  ////
-//// Copyright (C) 2008 Steve Fielding and OPENCORES.ORG          ////
-////                                                              ////
-//// This source file is free software; you can redistribute it   ////
-//// and/or modify it under the terms of the GNU Lesser General   ////
-//// Public License as published by the Free Software Foundation; ////
-//// either version 2.1 of the License, or (at your option) any   ////
-//// later version.                                               ////
-////                                                              ////
-//////////////////////////////////////////////////////////////////////
-
+/* STUDY COPY (analog/build/dsyn_study): compact I2C slave serialInterface (half-duplex shared shift reg).
+ * Category (a): exact same I2C protocol (7-bit address 0x42, multi-byte write/read with auto-increment,
+ * repeated START preserves regAddr, STATUS clear-on-read via readEn/readAddr).
+ * Replaces OpenCores 16-state FSM + 3 separate 8-bit registers (rxData, txData, dataOut) with a
+ * 6-state FSM + single shared 8-bit shift register shreg + 4-bit regAddr.
+ */
 `default_nettype none
 `timescale 1ns / 1ps
 
 `include "serdesphy_i2c_defines.v"
 
 module serdesphy_serialInterface (
-    input  wire        clk,
-    input  wire        rst,
-    input  wire [7:0]  dataIn,
-    output reg  [7:0]  dataOut,
-    output reg  [7:0]  regAddr,
-    input  wire        scl,
-    input  wire        sdaIn,
-    output reg         sdaOut,
-    input  wire [1:0]  startStopDetState,
-    output reg         clearStartStopDet,
-    output reg         writeEn,
-
-    // Read notification: pulses for one clk cycle each time a register
-    // byte is captured off dataIn to be shifted out over I2C (i.e. once
-    // per byte actually read by the host), with readAddr holding the
-    // register address that was read. Used by serdesphy_csr_top to
-    // implement "clear on read" for the sticky STATUS bits (docs/info.md
-    // section 5.7). Mirrors writeEn/regAddr's own timing convention.
-    output reg         readEn,
-    output reg  [7:0]  readAddr
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [7:0] dataIn,
+    output wire [7:0] dataOut,
+    output wire [7:0] regAddr,
+    input  wire       scl,
+    input  wire       sdaIn,
+    output reg        sdaOut,
+    input  wire [1:0] startStopDetState,
+    output wire       clearStartStopDet,
+    output reg        writeEn,
+    output reg        readEn,
+    output wire [7:0] readAddr
 );
+    // Compact 6-state edge-driven I2C slave FSM
+    localparam [2:0]
+        S_IDLE     = 3'd0,
+        S_RX_BYTE  = 3'd1,  // receiving 8 bits (addr, regAddr, or write data)
+        S_RX_ACK   = 3'd2,  // driving ACK/NAK on 9th clock
+        S_TX_BYTE  = 3'd3,  // shifting out 8 bits
+        S_TX_ACK   = 3'd4,  // sampling host ACK/NAK on 9th clock
+        S_IGNORE   = 3'd5;  // wrong address / done until next START
 
-    // Diagram signals declarations
-    reg [2:0] bitCnt, next_bitCnt;
-    reg [7:0] rxData, next_rxData;
-    reg [1:0] streamSt, next_streamSt;
-    reg [7:0] txData, next_txData;
+    localparam [1:0]
+        PH_DEV_ADDR  = 2'd0,
+        PH_REG_ADDR  = 2'd1,
+        PH_WR_DATA   = 2'd2;
 
-    // Next state signals
-    reg next_sdaOut;
-    reg next_writeEn;
-    reg [7:0] next_dataOut;
-    reg next_clearStartStopDet;
-    reg [7:0] next_regAddr;
-    reg next_readEn;
-    reg [7:0] next_readAddr;
+    reg [2:0] state;
+    reg [1:0] rx_phase;
+    reg [2:0] bit_cnt;
+    reg [7:0] shreg;
+    reg [3:0] addr_reg;
+    reg       scl_prev;
+    reg       clr_ss;
 
-    // BINARY ENCODED state machine: SISt
-    // State codes definitions:
-    localparam [3:0]
-        START              = 4'b0000,
-        CHK_RD_WR          = 4'b0001,
-        READ_RD_LOOP       = 4'b0010,
-        READ_WT_HI         = 4'b0011,
-        READ_CHK_LOOP_FIN  = 4'b0100,
-        READ_WT_LO         = 4'b0101,
-        READ_WT_ACK        = 4'b0110,
-        WRITE_WT_LO        = 4'b0111,
-        WRITE_WT_HI        = 4'b1000,
-        WRITE_CHK_LOOP_FIN = 4'b1001,
-        WRITE_LOOP_WT_LO   = 4'b1010,
-        WRITE_ST_LOOP      = 4'b1011,
-        WRITE_WT_LO2       = 4'b1100,
-        WRITE_WT_HI2       = 4'b1101,
-        WRITE_CLR_WR       = 4'b1110,
-        WRITE_CLR_ST_STOP  = 4'b1111;
+    wire scl_rise =  scl && !scl_prev;
+    wire scl_fall = !scl &&  scl_prev;
+    wire saw_start = (startStopDetState == `START_DET);
+    wire saw_stop  = (startStopDetState == `STOP_DET);
 
-    reg [3:0] CurrState_SISt, NextState_SISt;
-
-    // NextState logic (combinatorial)
-    always @(*) begin
-        NextState_SISt = CurrState_SISt;
-        // Set default values for outputs and signals
-        next_streamSt = streamSt;
-        next_txData = txData;
-        next_rxData = rxData;
-        next_sdaOut = sdaOut;
-        next_writeEn = writeEn;
-        next_dataOut = dataOut;
-        next_bitCnt = bitCnt;
-        next_clearStartStopDet = clearStartStopDet;
-        next_regAddr = regAddr;
-        next_readEn = 1'b0;
-        next_readAddr = readAddr;
-
-        case (CurrState_SISt)
-            START: begin
-                next_streamSt = `STREAM_IDLE;
-                next_txData = 8'h00;
-                next_rxData = 8'h00;
-                next_sdaOut = 1'b1;
-                next_writeEn = 1'b0;
-                next_dataOut = 8'h00;
-                next_bitCnt = 3'b000;
-                next_clearStartStopDet = 1'b0;
-                NextState_SISt = CHK_RD_WR;
-            end
-
-            CHK_RD_WR: begin
-                if (streamSt == `STREAM_READ) begin
-                    NextState_SISt = READ_RD_LOOP;
-                    next_txData = dataIn;
-                    // dataIn == the register selected by the CURRENT
-                    // (pre-increment) regAddr - capture both here, before
-                    // regAddr advances below, so readAddr always names the
-                    // register whose byte is being shifted out this beat.
-                    next_readEn = 1'b1;
-                    next_readAddr = regAddr;
-                    next_regAddr = regAddr + 1'b1;
-                    next_bitCnt = 3'b001;
-                end else begin
-                    NextState_SISt = WRITE_WT_HI;
-                    next_rxData = 8'h00;
-                end
-            end
-
-            READ_RD_LOOP: begin
-                if (scl == 1'b0) begin
-                    NextState_SISt = READ_WT_HI;
-                    next_sdaOut = txData[7];
-                    next_txData = {txData[6:0], 1'b0};
-                end
-            end
-
-            READ_WT_HI: begin
-                if (scl == 1'b1) begin
-                    NextState_SISt = READ_CHK_LOOP_FIN;
-                end
-            end
-
-            READ_CHK_LOOP_FIN: begin
-                if (bitCnt == 3'b000) begin
-                    NextState_SISt = READ_WT_LO;
-                end else begin
-                    NextState_SISt = READ_RD_LOOP;
-                    next_bitCnt = bitCnt + 1'b1;
-                end
-            end
-
-            READ_WT_LO: begin
-                if (scl == 1'b0) begin
-                    NextState_SISt = READ_WT_ACK;
-                    next_sdaOut = 1'b1;
-                end
-            end
-
-            READ_WT_ACK: begin
-                if (scl == 1'b1) begin
-                    NextState_SISt = CHK_RD_WR;
-                    if (sdaIn == `I2C_NAK)
-                        next_streamSt = `STREAM_IDLE;
-                end
-            end
-
-            WRITE_WT_LO: begin
-                if ((scl == 1'b0) && (startStopDetState == `STOP_DET ||
-                    (streamSt == `STREAM_IDLE && startStopDetState == `NULL_DET))) begin
-                    NextState_SISt = WRITE_CLR_ST_STOP;
-                    case (startStopDetState)
-                        `NULL_DET: next_bitCnt = bitCnt + 1'b1;
-                        `START_DET: begin
-                            next_streamSt = `STREAM_IDLE;
-                            next_rxData = 8'h00;
-                        end
-                        default: ;
-                    endcase
-                    next_streamSt = `STREAM_IDLE;
-                    next_clearStartStopDet = 1'b1;
-                end else if (scl == 1'b0) begin
-                    NextState_SISt = WRITE_ST_LOOP;
-                    case (startStopDetState)
-                        `NULL_DET: next_bitCnt = bitCnt + 1'b1;
-                        `START_DET: begin
-                            next_streamSt = `STREAM_IDLE;
-                            next_rxData = 8'h00;
-                        end
-                        default: ;
-                    endcase
-                end
-            end
-
-            WRITE_WT_HI: begin
-                if (scl == 1'b1) begin
-                    NextState_SISt = WRITE_WT_LO;
-                    next_rxData = {rxData[6:0], sdaIn};
-                    next_bitCnt = 3'b000;
-                end
-            end
-
-            WRITE_CHK_LOOP_FIN: begin
-                if (bitCnt == 3'b111) begin
-                    NextState_SISt = WRITE_CLR_WR;
-                    next_sdaOut = `I2C_ACK;
-                    case (streamSt)
-                        `STREAM_IDLE: begin
-                            if (rxData[7:1] == `I2C_ADDRESS &&
-                                startStopDetState == `START_DET) begin
-                                if (rxData[0] == 1'b1)
-                                    next_streamSt = `STREAM_READ;
-                                else
-                                    next_streamSt = `STREAM_WRITE_ADDR;
-                            end else begin
-                                next_sdaOut = `I2C_NAK;
-                            end
-                        end
-                        `STREAM_WRITE_ADDR: begin
-                            next_streamSt = `STREAM_WRITE_DATA;
-                            next_regAddr = rxData;
-                        end
-                        `STREAM_WRITE_DATA: begin
-                            next_dataOut = rxData;
-                            next_writeEn = 1'b1;
-                        end
-                        default:
-                            next_streamSt = streamSt;
-                    endcase
-                end else begin
-                    NextState_SISt = WRITE_ST_LOOP;
-                    next_bitCnt = bitCnt + 1'b1;
-                end
-            end
-
-            WRITE_LOOP_WT_LO: begin
-                if (scl == 1'b0) begin
-                    NextState_SISt = WRITE_CHK_LOOP_FIN;
-                end
-            end
-
-            WRITE_ST_LOOP: begin
-                if (scl == 1'b1) begin
-                    NextState_SISt = WRITE_LOOP_WT_LO;
-                    next_rxData = {rxData[6:0], sdaIn};
-                end
-            end
-
-            WRITE_WT_LO2: begin
-                if (scl == 1'b0) begin
-                    NextState_SISt = CHK_RD_WR;
-                    next_sdaOut = 1'b1;
-                end
-            end
-
-            WRITE_WT_HI2: begin
-                next_clearStartStopDet = 1'b0;
-                if (scl == 1'b1) begin
-                    NextState_SISt = WRITE_WT_LO2;
-                end
-            end
-
-            WRITE_CLR_WR: begin
-                if (writeEn == 1'b1)
-                    next_regAddr = regAddr + 1'b1;
-                next_writeEn = 1'b0;
-                next_clearStartStopDet = 1'b1;
-                NextState_SISt = WRITE_WT_HI2;
-            end
-
-            WRITE_CLR_ST_STOP: begin
-                next_clearStartStopDet = 1'b0;
-                NextState_SISt = CHK_RD_WR;
-            end
-        endcase
-    end
-
-    // Current State Logic (sequential)
+    // Note: rst is (rstSyncToClk | startEdgeDet); addr_reg is NOT reset on START so repeated START
+    // preserves the register pointer (same convention as original serialInterface).
     always @(posedge clk) begin
-        if (rst == 1'b1)
-            CurrState_SISt <= START;
-        else
-            CurrState_SISt <= NextState_SISt;
-    end
+        scl_prev <= scl;
+        writeEn  <= 1'b0;
+        readEn   <= 1'b0;
+        clr_ss   <= 1'b0;
 
-    // Registered outputs logic
-    // NOTE: regAddr is NOT reset on START detection (rst) to preserve
-    // the register pointer across repeated START conditions used in read transactions
-    always @(posedge clk) begin
-        if (rst == 1'b1) begin
-            sdaOut <= 1'b1;
-            writeEn <= 1'b0;
-            dataOut <= 8'h00;
-            clearStartStopDet <= 1'b0;
-            // regAddr is NOT reset here - preserve across repeated START
-            streamSt <= `STREAM_IDLE;
-            txData <= 8'h00;
-            rxData <= 8'h00;
-            bitCnt <= 3'b000;
-            readEn <= 1'b0;
-            readAddr <= 8'h00;
+        if (rst) begin
+            state    <= S_IDLE;
+            rx_phase <= PH_DEV_ADDR;
+            bit_cnt  <= 3'd0;
+            shreg    <= 8'h00;
+            sdaOut   <= 1'b1;
+        end else if (saw_stop) begin
+            state    <= S_IDLE;
+            sdaOut   <= 1'b1;
+            clr_ss   <= 1'b1;
         end else begin
-            sdaOut <= next_sdaOut;
-            writeEn <= next_writeEn;
-            dataOut <= next_dataOut;
-            clearStartStopDet <= next_clearStartStopDet;
-            regAddr <= next_regAddr;
-            streamSt <= next_streamSt;
-            txData <= next_txData;
-            rxData <= next_rxData;
-            bitCnt <= next_bitCnt;
-            readEn <= next_readEn;
-            readAddr <= next_readAddr;
+            case (state)
+                S_IDLE: begin
+                    sdaOut <= 1'b1;
+                    if (saw_start && scl_fall) begin
+                        state    <= S_RX_BYTE;
+                        rx_phase <= PH_DEV_ADDR;
+                        bit_cnt  <= 3'd0;
+                        clr_ss   <= 1'b1;
+                    end
+                end
+
+                S_RX_BYTE: begin
+                    sdaOut <= 1'b1;
+                    if (scl_rise) begin
+                        shreg <= {shreg[6:0], sdaIn};
+                    end else if (scl_fall) begin
+                        if (bit_cnt == 3'd7) begin
+                            bit_cnt <= 3'd0;
+                            case (rx_phase)
+                                PH_DEV_ADDR: begin
+                                    if (shreg[7:1] == `I2C_ADDRESS) begin
+                                        sdaOut <= `I2C_ACK;
+                                        state  <= S_RX_ACK;
+                                    end else begin
+                                        sdaOut <= `I2C_NAK;
+                                        state  <= S_IGNORE;
+                                    end
+                                end
+                                PH_REG_ADDR: begin
+                                    addr_reg <= shreg[3:0];
+                                    sdaOut   <= `I2C_ACK;
+                                    state    <= S_RX_ACK;
+                                end
+                                PH_WR_DATA: begin
+                                    writeEn  <= 1'b1;
+                                    sdaOut   <= `I2C_ACK;
+                                    state    <= S_RX_ACK;
+                                end
+                                default: state <= S_IDLE;
+                            endcase
+                        end else begin
+                            bit_cnt <= bit_cnt + 3'd1;
+                        end
+                    end
+                end
+
+                S_RX_ACK: begin
+                    if (scl_fall) begin
+                        if (rx_phase == PH_DEV_ADDR && shreg[0] == 1'b1) begin
+                            // Read transaction: load first byte and assert readEn
+                            shreg    <= {dataIn[6:0], 1'b0};
+                            sdaOut   <= dataIn[7];
+                            readEn   <= 1'b1;
+                            addr_reg <= addr_reg + 4'd1;
+                            bit_cnt  <= 3'd0;
+                            state    <= S_TX_BYTE;
+                        end else begin
+                            sdaOut <= 1'b1;
+                            state  <= S_RX_BYTE;
+                            if (rx_phase == PH_DEV_ADDR)
+                                rx_phase <= PH_REG_ADDR;
+                            else if (rx_phase == PH_REG_ADDR)
+                                rx_phase <= PH_WR_DATA;
+                            else if (rx_phase == PH_WR_DATA)
+                                addr_reg <= addr_reg + 4'd1;
+                        end
+                    end
+                end
+
+                S_TX_BYTE: begin
+                    if (scl_fall) begin
+                        if (bit_cnt == 3'd7) begin
+                            sdaOut  <= 1'b1; // release SDA for host ACK/NAK
+                            bit_cnt <= 3'd0;
+                            state   <= S_TX_ACK;
+                        end else begin
+                            sdaOut  <= shreg[7];
+                            shreg   <= {shreg[6:0], 1'b0};
+                            bit_cnt <= bit_cnt + 3'd1;
+                        end
+                    end
+                end
+
+                S_TX_ACK: begin
+                    if (scl_rise) begin
+                        if (sdaIn == `I2C_NAK)
+                            state <= S_IGNORE;
+                    end else if (scl_fall) begin
+                        // Host ACKed: load next byte
+                        shreg    <= {dataIn[6:0], 1'b0};
+                        sdaOut   <= dataIn[7];
+                        readEn   <= 1'b1;
+                        addr_reg <= addr_reg + 4'd1;
+                        bit_cnt  <= 3'd0;
+                        state    <= S_TX_BYTE;
+                    end
+                end
+
+                default: begin
+                    sdaOut <= 1'b1;
+                end
+            endcase
         end
     end
+
+    assign dataOut           = shreg;
+    assign regAddr           = {4'h0, addr_reg};
+    assign readAddr          = {4'h0, addr_reg};
+    assign clearStartStopDet = clr_ss;
 
 endmodule

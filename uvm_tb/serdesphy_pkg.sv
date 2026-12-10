@@ -95,11 +95,14 @@ package serdesphy_pkg;
   `include "tests/tx_fifo_test.sv"
   `include "tests/pll_lock_test.sv"
   `include "tests/pll_calibration_test.sv"
-  `include "tests/test_mode_test.sv"
   `include "tests/corner_case_test.sv"
   `include "tests/fifo_loopback_test.sv"
+  `include "tests/cdr_freq_offset_test.sv"
+`ifndef GATE_LEVEL
+  // White-box RTL tests that probe internal sub-module hierarchy inside serdesphy_digital
+  `include "tests/test_mode_test.sv"
   `include "tests/prbs_generator_test.sv"
   `include "tests/prbs_checker_test.sv"
-  `include "tests/cdr_freq_offset_test.sv"
+`endif
 
 endpackage : serdesphy_pkg

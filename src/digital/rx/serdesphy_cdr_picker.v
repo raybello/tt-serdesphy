@@ -1,58 +1,41 @@
+`define CDR_FAST_BITS
 /*
- * SerDes PHY CDR phase picker (synthesizable; docs/implementation/cdr/README.md)
- *
- * Input: snap[9:0], ten samples of the received data taken by the PLL's ten phases during the
- * previous clk period (snap[0] at phase 0 ... snap[9] at phase 9, 0.1 UI apart), retimed into clk.
- *
- *  1. Edge detector: an edge at position k (k = 0..9) means snap[k] differs from the sample before it
- *     (snap[k-1], or last period's snap[9] for k = 0). The ideal sampling phase is half a UI after the
- *     edge, k + 4.5: the picker steers its pick p toward k + 4 / k + 5.
- *  2. Vote: err = (2k + 9 - 2p) mod 20 mapped to -10..9 (half-phase units); err > 0 votes late (move p
- *     later), err < 0 early. One vote per period with an edge.
- *  3. Votes accumulate; when the net count reaches +K (or -K) p moves one step later (earlier) and the
- *     count restarts. K = 2 << (cdr_gain - 3), cdr_gain clamped to 3..6 (K = 2, 4, 8, 16); K = 2 while
- *     cdr_fast_lock and not yet locked. Tracking therefore scales with the number of edges, not with
- *     time: sparse (bursty) traffic still tracks, and with no data the count and p simply hold.
- *     Re-acquire: after >= 16 periods without an edge (an idle gap, during which the clocks kept
- *     drifting) the next 8 edges use K = 1, so the phase catches up within the first bits of a word.
- *  4. Bits: the received bit is snap[p]. When p wraps 9 -> 0 the next sample would repeat a chip, so
- *     that period delivers no bit (nbits = 0); when p wraps 0 -> 9 a chip would be skipped, so that
- *     period delivers two (last period's snap[9], then this period's: nbits = 2, bit0 first).
- *  5. Lock, judged per window of 256 periods by phase quality: an edge is good when it lands within
- *     +-1.5 phases of where the current pick expects it (|err| <= 3 half-phases). Lock when the window
- *     held >= 16 edges (data present: an idle line never reads as locked) and >= 7/8 of them were good;
- *     unlock when < 3/4 were good or the window held < 4 edges. Steady moves while tracking a frequency
- *     offset do not affect lock.
+ * STUDY COPY (analog/build/dsyn_study): serdesphy_cdr_picker, area / timing reduced.
+ * Same ports and the same decisions as src/digital/rx/serdesphy_cdr_picker.v (see that file for the
+ * algorithm). Changes:
+ *  1. vote accumulator as sign + magnitude (5 bits) and the move threshold K (1, 2, 4, 8, 16) as a
+ *     registered 5-bit mask: "|acc + vote| >= K" is an AND-OR of the magnitude with the mask instead of
+ *     three 8-bit signed comparisons against k_th - 1 / k_th / k_th + 1 (the ss critical path, -3.9 ns).
+ *  2. lock window judged from two running scores instead of edge / good counts plus 3x / 7x products:
+ *       A = 8 good - 7 edges  (each edge: good +1, bad -7)  -> lock    needs A >= 0 and edges >= 16
+ *       B = 4 good - 3 edges  (each edge: good +1, bad -3)  -> unlock when B < 0 or edges < 4
+ *     frozen once below -256 (no window of 256 periods can recover from there, so freezing never changes a
+ *     decision); edges only need counting to 16. Same two-period judge delay as the original.
+ *  3. (`CDR_FAST_BITS) the bits are taken from the stage-1 snapshot instead of a second copy one period
+ *     older (snap_q2 / prev9_q2 removed): data one period earlier, loop unchanged.
  */
-
 `default_nettype none
 
 module serdesphy_cdr_picker (
-    input  wire       clk,            // CLK_240M (PLL phase 0, or the RX-side PLL in offset tests)
+    input  wire       clk,
     input  wire       rst_n,
-    input  wire       cdr_rst,        // CSR CDR_RST (active high)
+    input  wire       cdr_rst,
     input  wire       enable,
-    input  wire [2:0] cdr_gain,       // update interval select
+    input  wire [2:0] cdr_gain,
     input  wire       cdr_fast_lock,
-    input  wire [9:0] snap,           // samples of the previous period, phase order
+    input  wire [9:0] snap,
 
-    output reg  [1:0] nbits,          // bits delivered this period (0, 1 or 2)
-    output reg        bit0,           // first (or only) bit
-    output reg        bit1,           // second bit when nbits == 2
+    output reg  [1:0] nbits,
+    output reg        bit0,
+    output reg        bit1,
     output reg        cdr_lock,
-    output reg        step_toggle,    // toggles on every phase move (CDR_STEP debug pin)
-    output reg  [3:0] pick,           // current phase (0..9)
-    output reg        vote_early,     // debug: this period voted early
-    output reg        vote_late       // debug: this period voted late
+    output reg        step_toggle,
+    output reg  [3:0] pick,
+    output reg        vote_early,
+    output reg        vote_late
 );
-
-    // Pipelined for 240 MHz at the slow corner: stage 1 finds the edge in the incoming snapshot and
-    // registers it with the snapshot; stage 2 votes, moves the pick and delivers bits from that registered
-    // snapshot; each lock window is judged the cycle after it closes. The same decisions as one stage,
-    // one period later.
-
     // ---- stage 1: edge position (first transition in the snapshot)
-    reg        prev9;            // phase 9 of the previous snapshot
+    reg        prev9;
     reg        have_edge;
     reg  [3:0] edge_k;
     integer    i;
@@ -69,59 +52,76 @@ module serdesphy_cdr_picker (
             edge_k    = 4'd0;
         end
     end
-    reg  [9:0] snap_q;           // stage 2: the snapshot, its edge, and phase 9 of the one before it
+    reg  [9:0] snap_q;
     reg        he_q;
     reg  [3:0] ek_q;
     reg        prev9_q;
 
-    // ---- stage 2: phase error in half-phase units, (2k + 9 - 2p) mod 20 mapped to -10..9. With
-    // m = (k - p) mod 10 it is 9, -9, -7, -5, -3, -1, 1, 3, 5, 7 for m = 0..9: late (> 0) for m = 0, 6..9,
-    // early for m = 1..5, within +-3 half-phases ("good") for m = 4..7. Registered (stage 3 uses it).
+    // ---- stage 2: vote
     wire [4:0] kd = {1'b0, ek_q} - {1'b0, pick};
     wire [3:0] m  = kd[4] ? kd[3:0] + 4'd10 : kd[3:0];
     wire       v_late  = he_q && (m == 4'd0 || m >= 4'd6);
     wire       v_early = he_q && (m >= 4'd1 && m <= 4'd5);
     wire       good    = he_q && (m >= 4'd4 && m <= 4'd7);
     reg        vl_q, ve_q, good_q, he_q2;
+`ifdef CDR_FAST_BITS
+    wire [9:0] sbits  = snap_q;     // bits from the stage-1 snapshot
+    wire       sprev9 = prev9_q;
+`else
     reg  [9:0] snap_q2;
     reg        prev9_q2;
+    wire [9:0] sbits  = snap_q2;
+    wire       sprev9 = prev9_q2;
+`endif
 
-    // ---- stage 3: vote accumulator, pick, bits. A vote was measured against the pick of the period
-    // before; right after a move that pick is stale, so the vote that follows a move is dropped.
+    // ---- stage 3: accumulator (sign + magnitude), pick, bits
     reg        moved;
     wire       vote_up = vl_q & ~moved;
     wire       vote_dn = ve_q & ~moved;
     reg        locked_once;
     wire [2:0] g = (cdr_gain < 3'd3) ? 3'd3 : (cdr_gain > 3'd6) ? 3'd6 : cdr_gain;
-    reg  [4:0] idle_cnt;     // periods since the last edge (saturating)
-    reg  [3:0] reacq;        // edges left in re-acquire mode
-    wire signed [7:0] k_norm = (cdr_fast_lock && !locked_once) ? 8'sd2 : ($signed(8'sd2) <<< (g - 3'd3));
-    reg  signed [7:0] k_th;  // the move threshold, registered (it follows reacq / lock a period late)
-    reg  signed [7:0] acc;
-    // acc + vote >= k_th / <= -k_th, as comparisons of acc alone
-    wire       ge_km1 = acc >= k_th - 8'sd1, ge_k = acc >= k_th, ge_kp1 = acc >= k_th + 8'sd1;
-    wire       le_km1 = acc <= -k_th + 8'sd1, le_k = acc <= -k_th, le_kp1 = acc <= -k_th - 8'sd1;
-    wire       move_up = vote_up ? ge_km1 : vote_dn ? ge_kp1 : ge_k;
-    wire       move_dn = vote_dn ? le_km1 : vote_up ? le_kp1 : le_k;
-    wire signed [7:0] acc_next = acc + (vote_up ? 8'sd1 : vote_dn ? -8'sd1 : 8'sd0);
+    reg  [4:0] idle_cnt;
+    reg  [3:0] reacq;
+    // K = 2 << (g - 3) (or 2 in fast lock, 1 in re-acquire) as the mask ~(K - 1) over 5 bits
+    wire [4:0] k_mask_norm = (cdr_fast_lock && !locked_once) ? 5'b11110 :
+                             (g == 3'd3) ? 5'b11110 : (g == 3'd4) ? 5'b11100 :
+                             (g == 3'd5) ? 5'b11000 : 5'b10000;
+    reg  [4:0] k_mask;          // registered, as k_th was (follows reacq / lock a period late)
+    reg        acc_neg;         // accumulator = acc_neg ? -acc_mag : acc_mag, |acc| <= 16
+    reg  [4:0] acc_mag;
+    // the three candidates (vote up / down / none) in parallel from the registered accumulator, then select:
+    // keeps the vote -> move -> pick / bit path short
+    wire       mag_z   = (acc_mag == 5'd0);
+    wire [4:0] mag_p   = acc_mag + 5'd1;
+    wire [4:0] mag_m   = acc_mag - 5'd1;
+    wire       r_p     = |(mag_p & k_mask);
+    wire       r_m     = |(mag_m & k_mask);
+    wire       r_0     = |(acc_mag & k_mask);
+    // vote up: grows a positive (or zero) accumulator, shrinks a negative one; vote down the mirror image
+    wire       move_up = vote_up ? ((~acc_neg | mag_z) & r_p) : vote_dn ? (~acc_neg & ~mag_z & r_m) : (~acc_neg & r_0);
+    wire       move_dn = vote_dn ? (( acc_neg | mag_z) & r_p) : vote_up ? ( acc_neg & ~mag_z & r_m) : ( acc_neg & r_0);
+    wire       grow    = (vote_up & (~acc_neg | mag_z)) | (vote_dn & (acc_neg | mag_z));
+    wire [4:0] mag_nx  = grow ? mag_p : (vote_up | vote_dn) ? mag_m : acc_mag;
+    wire       neg_nx  = grow ? vote_dn : acc_neg;
     wire [3:0] pick_up = (pick == 4'd9) ? 4'd0 : pick + 4'd1;
     wire [3:0] pick_dn = (pick == 4'd0) ? 4'd9 : pick - 4'd1;
+    wire       b_stay  = sbits[pick];          // the bit for each outcome, from the registered pick
+    wire       b_up    = sbits[pick_up];
+    wire       b_dn    = sbits[pick_dn];
 
-    // ---- stage 4: lock windows of 256 periods (counts of the registered edge / good flags); a closed
-    // window is judged over the next two periods (products, then comparisons)
+    // ---- stage 4: lock windows of 256 periods
     reg        he_r, good_r;
     reg  [7:0] win_cnt;
-    reg  [7:0] win_edges, win_good;   // saturating
-    wire [7:0] edges_end = (win_edges == 8'hFF) ? 8'hFF : win_edges + {7'd0, he_r};
-    wire [7:0] good_end  = (win_good  == 8'hFF) ? 8'hFF : win_good  + {7'd0, good_r};
+    reg  signed [9:0] sa, sb;   // 8g - 7e, 4g - 3e; frozen once below -256 (then no window can recover)
+    reg  [4:0] win_e;           // edges, saturating at 16
+    wire       sa_fl = sa[9] & ~sa[8];             // sa < -256
+    wire       sb_fl = sb[9] & ~sb[8];
+    wire signed [9:0] sa_end = sa_fl ? sa : sa + (good_r ? 10'sd1 : he_r ? -10'sd7 : 10'sd0);
+    wire signed [9:0] sb_end = sb_fl ? sb : sb + (good_r ? 10'sd1 : he_r ? -10'sd3 : 10'sd0);
+    wire [4:0] e_end = win_e[4] ? win_e : win_e + {4'd0, he_r};
     reg  [1:0] judge;
-    reg  [7:0] fin_edges, fin_good;
-    reg  [9:0] e3;           // 3 x edges (<= 765)
-    reg  [10:0] e7;          // 7 x edges (<= 1785)
-    reg        few;
+    reg        lock_ok, lock_bad;
 
-    // Reset: CDR_RST, disable and the chip reset clear everything at once, without needing the clock (it
-    // stops when PLL_RST is asserted together with CDR_RST); release is synchronised to clk.
     wire       arst_n = rst_n & ~cdr_rst & enable;
     reg  [1:0] rsync;
     always @(posedge clk or negedge arst_n)
@@ -131,66 +131,39 @@ module serdesphy_cdr_picker (
 
     always @(posedge clk or negedge srst_n) begin
         if (!srst_n) begin
-            prev9 <= 1'b0;
-            snap_q <= 10'd0;
-            he_q <= 1'b0;
-            ek_q <= 4'd0;
-            prev9_q <= 1'b0;
-            vl_q <= 1'b0;
-            ve_q <= 1'b0;
-            good_q <= 1'b0;
-            he_q2 <= 1'b0;
-            snap_q2 <= 10'd0;
-            prev9_q2 <= 1'b0;
-            moved <= 1'b0;
-            pick <= 4'd0;
-            acc <= 8'sd0;
-            k_th <= 8'sd2;
-            idle_cnt <= 5'd0;
-            reacq <= 4'd0;
-            he_r <= 1'b0;
-            good_r <= 1'b0;
-            win_cnt <= 8'd0;
-            win_edges <= 8'd0;
-            win_good <= 8'd0;
-            judge <= 2'b00;
-            fin_edges <= 8'd0;
-            fin_good <= 8'd0;
-            e3 <= 10'd0;
-            e7 <= 11'd0;
-            few <= 1'b0;
-            cdr_lock <= 1'b0;
-            locked_once <= 1'b0;
-            step_toggle <= 1'b0;
-            nbits <= 2'd0;
-            bit0 <= 1'b0;
-            bit1 <= 1'b0;
-            vote_early <= 1'b0;
-            vote_late <= 1'b0;
+            prev9 <= 1'b0; snap_q <= 10'd0; he_q <= 1'b0; ek_q <= 4'd0; prev9_q <= 1'b0;
+            vl_q <= 1'b0; ve_q <= 1'b0; good_q <= 1'b0; he_q2 <= 1'b0;
+`ifndef CDR_FAST_BITS
+            snap_q2 <= 10'd0; prev9_q2 <= 1'b0;
+`endif
+            moved <= 1'b0; pick <= 4'd0; acc_neg <= 1'b0; acc_mag <= 5'd0; k_mask <= 5'b11110;
+            idle_cnt <= 5'd0; reacq <= 4'd0;
+            he_r <= 1'b0; good_r <= 1'b0; win_cnt <= 8'd0; sa <= 10'sd0; sb <= 10'sd0; win_e <= 5'd0;
+            judge <= 2'b00; lock_ok <= 1'b0; lock_bad <= 1'b0;
+            cdr_lock <= 1'b0; locked_once <= 1'b0; step_toggle <= 1'b0;
+            nbits <= 2'd0; bit0 <= 1'b0; bit1 <= 1'b0; vote_early <= 1'b0; vote_late <= 1'b0;
         end else begin
-            // stage 1
             prev9   <= snap[9];
             snap_q  <= snap;
             he_q    <= have_edge;
             ek_q    <= edge_k;
             prev9_q <= prev9;
 
-            // stage 2
             vl_q     <= v_late;
             ve_q     <= v_early;
             good_q   <= good;
             he_q2    <= he_q;
+`ifndef CDR_FAST_BITS
             snap_q2  <= snap_q;
             prev9_q2 <= prev9_q;
+`endif
 
-            // stage 3
             vote_late  <= vote_up;
             vote_early <= vote_dn;
             he_r       <= he_q2;
             good_r     <= good_q;
-            k_th       <= (reacq != 4'd0) ? 8'sd1 : k_norm;
+            k_mask     <= (reacq != 4'd0) ? 5'b11111 : k_mask_norm;
 
-            // gap detection / re-acquire
             if (he_q2) begin
                 idle_cnt <= 5'd0;
                 if (idle_cnt >= 5'd16)  reacq <= 4'd8;
@@ -199,64 +172,49 @@ module serdesphy_cdr_picker (
                 idle_cnt <= idle_cnt + 5'd1;
             end
 
-            // bits: one from the current pick unless the pick wraps (below)
             nbits <= 2'd1;
-            bit0  <= snap_q2[pick];
+            bit0  <= b_stay;
             moved <= move_up | move_dn;
 
             if (move_up) begin
-                acc <= 8'sd0;
+                acc_neg <= 1'b0; acc_mag <= 5'd0;
                 step_toggle <= ~step_toggle;
                 pick <= pick_up;
-                if (pick == 4'd9)
-                    nbits <= 2'd0;              // next sample repeats a chip: no bit this period
-                else
-                    bit0  <= snap_q2[pick_up];
+                if (pick == 4'd9) nbits <= 2'd0;
+                else              bit0  <= b_up;
             end else if (move_dn) begin
-                acc <= 8'sd0;
+                acc_neg <= 1'b0; acc_mag <= 5'd0;
                 step_toggle <= ~step_toggle;
                 pick <= pick_dn;
                 if (pick == 4'd0) begin
-                    // the sample point jumps from last period's phase 0 to this period's phase 9:
-                    // last period's phase-9 chip would be skipped, deliver it first
                     nbits <= 2'd2;
-                    bit0  <= prev9_q2;
-                    bit1  <= snap_q2[9];
+                    bit0  <= sprev9;
+                    bit1  <= sbits[9];
                 end else begin
-                    bit0  <= snap_q2[pick_dn];
+                    bit0  <= b_dn;
                 end
             end else begin
-                acc <= acc_next;
+                acc_neg <= neg_nx; acc_mag <= mag_nx;
             end
 
-            // stage 4: lock windows
+            // lock windows
             judge <= {judge[0], 1'b0};
             if (win_cnt == 8'd255) begin
-                win_cnt   <= 8'd0;
-                win_edges <= 8'd0;
-                win_good  <= 8'd0;
-                fin_edges <= edges_end;
-                fin_good  <= good_end;
-                judge[0]  <= 1'b1;
+                win_cnt  <= 8'd0;
+                sa <= 10'sd0; sb <= 10'sd0; win_e <= 5'd0;
+                lock_ok  <= !e_end[4] ? 1'b0 : (sa_end >= 0);     // >= 16 edges and 8g >= 7e
+                lock_bad <= (e_end < 5'd4) || (sb_end < 0);        // < 4 edges or 4g < 3e
+                judge[0] <= 1'b1;
             end else begin
-                win_cnt   <= win_cnt + 8'd1;
-                win_edges <= edges_end;
-                win_good  <= good_end;
-            end
-            if (judge[0]) begin
-                e3  <= {2'b00, fin_edges} + {1'b0, fin_edges, 1'b0};
-                e7  <= {1'b0, fin_edges, 2'b00} + {2'b00, fin_edges, 1'b0} + {3'b000, fin_edges};
-                few <= fin_edges < 8'd4;
+                win_cnt <= win_cnt + 8'd1;
+                sa <= sa_end; sb <= sb_end; win_e <= e_end;
             end
             if (judge[1]) begin
-                if (few || ({fin_good, 2'b00}) < e3) begin
-                    cdr_lock <= 1'b0;               // no data, or poor phase
-                end else if (fin_edges >= 8'd16 && {fin_good, 3'b000} >= e7) begin
-                    cdr_lock    <= 1'b1;
-                    locked_once <= 1'b1;
-                end
+                if (lock_bad)     cdr_lock <= 1'b0;
+                else if (lock_ok) begin cdr_lock <= 1'b1; locked_once <= 1'b1; end
             end
         end
     end
-
 endmodule
+
+`default_nettype wire

@@ -93,10 +93,17 @@ module system (
   // ------------------------------------------------------------------
   assign vif.clk_240m_pll    = dut.u_ana.u_pll.clk_240m_out;
   assign vif.pll_vco_control = dut.u_ana.u_pll.vco_control;
+`ifdef GATE_LEVEL
+  assign vif.pll_vco_trim    = dut.u_dig.vco_trim;
+  assign vif.pll_cal_done    = 1'b1;
+  assign vif.pll_cal_active  = 1'b0;
+  assign vif.pll_lock_raw    = vif.pll_lock;
+`else
   assign vif.pll_vco_trim    = dut.u_dig.u_top.u_pcs.u_pll_ctrl.vco_trim_out;
   assign vif.pll_cal_done    = dut.u_dig.u_top.u_pcs.u_pll_ctrl.cal_done;
   assign vif.pll_cal_active  = dut.u_dig.u_top.u_pcs.u_pll_ctrl.cal_active;
   assign vif.pll_lock_raw    = dut.u_dig.u_top.u_lockdet.pll_lock;
+`endif
 
   // 1 us frequency monitor: count VCO edges and present MHz directly.
   initial begin

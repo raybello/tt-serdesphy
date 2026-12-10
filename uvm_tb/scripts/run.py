@@ -48,6 +48,9 @@ def main():
         help=f"name of the build to run against, as built by build.py -b "
              f"(default: {DEFAULT_BUILD_NAME})")
     parser.add_argument(
+        "--tag", default="",
+        help="optional suffix for the sim directory so parallel runs with the same seed do not collide")
+    parser.add_argument(
         "-o", "--option", action="append", default=[], metavar="FLAG",
         help="extra flag passed through to the simulation binary "
              "(repeatable), e.g. -o +MY_PLUSARG=1. Must be given before "
@@ -64,7 +67,8 @@ def main():
 
     seed = args.seed if args.seed is not None else random.randint(1, MAX_SEED)
 
-    run_dir = os.path.join(SIM_DIR, f"{args.test}_{seed}")
+    suffix = f"_{args.tag}" if args.tag else ""
+    run_dir = os.path.join(SIM_DIR, f"{args.test}_{seed}{suffix}")
     os.makedirs(run_dir, exist_ok=True)
     log_path = os.path.join(run_dir, "sim.log")
 
