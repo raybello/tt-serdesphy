@@ -211,9 +211,12 @@ def assign_tracks(P, N, nets, plans, order=None):
     return tracks
 
 
-def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, order=None):
+def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, order=None, tight=False):
     """Place, ring, rail and route rows P (top) and N (bottom) into Block b.
-    order: a fixed track order (see assign_tracks)."""
+    order: a fixed track order (see assign_tracks).
+    tight: each row's ring / well spans only its own devices and the P (VDD) rail only the P rings, instead of both
+    rows spanning the column: a row with few devices (rx_la's four PMOS, the VCO bias part's) leaves the rest of its
+    height free over the channel. b.rows['free'] is that region (x0, y0, x1, y1) or None, for an assembly to use."""
     sP, sN = segments(P), segments(N)
     assert [k[0] for k, _ in sP] == [k[0] for k, _ in sN], 'P and N rows need the same segment (oxide) order'
 
@@ -269,18 +272,24 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
     for kp, kn, dp, dn in cols:
         xl = min(d.f.diff.left for d in dp + dn) - RING_X
         xr = max(d.f.diff.right for d in dp + dn) + RING_X
-        rP = ring(b, box(xl, pBot, xr, pTop), 'n', RING_W)
-        rN = ring(b, box(xl, nBot, xr, nTop), 'p', RING_W)
+        if tight:
+            xlp, xrp = min(d.f.diff.left for d in dp) - RING_X, max(d.f.diff.right for d in dp) + RING_X
+            xln, xrn = min(d.f.diff.left for d in dn) - RING_X, max(d.f.diff.right for d in dn) + RING_X
+        else:
+            xlp, xrp, xln, xrn = xl, xr, xl, xr
+        rP = ring(b, box(xlp, pBot, xrp, pTop), 'n', RING_W)
+        rN = ring(b, box(xln, nBot, xrn, nTop), 'p', RING_W)
         b.rect('nwell', box(rP.left - 0.5, rP.bottom - 0.5, rP.right + 0.5, rP.top + 0.5))
         if kp[0]:                                        # thick oxide column
-            b.rect('hvi', box(rP.left - 0.5, rN.bottom - 0.5, rP.right + 0.5, rP.top + 0.5))
+            b.rect('hvi', box(min(rP.left, rN.left) - 0.5, rN.bottom - 0.5, max(rP.right, rN.right) + 0.5,
+                              rP.top + 0.5))
             # one hvntm over the HV NMOS: ringless nfet pcells leave notches (hvntm.2)
             b.rect('hvntm', box(min(d.f.diff.left for d in dn) - 0.185, min(d.f.diff.bottom for d in dn) - 0.185,
                                 max(d.f.diff.right for d in dn) + 0.185, max(d.f.diff.top for d in dn) + 0.185))
         rings.append((rP, rN, kp[1], kn[1]))
     ytop, ybot = rings[0][0].top - RING_W, rings[0][1].bottom + RING_W
     risers = [n for n in nets if nets[n].io == 'riser']
-    xring = rings[-1][0].right
+    xring = max(rings[-1][0].right, rings[-1][1].right)
     xmax = snap(xring + 0.6 + out_w) if risers else snap(xring + 0.3)
 
     # rails: one section per run of columns with the same supply, split between columns
@@ -291,13 +300,21 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
                 secs[-1][2] = i
             else:
                 secs.append([r[idx], i, i])
+        rr = 0 if (idx == 2 or not tight) else 1          # the row whose rings set the section ends
+        out = []
         for k, (net, i0, i1) in enumerate(secs):
-            xa = 0 if k == 0 else snap((rings[i0 - 1][0].right + rings[i0][0].left) / 2 + 0.3)
-            xb = xmax if k == len(secs) - 1 else snap((rings[i1][0].right + rings[i1 + 1][0].left) / 2 - 0.3)
+            xa = 0 if k == 0 else snap((rings[i0 - 1][rr].right + rings[i0][rr].left) / 2 + 0.3)
+            if tight and idx == 2 and k == 0:
+                xa = snap(rings[i0][0].left)             # the P rail only from its first ring
+            xb = xmax if k == len(secs) - 1 else snap((rings[i1][rr].right + rings[i1 + 1][rr].left) / 2 - 0.3)
+            if tight and idx == 2 and k == len(secs) - 1:
+                xb = snap(rings[i1][0].right)            # the P rail only to its last ring
             rb = box(xa, y0, xb, y1)
             b.stack(rb, 'm1', 'm3')
             b.pin('m3', rb, net)
-    rails(2, ytop, ytop + rail_h)
+            out.append(rb)
+        return out
+    prails = rails(2, ytop, ytop + rail_h)
     rails(3, ybot - rail_h, ybot)
 
     y = min(r[0].bottom for r in rings) - M3S
@@ -418,7 +435,13 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
         b.pin('m3', riser, net)
 
     # for generators that add to the block (caps, extra wiring): rails, tracks, extents
-    b.rows = dict(ytop=ytop, ybot=ybot, rail_h=rail_h, xmax=xmax, tracks=tby,
+    free = None
+    fy0 = snap(max(t['y1'] for t in tracks) + M3S if tracks else ybot)
+    if tight and prails[0].left > 2.0:                  # over the channel, west of the first P ring
+        free = (0.0, fy0, snap(prails[0].left - 0.5), snap(ytop + rail_h))
+    elif tight and xmax - prails[-1].right > 2.0:       # over the channel, east of the last P ring
+        free = (snap(prails[-1].right + 0.5), fy0, xmax, snap(ytop + rail_h))
+    b.rows = dict(ytop=ytop, ybot=ybot, rail_h=rail_h, xmax=xmax, tracks=tby, free=free, vdd_x=prails[0].left,
                   xs={n: (min(v), max(v)) for n, v in xs.items()})
     print(f'{b.name}: net     where      via1  via2   need via1/via2 (2x margin)')
     for net, where, n1, n2 in report:

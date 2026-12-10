@@ -171,36 +171,73 @@ def fig_cross(cards, rev):
     return fig
 
 
-TREND_ROWS = ['worst critical-net C', 'worst clock-to-high-Z coupling', 'worst gradient-induced mismatch',
-              'weighted placement cost (HPWL)', 'worst IR drop VSS', 'headline degradation']
+TREND_ROWS = ['area', 'weighted placement cost (HPWL)', 'worst critical-net C',
+              'worst clock-to-high-Z coupling', 'worst gradient-induced mismatch', 'worst J / J_max']
+# Metrics plotted in their native units rather than % of baseline (avoids tiny-baseline blowup)
+TREND_ABS = {
+    'worst clock-to-high-Z coupling': ('fF', 1.0),
+    'worst J / J_max': ('× lim', 1.0),
+    'headline degradation': ('%', None),
+}
 
 
 def fig_trend(trend):
     """trend: {'revs': [rev...], 'labels': [...], 'data': {rev: {block: {metric: value}}}}: each block's key
-    metrics against the first revision (100 %)."""
+    metrics against the first revision (100 %), with end-of-line annotations for significant movers."""
     plt = C.plt_setup()
     revs = trend['revs']
     if len(revs) < 2:
         return None
     blocks = [b for b in C.BLOCKS if any(b in trend['data'].get(r, {}) for r in revs)]
     rows = [r for r in TREND_ROWS if any(r in trend['data'].get(v, {}).get(b, {}) for v in revs for b in blocks)]
-    fig, axs = plt.subplots(1, len(rows), figsize=(11.5, 3.6), sharex=True, squeeze=False)
+    fig, axs = plt.subplots(1, len(rows), figsize=(13.2, 4.0), sharex=True, squeeze=False)
     for ax, r in zip(axs[0], rows):
+        is_abs = r in TREND_ABS
+        ann = []
         for k, b in enumerate(blocks):
             ys = [trend['data'].get(v, {}).get(b, {}).get(r) for v in revs]
             if sum(y is not None for y in ys) < 2:
                 continue
             y0 = next(y for y in ys if y is not None)
-            if r == 'headline degradation':
+            if is_abs:
                 vals = ys
             else:
                 vals = [100 * y / y0 if (y is not None and y0) else None for y in ys]
             xs = [i for i, y in enumerate(vals) if y is not None]
-            ax.plot(xs, [vals[i] for i in xs], '-o', ms=4, lw=1.6, color=C.SERIES[k % 8], label=b)
-        ax.set_title(r + (' (%)' if r == 'headline degradation' else '\n(% of first rev)'), fontsize=8, loc='left')
+            yv = [vals[i] for i in xs]
+            if len(yv) < 2:
+                continue
+            col = C.SERIES[k % 8]
+            ax.plot(xs, yv, '-o', ms=4, lw=1.6, color=col, label=b)
+            # Annotate blocks that moved by >= 10 % (or >= 0.3 in native units)
+            delta = yv[-1] - yv[0]
+            if (is_abs and abs(delta) >= 0.3) or (not is_abs and abs(delta) >= 10.0):
+                tag = f'{b} {yv[-1]:.2g}' if is_abs else f'{b} {delta:+.0f}%'
+                ann.append((yv[-1], xs[-1], tag, col))
+        if is_abs:
+            unit, lim = TREND_ABS[r]
+            if lim is not None:
+                ax.axhline(lim, color='#c0392b', ls='--', lw=0.9, alpha=0.7)
+            ax.set_title(f'{r}\n({unit})', fontsize=7.8, loc='left')
+        else:
+            ax.axhline(100, color='#666666', ls=':', lw=0.8, alpha=0.7)
+            ax.set_title(f'{r}\n(% of baseline)', fontsize=7.8, loc='left')
+        # Place non-overlapping right-edge annotations
+        if ann:
+            ann.sort(key=lambda t: t[0])
+            ymin, ymax = ax.get_ylim()
+            span = max(ymax - ymin, 1e-6)
+            last_y = -1e9
+            for yval, xval, tag, col in ann:
+                yplot = max(yval, last_y + 0.085 * span)
+                last_y = yplot
+                ax.annotate(tag, xy=(xval, yval), xytext=(xval + 0.08, yplot),
+                            fontsize=6.2, color=col, fontweight='bold', va='center',
+                            arrowprops=dict(arrowstyle='-', color=col, lw=0.5, alpha=0.5) if abs(yplot - yval) > 0.03 * span else None)
+            ax.set_xlim(-0.2, len(revs) - 0.15)
         ax.set_xticks(range(len(revs)))
-        ax.set_xticklabels(trend.get('labels', revs), rotation=40, ha='right', fontsize=7)
-        ax.tick_params(labelsize=7)
+        ax.set_xticklabels(trend.get('labels', revs), rotation=35, ha='right', fontsize=6.8)
+        ax.tick_params(labelsize=6.8)
     h, lab = [], []
     for ax in axs[0]:
         for hh, ll in zip(*ax.get_legend_handles_labels()):

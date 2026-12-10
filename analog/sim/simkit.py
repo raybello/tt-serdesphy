@@ -30,7 +30,9 @@ import numpy as np
 
 ANA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # analog/
 REPO = os.path.dirname(ANA)
-BUILD = os.path.join(ANA, 'build', 'sim')
+# Inside the container, keep ngspice scratch files (decks, wrdata, logs) on local /tmp instead of sshfs
+# (orders of magnitude faster I/O and no sshfs cache lag). Override with SIM_BUILD if needed.
+BUILD = os.environ.get('SIM_BUILD') or ('/tmp/tt_sim' if os.path.isdir('/foss/designs') else os.path.join(ANA, 'build', 'sim'))
 DOCS = os.path.join(REPO, 'docs', 'modules')
 PDK_ROOT = os.environ.get('PDK_ROOT', '/foss/pdks')
 PDK = os.path.join(PDK_ROOT, 'sky130A')
@@ -215,6 +217,11 @@ def _run_one(group, d, threads):
             time.sleep(0.2)
     with open(os.path.join(REPO, '.spiceinit')) as fh:
         init = re.sub(r'set num_threads=\d+', f'set num_threads={threads}', fh.read())
+    # Use KLU sparse solver for extracted (R+C) netlists (huge speedup on 10k-50k element RC meshes)
+    # whenever the deck does not run .noise (ngspice refuses .noise with KLU).
+    if PEX_USED and not os.environ.get('SIM_NO_KLU') and not re.search(r'(?m)^\s*\.?noise\b', d.text, re.I):
+        if 'option klu' not in init:
+            init = init.rstrip('\n') + '\noption klu\n'
     with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
         fh.write(init)
     check_deck(d.text)

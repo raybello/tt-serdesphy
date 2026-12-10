@@ -62,11 +62,13 @@ def cell_pins(cell):
 
 
 # ---------------------------------------------------------------- parts
-def rows_part(b, P, N, nets, rail_h=2.0):
-    """b: the Block the devices were made in (Block(name, ly))."""
-    build(b, P, N, nets, rail_h=rail_h)
+def rows_part(b, P, N, nets, rail_h=2.0, tight=False):
+    """b: the Block the devices were made in (Block(name, ly)). tight: rows.build tight (sparse rows span only
+    their devices; b.rows['free'] is the region freed over the channel)."""
+    build(b, P, N, nets, rail_h=rail_h, tight=tight)
     b.dedupe_cuts()                      # two stubs of one net side by side: one via array is enough
-    b.label('m3', box(1.0, b.rows['ytop'], 3.0, b.rows['ytop'] + rail_h), 'VDD')
+    x0 = b.rows['vdd_x']
+    b.label('m3', box(x0 + 1.0, b.rows['ytop'], x0 + 3.0, b.rows['ytop'] + rail_h), 'VDD')
     b.label('m3', box(1.0, b.rows['ybot'] - rail_h, 3.0, b.rows['ybot']), 'VSS')
     return b
 
@@ -258,7 +260,7 @@ class Compose:
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
 
     def route(self, nets, skip=(), w=None, layers=None, margin=12, avoid=None, avoid_dist=2.0, avoid_cost=3.0,
-              branch=()):
+              branch=(), zones=None):
         """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
         overrides {net: value}. avoid: {net: [other nets]}: the route of net pays avoid_cost (falling to 0 at
         avoid_dist um) next to those nets' pins and already-routed wires (route the victims first: a clock-class net
@@ -301,6 +303,8 @@ class Compose:
             if avoid and avoid.get(n):
                 tags = [m for m in avoid[n]] + [t for m in avoid[n] for t in terms.get(m, [])]
                 job['avoid'] = [(tags, avoid_dist, avoid_cost)]
+            if zones and zones.get(n):
+                job['zones'] = zones[n]
             ok[n] = R.route(job)
             for t in small:
                 if not ok[n]:
