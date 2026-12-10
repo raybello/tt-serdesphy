@@ -16,6 +16,8 @@ XRp4 outp VDD VSS sky130_fd_pr__res_high_po_1p41 L=4.00347 mult=1
 XRp5 outp VDD VSS sky130_fd_pr__res_high_po_1p41 L=4.00347 mult=1
 XM1 outn gp cs VSS sky130_fd_pr__nfet_01v8 L=0.15 W=40 nf=1
 XM2 outp gn cs VSS sky130_fd_pr__nfet_01v8 L=0.15 W=40 nf=1
+XCo0 outn outp sky130_fd_pr__cap_mim_m3_1 W=15.5794 L=15.5794
+XCo1 outp outn sky130_fd_pr__cap_mim_m3_1 W=15.5794 L=15.5794
 xa0 d VSS VSS VDD VDD gpi tc_inv_2
 xb0 gpi VSS VSS VDD VDD gp tc_inv_8
 xa1 db VSS VSS VDD VDD gni tc_inv_2

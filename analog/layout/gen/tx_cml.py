@@ -8,7 +8,16 @@
 # separate met2 + met3 bands. West of the column one rows block holds the rest: the predrivers
 # (tc inv_2 -> inv_8 each side), the enable gates (tc and2_1 x 2) and the tail bias (Mr, Mx, Sx, Mpx / Mpy
 # low-Vt, Mnt). The router joins the parts: the high-current nets 2 - 2.5 um wide.
+#   Co0, Co1   the 1 pF edge cap across outp / outn (xschem/gen/serdes_tx.py COUT): two 0.5 pF MIMs in
+#              anti-parallel (Co0 top plate outn, Co1 top plate outp) side by side west of the loads, above the
+#              rows block (free area: the block keeps its outline); joined to outp / outn as 0.6 um branches off the
+#              2 um load-to-drain trunks (compose.Compose.route branch)
 # Pins: d, db, en, sw0, sw1, iref west (the rows); outp / outn (the load bars); VDD / VSS.
+# Output pair: 10 fingers of 4 um each side (was 5 of 8). Each S/D strip carries the current of the two fingers
+# next to it on a 0.3 um met1 strip (the pcell's pitch limits its width): with 5 fingers the whole 8 mA tail
+# (TX_SWING 3, the pair switched to one side) put 1.56 mA on one strip, 1.86 x the met1 DC EM limit (2.8 mA / um at
+# 90 C, sky130_facts); with 10 the strips stay under it and the worst segment in the block is the VDD bar
+# (layout/viz power.py: an .op of the extraction, docs/modules/layout/tx_cml.md).
 # Run: tools/osic klayout -b -r layout/gen/tx_cml.py   (from analog/)
 import os
 import sys
@@ -16,12 +25,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lay import Block, REPO, write_ref             # noqa: E402
 from rows import Net                               # noqa: E402
 from autorows import mosfets, make_devs            # noqa: E402
-from compose import Compose, rows_part, power_dev_part, load_part   # noqa: E402
+from compose import Compose, rows_part, power_dev_part, load_part, mim_part   # noqa: E402
 
 POWER = {  # inst: (nf, column row) ; rows 0 = mirrors (bottom) ... 2 = pair
     'XMt0': (5, 0), 'XMtb': (15, 0), 'XMt1': (10, 0),
     'XSt0': (3, 1), 'XStb': (8, 1), 'XSt1': (5, 1),
-    'XM1': (5, 2), 'XM2': (5, 2),
+    'XM1': (10, 2), 'XM2': (10, 2),
 }
 LOADS = ['XRn0', 'XRn1', 'XRn2', 'XRn3', 'XRn4', 'XRn5', 'XRp0', 'XRp1', 'XRp2', 'XRp3', 'XRp4', 'XRp5']
 GATES = [f'x{c}{k}' for c in 'ab' for k in (0, 1)] + ['xe0', 'xe1']
@@ -32,6 +41,7 @@ N_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')]
 WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
 WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
 GAP = 6.0
+COUT = 1e-12                       # xschem/gen/serdes_tx.py P['cout'], split in two MIMs
 # matched groups (layout/viz/matching.py)
 GROUPS = [
     dict(name='output pair M1 / M2', type='pair', members={'M1': ['XM1'], 'M2': ['XM2']}),
@@ -79,9 +89,18 @@ def make():
             x, h = bb.right + GAP, max(h, bb.height())
         colw = max(colw, x - x0)
         y += h + GAP
-    C.place('loads', loads, x0, y)
+    lb = C.place('loads', loads, x0, y)
+    # the edge cap west of the loads, over the (empty) area above the rows block, top-aligned with the loads so the
+    # block keeps its outline: Co0 (top plate outn), Co1 (top plate outp), anti-parallel, each output seeing one top
+    # and one bottom plate
+    co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
+    co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
+    wc, hc = co0.cell.dbbox().width(), co0.cell.dbbox().height()
+    assert lb.top - hc > r0.top + GAP, (lb.top - hc, r0.top)
+    C.place('Co1', co1, x0 - GAP - wc, lb.top - hc)
+    C.place('Co0', co0, x0 - 2 * GAP - 2 * wc, lb.top - hc)
     order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt', 'VSS', 'VDD']
-    C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE})
+    C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE}, branch=('Co0', 'Co1'))
     for n in WEST:
         C.pin('rows', n)
     C.pin('loads', 'outp')

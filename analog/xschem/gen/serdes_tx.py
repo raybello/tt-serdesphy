@@ -13,14 +13,21 @@ Generate the TX CML driver (tx_cml).
                  tail legs W = KU x Mnt: base 3 units (en) + sw0 1 unit + sw1 2 units,
                  unit = 6.67 x 200 uA = 1.33 mA -> 4.0 / 5.3 / 6.7 / 8.0 mA for TX_SWING 0..3.
     en = 0     : all tail legs off, both outputs pulled to VDD by the loads (idle high, no current).
+    edge cap   : COUT (1 pF) across outp / outn, as two MIMs of COUT / 2 in anti-parallel (each output sees
+                 one top and one bottom plate: the same parasitic). With RL it sets the output current's
+                 edge (~0.4 -> ~0.6 ns): the TT pad paths reflect (the RX pad's 2 + 3 pF behind the board
+                 termination) and re-reflect (the TX pad path cannot look like 50 ohm), and a fast edge rings
+                 through the 5 cm link into the sampling window (a 17 % dip ~1.2 ns after each edge at the
+                 receiver); slowed this way the dip is < 5 % at every corner at no supply current
+                 (build notes: docs/info.md, TX section).
 
     python xschem/gen/serdes_tx.py      (from analog/)
 """
 TC = 'tc_'   # gates as transistors in the block's own rows (xschem/tcells.spice): the layout draws them there
-from sgen import XDIR, Sch, fet, gate_bus, poly_r  # noqa: F401
+from sgen import XDIR, Sch, fet, gate_bus, mim, poly_r  # noqa: F401
 from xsch import stdcell, write_symbol
 
-P = dict(rl=200.0, npar=6, wpair=40, wd=6, ku=6.67, wsw=20)
+P = dict(rl=200.0, npar=6, wpair=40, wd=6, ku=6.67, wsw=20, cout=1e-12)
 
 
 def tx_cml():
@@ -71,6 +78,15 @@ def tx_cml():
     s.bus((1700, -150), (XR, -150), [(1820, -150)])
     s.route((1700, -150), m2.pin('D'))
     s.port((XR, -150), 'outp', right=True)
+    # edge cap: Co0 (top plate outn) and Co1 (turned over: top plate outp) between the drains, in anti-parallel
+    co0 = mim(s, 1500, -300, f"{p['cout'] / 2:g}", name='Co0')
+    co1 = mim(s, 1600, -300, f"{p['cout'] / 2:g}", rot=2, name='Co1')
+    s.route((1400, -150), (1400, -380))                            # outn up past the caps
+    s.route(co0.pin('c0'), (1500, -340), (1400, -340))
+    s.route(co1.pin('c1'), (1600, -380), (1400, -380))
+    s.route((1700, -150), (1700, -230))                            # outp up to the caps' bottom pins
+    s.route(co0.pin('c1'), (1500, -200), (1700, -200))
+    s.route(co1.pin('c0'), (1600, -230), (1700, -230))
     # pre-drivers: identical inv_2 -> inv_8 chains, d from the left, db from the right (mirrored)
     a0 = stdcell(s, 'inv_2', 200, 0, name='xa0', prefix=TC)
     b0 = stdcell(s, 'inv_8', 400, 0, name='xb0', prefix=TC)

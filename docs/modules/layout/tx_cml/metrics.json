@@ -1,12 +1,12 @@
 {
  "block": "tx_cml",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:13",
- "elapsed_s": 61.4,
+ "rev": "7845ec6+wt",
+ "run": "2026-12-10 14:42",
+ "elapsed_s": 24.6,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "112.4 \u00d7 65.9",
+   "value": "112.4 \u00d7 61.9",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 7409.97,
+   "value": 6960.370000000001,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 6.508295580144049,
+   "value": 13.869026359230903,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 3705.035,
+   "value": 3927.215,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1471, m2 957, m3 1100, m4 177",
+   "note": "m1 1474, m2 985, m3 1264, m4 204",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 7763,
+   "value": 7821,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 1793.7875000000001,
+   "value": 1750.4125000000001,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "critical-net HPWL sum",
-   "value": 1179.6999999999998,
+   "value": 1136.3249999999998,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,19 +90,19 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 60.49697000000001,
+   "value": 72.3197800000001,
    "unit": "fF",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "cs",
+   "note": "outp",
    "level": "info"
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 783.5529400000004,
+   "value": 1184.3382000000008,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -138,7 +138,7 @@
   },
   {
    "name": "clock-to-victim proximity area",
-   "value": 15.764999999999999,
+   "value": 16.60895,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -222,7 +222,7 @@
   },
   {
    "name": "worst pair asymmetry (mirror XOR)",
-   "value": 2.925125345378708,
+   "value": 2.7251659686731875,
    "unit": "%",
    "lo": null,
    "hi": 30,
@@ -234,7 +234,7 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 12.936000000000059,
+   "value": 12.93500000000014,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -246,7 +246,7 @@
   },
   {
    "name": "worst IR drop VSS",
-   "value": 18.32761,
+   "value": 18.39832,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -258,19 +258,19 @@
   },
   {
    "name": "worst J / J_max",
-   "value": 1.8589263807542082,
+   "value": 0.7709750566892745,
    "unit": "",
    "lo": null,
    "hi": 0.7,
    "ok": false,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "outn: 1.56 mA, m1 0.30 \u00b5m",
-   "level": "fail"
+   "note": "VDD: 6.48 mA, m2 3.00 \u00b5m",
+   "level": "warn"
   },
   {
    "name": "supply current at the analysis point",
-   "value": 6.8252,
+   "value": 6.84995,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -313,12 +313,12 @@
    "ok": false,
    "fmt": "{:.0f}",
    "area": "Hygiene",
-   "note": "",
+   "note": "MIM plates excluded",
    "level": "warn"
   },
   {
    "name": "m4 window density max",
-   "value": 23.0,
+   "value": 20.0,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -361,7 +361,7 @@
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Isolation",
-   "note": "iref",
+   "note": "vbt",
    "level": "pass"
   },
   {
@@ -373,12 +373,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "13 of 13; docs/modules/pex/tx_cml.md, run 2026-12-09 18:13",
+   "note": "17 of 17; docs/modules/pex/tx_cml.md, run 2026-12-10 12:00",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 18.553800000000003,
+   "value": 18.11069999999999,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -390,19 +390,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 0.7884935225786566,
+   "value": 0.7392478721076877,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "far-end eye height, TX_SWING 2: 324 \u2192 326 mV",
+   "note": "far-end eye height, TX_SWING 2: 320 \u2192 322 mV",
    "level": "info"
   },
   {
    "name": "far-end eye height, TX_SWING 2 (extracted)",
-   "value": 326.4944831022178,
+   "value": 322.49982531938826,
    "unit": "mV",
    "lo": 100,
    "hi": null,
