@@ -298,7 +298,7 @@ CLASS = {   # per block: regex -> class (first match); fallback 'signal'
     'tile': [(r'^(ph\d|clk.*|up|dn|ref|fb|tx_.*|rx_out|s\d)$', 'clock'), (r'^(vctrl|ua\[\d\]|rx[pn]|inp|inn)$', 'highz'),
              (r'^(iref.*|vcm)$', 'bias')],
 }
-CLASS_COLOR = {'clock': '#e34948', 'highz': '#2a78d6', 'bias': '#6250d6', 'signal': '#8a8984', 'supply': '#1baf7a'}
+CLASS_COLOR = {'clock': '#d03b3b', 'highz': '#1d4f91', 'bias': '#c2185b', 'signal': '#8a8984', 'supply': '#1baf7a'}
 VICTIM = ('highz', 'bias')
 
 

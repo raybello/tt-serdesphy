@@ -31,6 +31,7 @@ POLY_R = {   # sky130 poly resistor fits as xsch.POLY: (ohm/um, end resistance)
     'sky130_fd_pr__res_high_po_1p41': (230.3, 278.0),
 }
 MIM_F = 2.06e-15
+BRANCH_W = 0.6         # Compose.route branch parts (MIM plates on a wide net)
 
 
 def cell_pins(cell):
@@ -256,9 +257,14 @@ class Compose:
         self.netmap[inst] = nets
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
 
-    def route(self, nets, skip=(), w=None, layers=None, margin=12):
+    def route(self, nets, skip=(), w=None, layers=None, margin=12, avoid=None, avoid_dist=2.0, avoid_cost=3.0,
+              branch=()):
         """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
-        overrides {net: value}. Returns the router's report."""
+        overrides {net: value}. avoid: {net: [other nets]}: the route of net pays avoid_cost (falling to 0 at
+        avoid_dist um) next to those nets' pins and already-routed wires (route the victims first: a clock-class net
+        listing the bias / high-Z nets keeps away from them). branch: part instances whose pins join a wide net
+        as branches after its trunk (a MIM plate on a high-current net: the trunk runs between the current-carrying
+        parts, the plate hangs off it). Returns the router's report."""
         bb = self.b.cell.dbbox()
         assert bb.left >= -1e-6 and bb.bottom >= -1e-6, bb
         R = Router(self.ly, self.b.cell, bb.right + 5, bb.top + 5)
@@ -284,14 +290,18 @@ class Compose:
             for t in terms[n]:
                 fits = any(t in R.S.r[L] and not R.S.r[L][t].merged().sized(-int(round(wn / 2 / DBU))).is_empty()
                            for L in lays)
-                (big if fits else small).append(t)
+                (big if fits and t.split('.')[0] not in branch else small).append(t)
             if not big or wn <= 0.4:
                 big, small = terms[n], []
             own = sorted(terms[n])
             if small:
                 print(f'  {n}: {wn} um to {big}; narrower branches to {small}')
-            ok[n] = R.route(dict(name=n, terms=[[x] for x in big], own=own, label=n, w=wn, layers=lays,
-                                 margin=margin, wide=wn > 1.0))
+            job = dict(name=n, terms=[[x] for x in big], own=own, label=n, w=wn, layers=lays, margin=margin,
+                       wide=wn > 1.0)
+            if avoid and avoid.get(n):
+                tags = [m for m in avoid[n]] + [t for m in avoid[n] for t in terms.get(m, [])]
+                job['avoid'] = [(tags, avoid_dist, avoid_cost)]
+            ok[n] = R.route(job)
             for t in small:
                 if not ok[n]:
                     break
@@ -301,6 +311,8 @@ class Compose:
                 wb = next((c for c in (1.5, 1.2, 1.0, 0.8, 0.6) if c < wn and any(
                     t in R.S.r[L] and not R.S.r[L][t].merged().sized(-int(round(c / 2 / DBU))).is_empty()
                     for L in ('m2', 'm3', 'm4'))), 0.4)
+                if t.split('.')[0] in branch:
+                    wb = BRANCH_W       # a MIM plate: displacement current only, and a narrow wire fits its keep-out
                 ok[n] = R.route(dict(name=n, terms=[[t], anchor], own=own, w=wb,
                                      layers=['m2', 'm3', 'm4'], margin=margin, wide=wb > 1.0))
         fill_notches(R, self.b, order, terms)
