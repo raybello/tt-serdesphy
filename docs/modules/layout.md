@@ -14,7 +14,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [pll_vco](layout/pll_vco.md) | `7845ec6+wt` | 51.4 | 1.43 | – | 0.561 | 28.73 | 6.92 | 6.41 | 0.06 | 5.0 | 0.38 |
 | [rx_la](layout/rx_la.md) | `7845ec6+wt` | 40.8 | 0.00901 | 29.7 | 0.817 | 42.27 | 2.87 | 2.51 | 0.15 | 10.8 | 0.17 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | 6.5 | 0.00 |
-| [tx_cml](layout/tx_cml.md) | `7845ec6+wt` | 72.3 | 4.36 | 19.3 | 0.180 | 19.16 | 12.94 | 18.40 | 0.77 | 8.8 | 0.42 |
+| [tx_cml](layout/tx_cml.md) | `66ede8b+wt` | 70.6 | 4.36 | 19.8 | 0.180 | 18.00 | 12.93 | 18.40 | 0.77 | 8.8 | 0.42 |
 | [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 | 0.01 |
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 | 0.09 |
 | [pll_pfd](layout/pll_pfd.md) | `7845ec6+wt` | 5.27 | – | 17.2 | – | – | – | – | – | 6.3 | 0.12 |
@@ -27,10 +27,16 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `769479c+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `66ede8b+wt` |
 |:--|:--|--:|--:|
-| tile | weighted placement cost (HPWL) | 1.234e+04 | 8062 |
-| tile | min victim–aggressor distance | 3.6 | 6 |
+| tx_cml | area | 7410 | 5519 |
+| tx_cml | weighted placement cost (HPWL) | 1794 | 1578 |
+| tx_cml | worst critical-net C | 60.5 | 70.59 |
+| tx_cml | worst J / J_max | 1.859 | 0.771 |
+| tx_cml | worst J / J_max | 1.859 | 0.771 |
+| tx_cml | worst centroid offset | 19.16 | 18 |
+| tx_cml | worst differential ΔC | 19.27 | 19.83 |
+| tx_cml | worst extracted spec margin | 18.55 | 18.11 |
 
 ## What was tried
 

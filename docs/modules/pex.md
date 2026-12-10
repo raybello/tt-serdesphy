@@ -146,39 +146,39 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| far-end eye height, TX_SWING 0 | 194 mV | 197 mV | +1.5 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 211 mV | +7.2 % |  |  |
+| far-end eye height, TX_SWING 0 | 194 mV | 197 mV | +1.4 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 211 mV | +7.3 % |  |  |
 | supply current, TX_SWING 0 | 4.15 mA | 4.33 mA | +4.5 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 1 | 258 mV | 261 mV | +1.1 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 280 mV | +6.8 % |  |  |
+| far-end eye height, TX_SWING 1 | 258 mV | 261 mV | +1.0 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 280 mV | +6.9 % |  |  |
 | supply current, TX_SWING 1 | 5.33 mA | 5.55 mA | +4.1 % | ≤ 10.00 | pass |
 | far-end eye height, TX_SWING 2 | 320 mV | 322 mV | +0.7 % | ≥ 100 | pass |
-| far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 344 mV | +6.0 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 344 mV | +6.1 % |  |  |
 | supply current, TX_SWING 2 | 6.46 mA | 6.70 mA | +3.6 % | ≤ 10.00 | pass |
 | far-end eye height, TX_SWING 3 | 377 mV | 378 mV | +0.3 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 398 mV | +4.5 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 398 mV | +4.6 % |  |  |
 | supply current, TX_SWING 3 | 7.49 mA | 7.69 mA | +2.7 % | ≤ 10.00 | pass |
 | far-end eye width, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.75 | pass |
-| eye height at the TX pin, TX_SWING 2 | 328 mV | 329 mV | +0.3 % |  |  |
-| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 311 mV | +2.2 % | ≥ 100 | pass |
-| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 5.8 % of settled | +59.4 % | ≤ 10.0 | pass |
-| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 8.4 % of settled | +78736.3 % |  |  |
-| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 9.3 % of settled | +822.0 % |  |  |
-| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 27.1 % of settled | +2.7 % |  |  |
+| eye height at the TX pin, TX_SWING 2 | 328 mV | 329 mV | +0.2 % |  |  |
+| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 311 mV | +2.1 % | ≥ 100 | pass |
+| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 5.7 % of settled | +57.3 % | ≤ 10.0 | pass |
+| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 8.4 % of settled | +79177.4 % |  |  |
+| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 9.3 % of settled | +825.1 % |  |  |
+| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 27.0 % of settled | +2.3 % |  |  |
 | RX-core settling to ±5 %, TX_SWING 2 | 2.90 ns | 6.18 ns | +112.9 % |  |  |
 | RX-core ringing frequency, TX_SWING 2 | 1370 MHz | 1332 MHz | -2.8 % |  |  |
-| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 22.4 % of settled | +33.4 % |  |  |
+| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 22.2 % of settled | +32.5 % |  |  |
 | far-end eye height without the edge cap (reference), TX_SWING 2 | 324 mV | 326 mV | +0.6 % |  |  |
-| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 257 mV | +0.6 % | ≥ 100 | pass |
+| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 256 mV | +0.6 % | ≥ 100 | pass |
 | worst far-end eye width over corners, TX_SWING 2 | 0.95 UI | 0.95 UI | +0.0 % | ≥ 0.70 | pass |
 | worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 243 mV | +0.4 % | ≥ 100 | pass |
-| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 8.2 % of settled | +95.8 % | ≤ 10.0 | pass |
-| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 12.7 % of settled | +85061.1 % |  |  |
-| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 27.6 % of settled | +3.6 % |  |  |
-| worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 7.50 ns | +158.3 % |  |  |
+| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 8.0 % of settled | +91.8 % | ≤ 10.0 | pass |
+| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 12.9 % of settled | +86266.5 % |  |  |
+| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 27.5 % of settled | +3.1 % |  |  |
+| worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 6.75 ns | +132.4 % |  |  |
 | far-end eye width, TX_SWING 2, 35 cm line | 0.71 UI | 0.74 UI | +4.2 % |  |  |
-| far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 325 mV | +0.5 % |  |  |
-| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 202 mV | -1.2 % | ≥ 100 | pass |
+| far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 325 mV | +0.4 % |  |  |
+| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 202 mV | -1.3 % | ≥ 100 | pass |
 | supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.33 mA | +3.4 % | ≤ 10.00 | pass |
 | far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 403 mV | +1.3 % | ≥ 100 | pass |
 | supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.19 mA | +2.1 % | ≤ 10.00 | pass |

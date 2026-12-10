@@ -3,13 +3,15 @@
   "eec5be2",
   "656e41d+wt",
   "7845ec6+wt",
-  "769479c+wt"
+  "769479c+wt",
+  "66ede8b+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
   "656e41d+wt",
   "7845ec6+wt",
-  "769479c+wt"
+  "769479c+wt",
+  "66ede8b+wt"
  ],
  "data": {
   "eec5be2": {
@@ -789,6 +791,43 @@
     "m4 window density max": 54.400000000000006,
     "worst latch-up distance": 12.747548783981962,
     "min victim\u2013aggressor distance": 6.0
+   }
+  },
+  "66ede8b+wt": {
+   "tx_cml": {
+    "area": 5518.695000000001,
+    "device-area utilisation": 17.49209822249644,
+    "wirelength met1\u2013met4 (half perimeter)": 3786.815,
+    "via1\u2013via3 cuts": 7831,
+    "weighted placement cost (HPWL)": 1578.1425000000002,
+    "critical-net HPWL sum": 998.3249999999999,
+    "worst critical-net C": 70.5906299999999,
+    "critical-net C, weighted sum": 1146.2357799999997,
+    "worst clock-to-high-Z coupling": 4.35574,
+    "worst differential \u0394C": 19.831179853987685,
+    "clock-to-victim proximity area": 15.765,
+    "worst clock-net Elmore delay": 2.4905946642300996,
+    "worst gradient-induced mismatch": 0.18,
+    "worst centroid offset": 18.0,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 23.68099999999999,
+    "groups with matched orientation": 3,
+    "worst pair asymmetry (mirror XOR)": 3.2482535033361604,
+    "worst IR drop VDD": 12.925999999999993,
+    "worst IR drop VSS": 18.398339999999997,
+    "worst J / J_max": 0.7709750566892745,
+    "supply current at the analysis point": 6.84996,
+    "m1 window density max": 45.9785,
+    "m2 window density max": 70.04999999999998,
+    "m3 window density max": 70.05000000000001,
+    "m4 window density max": 24.375,
+    "worst latch-up distance": 8.75,
+    "worst antenna ratio / limit": 0.41890909090909095,
+    "min victim-net to clock-net distance": 0.5,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 18.11069999999999,
+    "headline degradation": 0.7392478721076877,
+    "far-end eye height, TX_SWING 2 (extracted)": 322.49982531938826
    }
   }
  }

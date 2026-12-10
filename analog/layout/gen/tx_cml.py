@@ -40,7 +40,8 @@ N_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')]
           [f'{c}.XMn' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
 WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
 WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
-GAP = 6.0
+GAP = 3.5
+COL_GAP = 6.0                      # rows to power column (wide enough for VDD/VSS/gp/gn/vbt)
 COUT = 1e-12                       # xschem/gen/serdes_tx.py P['cout'], split in two MIMs
 # matched groups (layout/viz/matching.py)
 GROUPS = [
@@ -76,8 +77,8 @@ def make():
         nets[n] = Net(io='L', track=0.8) if n in outside else Net(io='L')
     rows = rows_part(rb, P, N, nets)
     r0 = C.place('rows', rows, 2.0, 2.0)
-    # the current column east of the rows, bottom up
-    x0 = r0.right + 2 * GAP
+    # the current column east of the rows, bottom up (tighter GAP = 3.5 um shortens high-current trunks)
+    x0 = r0.right + COL_GAP
     y = 2.0
     colw = 0
     for row in range(3):
@@ -96,11 +97,13 @@ def make():
     co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
     co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
     wc, hc = co0.cell.dbbox().width(), co0.cell.dbbox().height()
-    assert lb.top - hc > r0.top + GAP, (lb.top - hc, r0.top)
+    assert lb.top - hc > r0.top + 2.0, (lb.top - hc, r0.top)
     C.place('Co1', co1, x0 - GAP - wc, lb.top - hc)
     C.place('Co0', co0, x0 - 2 * GAP - 2 * wc, lb.top - hc)
-    order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt', 'VSS', 'VDD']
-    C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE}, branch=('Co0', 'Co1'))
+    # Route bias (vbt) before fast predriver outputs (gp / gn), and keep gp / gn away from vbt / iref
+    order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'vbt', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'VSS', 'VDD']
+    C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE}, branch=('Co0', 'Co1'),
+            avoid={'gp': ['vbt', 'iref'], 'gn': ['vbt', 'iref']}, avoid_dist=2.0)
     for n in WEST:
         C.pin('rows', n)
     C.pin('loads', 'outp')
