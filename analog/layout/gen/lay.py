@@ -66,6 +66,9 @@ class Block:
         self.ly.dbu = 0.001
         self.cell = self.ly.create_cell(name)
         self.name = name
+        # layout metadata for the analysis toolkit (layout/viz): the devices, resistors and parts placed here,
+        # and what the generator declares (matched groups, symmetry axes, net classes) in self.meta
+        self._fets, self._res, self._kids, self.meta = [], [], [], {}
 
     def li(self, lay):
         return self.ly.layer(*L[lay]) if lay in L else self.ly.layer(*lay)
@@ -385,12 +388,52 @@ class Block:
     def write(self, path, flatten=False):
         """flatten: pcells into the block, so their markers merge with the block's own (the TT precheck
         reads the GDS with magic 'gds maskhints yes': per-device hvi 0.16 um apart fails hvi.5 even under
-        a covering hvi drawn in the parent)."""
+        a covering hvi drawn in the parent).
+        Also writes <dir>/meta/<name>.json (meta_dict): what layout/viz reads to name devices and parts."""
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if flatten:
             self.cell.flatten(-1, True)
         self.ly.write(path)
+        import json
+        mp = os.path.join(os.path.dirname(path), 'meta', os.path.splitext(os.path.basename(path))[0] + '.json')
+        os.makedirs(os.path.dirname(mp), exist_ok=True)
+        with open(mp, 'w') as fh:
+            json.dump(self.meta_dict(), fh, indent=1)
         print('wrote', path, self.cell.dbbox())
+
+    def meta_dict(self, dx=0.0, dy=0.0):
+        """Devices (FETs committed in this block), resistors and parts (Compose.place), in this block's
+        coordinates moved by (dx, dy), plus self.meta. Boxes are [x0, y0, x1, y1] um."""
+        def bx(b):
+            return [round(b.left + dx, 3), round(b.bottom + dy, 3), round(b.right + dx, 3), round(b.top + dy, 3)]
+        devs = []
+        for f in self._fets:
+            devs.append(dict(name=getattr(f, 'name', None), kind=f.kind, vt=f.vt, W=f.W, L=f.l, nf=f.nf, w=f.w,
+                             diff=bx(f.diff), strips=[round(s.center().x + dx, 3) for s in f.strips],
+                             sd=getattr(f, 'sd', None), g=getattr(f, 'gnet', None),
+                             dummy=bool(getattr(f, 'dummy', False))))
+        res = [dict(r, segs=[[round(v + (dx if i % 2 == 0 else dy), 3) for i, v in enumerate(s)] for s in r['segs']])
+               for r in self._res]
+        out = dict(name=self.name, bbox=bx(self.cell.dbbox()), devices=devs, resistors=res, parts=[],
+                   meta=dict(self.meta))
+        for inst, part, px, py in self._kids:
+            sub = part.meta_dict(px + dx, py + dy) if hasattr(part, 'meta_dict') else None
+            if sub is None:
+                continue
+            out['parts'].append(dict(inst=inst, cell=sub['name'], bbox=sub['bbox']))
+            for d in sub['devices']:
+                d.setdefault('part', inst)
+            for r in sub['resistors']:
+                r.setdefault('part', inst)
+            out['devices'] += sub['devices']
+            out['resistors'] += sub['resistors']
+            for p in sub['parts']:                      # parts of a part (a GdsPart's own parts)
+                out['parts'].append(dict(p, inst=f"{inst}/{p['inst']}"))
+            for k, v in sub.get('meta', {}).items():    # a part's groups / axes, prefixed by the part
+                if k in ('groups', 'axes'):
+                    out['meta'].setdefault(k, [])
+                    out['meta'][k] += [dict(g, part=inst) for g in v]
+        return out
 
 
 class Fet:
@@ -411,7 +454,7 @@ class Fet:
             nf = max(nf, -(-W // nfmax))
             nf = int(nf)
         self.blk, self.kind, self.nf, self.vt = blk, kind, nf, vt
-        self.W, self.w = W, snap(W / nf)
+        self.W, self.w, self.l = W, snap(W / nf), l
         self.cell = blk.ly.create_cell('pfet' if kind == 'p' else 'nfet', 'skywater130',
                                        dict(type=typ, w=self.w, l=l, nf=nf, bulk=bulk,
                                             gate_con_pos=gate))
@@ -450,6 +493,7 @@ class Fet:
 
     def commit(self):
         self.blk.place(self.cell, self.x, self.y)
+        self.blk._fets.append(self)
         return self
 
     @property

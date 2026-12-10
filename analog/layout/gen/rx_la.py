@@ -35,6 +35,21 @@ N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a'
            'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
 WEST, EAST = ['iref', 'en'], ['out']
 GAP = 5.0
+# matched groups (layout/viz/matching.py): the differential pairs and their loads; the tails off one reference
+GROUPS = [
+    dict(name='stage-1 pair M1a / M1b', type='pair', members={'M1a': ['XM1a'], 'M1b': ['XM1b']}),
+    dict(name='stage-2 pair M2a / M2b', type='pair', members={'M2a': ['XM2a'], 'M2b': ['XM2b']}),
+    dict(name='stage-3 pair M3a / M3b', type='pair', members={'M3a': ['XM3a'], 'M3b': ['XM3b']}),
+    dict(name='offset pair Mfa / Mfb', type='pair', members={'Mfa': ['XMfa'], 'Mfb': ['XMfb']}),
+    dict(name='stage-1 loads R1n / R1p', type='pair', members={'R1n': ['XR1n'], 'R1p': ['XR1p']}),
+    dict(name='stage-2 loads R2n / R2p', type='pair', members={'R2n': ['XR2n'], 'R2p': ['XR2p']}),
+    dict(name='stage-3 loads R3n / R3p', type='pair', members={'R3n': ['XR3n'], 'R3p': ['XR3p']}),
+    dict(name='input bias Rbn / Rbp', type='pair', members={'Rbn': ['XRbn'], 'Rbp': ['XRbp']}),
+    dict(name='offset filters Rfn / Rfp', type='pair', members={'Rfn': ['XRfn'], 'Rfp': ['XRfp']}),
+    dict(name='tail mirror Mr : Mt1..3, Mta, Mtc', type='ratio',
+         members={'Mr (ref)': ['XMr'], 'Mt1': ['XMt1'], 'Mt2': ['XMt2'], 'Mt3': ['XMt3'], 'Mta': ['XMta'],
+                  'Mtc': ['XMtc']}),
+]
 XOFF = 1.35
 
 
@@ -45,7 +60,7 @@ def make():
     C = Compose('rx_la')
     ly = C.ly
     # passives first (their nets decide which row tracks need router landings)
-    res = [res_part(ly, f'rx_la_{n[1:]}', a, b, r, t) for n, a, b, r, t in RES]
+    res = [res_part(ly, f'rx_la_{n[1:]}', a, b, r, t, dev=n) for n, a, b, r, t in RES]
     mims = [mim_part(ly, 'rx_la_Cin', 'inn', 'g1n', 1e-12), mim_part(ly, 'rx_la_Cip', 'inp', 'g1p', 1e-12)]
     caps = [moscap_part(ly, f'rx_la_{n[2:]}', devs[n]['g'], devs[n]['W'], devs[n]['L'], devs[n]['m'])
             for n in CAPS]
@@ -97,6 +112,7 @@ def make():
     C.pin('Cip', 'inp')
     C.pin('rows', 'VDD')
     C.pin('rows', 'VSS')
+    C.b.meta['groups'] = GROUPS
     bb = C.b.cell.dbbox()
     print(f'rx_la: block {bb.width():.2f} x {bb.height():.2f} um')
     return C.b

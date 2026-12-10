@@ -29,6 +29,7 @@ class PolyRes:
     def __init__(self, blk, L_total, nseg, w=0.35, typ='sky130_fd_pr__res_xhigh_po_0p35',
                  pitch=1.0, pad_w=0.4):
         self.blk, self.nseg, self.pitch, self.pad_w = blk, nseg, pitch, pad_w
+        self.typ, self.w = typ, w
         self.lseg = snap(L_total / nseg)
         # the pcell's poly.res (what magic measures) comes out 0.12 um longer than 'len'
         self.cell = blk.ly.create_cell('res_poly', 'skywater130',
@@ -67,6 +68,11 @@ class PolyRes:
         last_side = 0 if self.nseg % 2 == 0 else 1
         self.ends = (self.heads[0][0], self.heads[-1][last_side])
         self.bbox = self.segs[0] + self.segs[-1]
+        # metadata (lay.Block.meta_dict): segment boxes; name / nets set by the caller (compose.res_part)
+        self.meta = dict(name=None, typ=self.typ, w=self.w, nseg=self.nseg, lseg=self.lseg,
+                         segs=[[round(s.left, 3), round(s.bottom, 3), round(s.right, 3), round(s.top, 3)] for s in self.segs],
+                         nets=None)
+        blk._res.append(self.meta)
         self.psdm = (self._psdm.moved(pya.DVector(dx, dy)) +
                      self._psdm.moved(pya.DVector(dx + (self.nseg - 1) * self.pitch, dy)))
         self.poly = self._poly.moved(pya.DVector(dx, dy)) + self._poly.moved(pya.DVector(dx + (self.nseg - 1) * self.pitch, dy))

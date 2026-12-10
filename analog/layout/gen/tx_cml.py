@@ -32,6 +32,15 @@ N_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')]
 WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
 WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
 GAP = 6.0
+# matched groups (layout/viz/matching.py)
+GROUPS = [
+    dict(name='output pair M1 / M2', type='pair', members={'M1': ['XM1'], 'M2': ['XM2']}),
+    dict(name='tail mirror Mt0 : Mtb : Mt1 (1 : 3 : 2)', type='ratio',
+         members={'Mtb': ['XMtb'], 'Mt0': ['XMt0'], 'Mt1': ['XMt1']}),
+    dict(name='tail switches St0 : Stb : St1', type='ratio', members={'Stb': ['XStb'], 'St0': ['XSt0'], 'St1': ['XSt1']}),
+    dict(name='loads outn / outp (6 + 6 x 1.2 k)', type='pair',
+         members={'Rn0..5 (outn)': [f'XRn{k}' for k in range(6)], 'Rp0..5 (outp)': [f'XRp{k}' for k in range(6)]}),
+]
 
 
 def make():
@@ -41,8 +50,8 @@ def make():
     C = Compose('tx_cml')
     ly = C.ly
     pw = {n: power_dev_part(ly, f'tx_cml_{n[1:]}', devs[n]['kind'], devs[n]['W'] * devs[n]['m'], devs[n]['L'],
-                            nf, devs[n]['d'], devs[n]['g'], devs[n]['s']) for n, (nf, _) in POWER.items()}
-    loads = load_part(ly, 'tx_cml_loads', [('outn', 6), ('outp', 6)], 'VDD', 1200.0)
+                            nf, devs[n]['d'], devs[n]['g'], devs[n]['s'], dev=n) for n, (nf, _) in POWER.items()}
+    loads = load_part(ly, 'tx_cml_loads', [('outn', 6), ('outp', 6)], 'VDD', 1200.0, names=LOADS)
     outside = {'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt'}
     rb = Block('tx_cml_rows', ly)
     P = [d for n in P_ORDER for d in make_devs(rb, devs[n])]
@@ -79,6 +88,7 @@ def make():
     C.pin('loads', 'outn')
     C.pin('loads', 'VDD')
     C.pin('rows', 'VSS')
+    C.b.meta['groups'] = GROUPS
     bb = C.b.cell.dbbox()
     print(f'tx_cml: block {bb.width():.2f} x {bb.height():.2f} um')
     return C.b

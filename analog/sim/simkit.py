@@ -38,6 +38,9 @@ MODELS = f'.lib {PDK}/libs.tech/combined/sky130.lib.spice {{corner}}'
 STDCELLS = f'.include {PDK}/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice'
 STDCELLS += f'\n.include {os.path.join(ANA, "xschem", "tcells.spice")}'   # tc_* gates as transistors
 WORKERS = int(os.environ.get('SIM_WORKERS', os.cpu_count() or 4))
+# ngspice threads per deck, at least (SIM_THREADS): when memory caps the parallel decks (regress.py PEX_WORKERS),
+# each deck gets threads so the run still occupies >= 8 CPUs
+THREADS = int(os.environ.get('SIM_THREADS', 1))
 # PEX mode (tools/regress --pex): every block with an extracted netlist (analog/layout/pex/<cell>.spice, from
 # layout/pex.sh) is simulated as extracted, R + C, in place of its schematic. SIMKIT_PEX=all, or a comma list.
 _pex = os.environ.get('SIMKIT_PEX', '')
@@ -228,6 +231,7 @@ def _run_one(group, d, threads):
 def run_decks(group, decks, threads=1, workers=None):
     """Run decks in parallel; returns [(deck, workdir, log)] in input order."""
     workers = workers or max(1, WORKERS // threads)
+    threads = max(threads, THREADS)
     os.makedirs(os.path.join(BUILD, group), exist_ok=True)
     with cf.ThreadPoolExecutor(workers) as ex:
         return list(ex.map(lambda d: _run_one(group, d, threads), decks))

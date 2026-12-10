@@ -89,9 +89,10 @@ def mirror(b, x0, y0):
     rows[2]['f'].place(x0, 0)
     pad_bot2 = min(p.bottom for p in rows[2]['f'].pads)           # relative to its diff at 0
     y2 = snap(pad_top1 + ROW_GAP - pad_bot2)
-    for r, yd in zip(rows, (y0, y1, y2)):
+    for k, (r, yd) in enumerate(zip(rows, (y0, y1, y2))):
         r['f'].place(x0, yd)
         r['f'].commit()
+        r['f'].name, r['f'].sd, r['f'].gnet = f'mirror_row{k}', r['strips'], 'pr'
         r['ys'] = bus_side(r, yd)
         r['band'] = (min(p.bottom for p in r['f'].pads), max(p.top for p in r['f'].pads))
 
@@ -445,6 +446,9 @@ if __name__ == '__main__':
         {'mirror': test_mirror, 'small': test_small}[t]().write(os.path.join(REPO, 'layout', f'bias_{t}.gds'))
     else:
         b = make()
+        # matched group (layout/viz/matching.py): the fingers on pr (diode) vs ib_chain, ABBA in three rows
+        b.meta['groups'] = [dict(name='mirror pr : ib_chain (ABBA x 15)', type='mirror',
+                                 members={'pr (ref)': ['net:pr'], 'ib_chain': ['net:ib_chain']})]
         b.flare()                     # via arrays at every junction (docs/layout.md "Via arrays")
         b.write(os.path.join(REPO, 'layout', 'bias_gen.gds'))
         write_ref('bias_gen', 'bias_gen', PARAMS)

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Layout-analysis report (analog/layout/viz): figures, scorecards and docs for every block layout and the tile.
+#   tools/layout_report                      all blocks + tile
+#   tools/layout_report pll_cp rx_la         the ones named
+#   tools/layout_report --compare <rev> ...  also analyse <rev>'s layouts: before / after figures, delta tables, trend
+#   tools/layout_report --sens ...           also the layout-sensitivity tornado (re-simulates the extraction)
+#   tools/layout_report --docs               only rebuild docs/modules/layout.md and the docs/info.md sections
+# Output: docs/modules/layout/<block>.md + <block>/*.png, docs/modules/layout.md, docs/info.md (generated parts).
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO" && exec tools/osic python3 analog/layout/viz/report.py "$@"

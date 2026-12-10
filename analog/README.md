@@ -10,6 +10,8 @@ their content, additions are marked "added for tt-serdesphy").
 | `xschem/` | Generated `.sch` / `.sym` (do not edit by hand), plus OOK's hand-drawn `pad_model.sch` (TT analog pad path) |
 | `layout/gen/` | KLayout layout generators and the kit (`lay.py`, `rows.py`, `passives.py`) |
 | `layout/` | Block GDS, `check.sh` (DRC/antenna/LVS), `pex.sh` + `pexfix.py` (extraction), `ref/` (LVS references), `pex/` (extracted netlists) |
+| `layout/viz/` | Layout-analysis toolkit (`tools/layout_report`): one module per analysis (`render`, `floorplan`, `pexmap`, `matching`, `power`, `density`, `isolation`, `sensitivity`, `scorecard`), `tests/`; sky130 numbers in `layout/gen/sky130_facts.py` |
+| `layout/meta/` | Per-block layout metadata written by the generators (`lay.Block.write`): device / resistor / part positions and nets, declared matched groups |
 | `sim/` | `simkit.py`, `regress.py`, and one `test_<module>.py` per module (`tools/regress`) |
 | `tools/` | `xsch.py`, `xor_gds.py`, `pexswap.py`, `gds_links.py`, `render_gds.py`, `rawread.py`, `kpcell_setup.sh`, `magic642_setup.sh` |
 | `build/` | All generated work (git-ignored): netlists, sim runs, the pinned magic and gdsfactory installs |

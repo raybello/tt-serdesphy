@@ -144,6 +144,7 @@ def info_table():
                 L.append(f"| {desc} | ![{f['name']}](modules/{m}/{f['name']}.png) |")
         dp = load_pex(m)
         if dp is None:
+            L += layout_snippets(m)
             continue
         n_ok = sum(x['ok'] is True for x in dp['metrics'])
         n_bad = sum(x['ok'] is False for x in dp['metrics'])
@@ -158,8 +159,26 @@ def info_table():
                 title = f['title'].rstrip('.')
                 desc = f"**{title}.** {f['caption']}".replace('|', '\\|').replace('\n', ' ')
                 L.append(f"| {desc} | ![{f['name']}](modules/pex/{m}/{f['name']}.png) |")
+        L += layout_snippets(m)
     L += ['', END]
     return '\n'.join(L)
+
+
+# layout blocks of each module: their layout-quality selection (tools/layout_report writes
+# docs/modules/layout/<block>/info.md) goes under the module's extracted results
+LAYOUT_BLOCKS = {'bias': ['bias_gen', 'serdes_bias'], 'pll_vco': ['pll_vco'], 'pll_pfd': ['pll_pfd'],
+                 'pll_cp': ['pll_cp'], 'pll_lf': ['pll_lf'], 'pll_div': ['pll_div'], 'pll_loop': ['pll'],
+                 'tx_cml': ['tx_cml'], 'rx_la': ['rx_la'], 'rx_samplers': ['rx_samplers'],
+                 'debug_mux': ['dbg_mux', 'dbg_tg']}
+
+
+def layout_snippets(m):
+    L = []
+    for b in LAYOUT_BLOCKS.get(m, []):
+        p = os.path.join(SCH_DOCS, 'layout', b, 'info.md')
+        if os.path.exists(p):
+            L += [''] + open(p).read().rstrip().splitlines()
+    return L
 
 
 def results_table_for(d):
@@ -234,6 +253,8 @@ def main(argv):
         if pex:
             # an extracted deck holds every R-network node: ~3.5 GB for a 0.5 us transient (tx_cml, rx_la)
             simkit.WORKERS = int(os.environ.get('SIM_WORKERS', PEX_WORKERS.get(m, 8)))
+            # fewer parallel decks for memory: more ngspice threads each, so the run still uses >= 8 CPUs
+            simkit.THREADS = int(os.environ.get('SIM_THREADS', max(1, -(-8 // simkit.WORKERS))))
         simkit.PEX_USED.clear()
         simkit._netlist_cache.clear()
         title, summary = getattr(mod, 'TITLE', m), getattr(mod, 'SUMMARY', '')

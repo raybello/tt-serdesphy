@@ -71,7 +71,10 @@ def make_devs(b, dv, nfmax=8.0, rail=None, gate=None, xmin=None, compact=False):
     k = max(1, int(-(-wt // nfmax)))
     if dv['s'] != rail_ and dv['d'] != rail_ and (wt > nfmax + 1e-9 or (compact and dv['m'] > 1)):
         part = dict(dv, W=wt / k, m=1)
-        return [make_dev(b, part, nfmax, rail, gate, nf=1, xmin=xmin if i == 0 else None) for i in range(k)]
+        ds = [make_dev(b, part, nfmax, rail, gate, nf=1, xmin=xmin if i == 0 else None) for i in range(k)]
+        for i, d in enumerate(ds):
+            d.f.name = f"{dv['name']}#{i}"          # parallel pieces of one schematic device
+        return ds
     if compact and dv['m'] > 1:
         return [make_dev(b, dict(dv, W=wt, m=1), nfmax, rail, gate, nf=k, xmin=xmin)]
     return [make_dev(b, dv, nfmax, rail, gate, xmin=xmin)]
@@ -96,4 +99,5 @@ def make_dev(b, dv, nfmax=8.0, rail=None, gate=None, nf=None, xmin=None):
     roles = [role(s) if k % 2 == 0 else role(d) for k in range(nf + 1)]
     drain = None if d == rail else d
     g = [] if dv['g'] == rail and d == rail and s == rail else [(dv['g'], list(range(nf)))]
+    f.name = dv.get('name')
     return Dev(f, roles, g, drain, rail=rail, xmin=xmin)

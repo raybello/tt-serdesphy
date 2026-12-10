@@ -1,0 +1,333 @@
+{
+ "name": "serdes_bias",
+ "bbox": [
+  -3.2,
+  -60.42,
+  80.95,
+  11.85
+ ],
+ "devices": [
+  {
+   "name": "XMpd",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 24,
+   "L": 1,
+   "nf": 6,
+   "w": 4.0,
+   "diff": [
+    0.6,
+    5.38,
+    8.7,
+    9.38
+   ],
+   "strips": [
+    0.75,
+    2.05,
+    3.35,
+    4.65,
+    5.95,
+    7.25,
+    8.55
+   ],
+   "sd": [
+    "VDD",
+    "pd",
+    "VDD",
+    "pd",
+    "VDD",
+    "pd",
+    "VDD"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMo0",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 4,
+   "L": 1,
+   "nf": 1,
+   "w": 4.0,
+   "diff": [
+    30.0,
+    5.38,
+    31.6,
+    9.38
+   ],
+   "strips": [
+    30.15,
+    31.45
+   ],
+   "sd": [
+    "VDD",
+    "iref_vco"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMo1",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 4,
+   "L": 1,
+   "nf": 1,
+   "w": 4.0,
+   "diff": [
+    42.0,
+    5.38,
+    43.6,
+    9.38
+   ],
+   "strips": [
+    42.15,
+    43.45
+   ],
+   "sd": [
+    "VDD",
+    "iref_cp"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMo2",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 4,
+   "L": 1,
+   "nf": 1,
+   "w": 4.0,
+   "diff": [
+    54.0,
+    5.38,
+    55.6,
+    9.38
+   ],
+   "strips": [
+    54.15,
+    55.45
+   ],
+   "sd": [
+    "VDD",
+    "iref_la"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMo3",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 4,
+   "L": 1,
+   "nf": 1,
+   "w": 4.0,
+   "diff": [
+    66.0,
+    5.38,
+    67.6,
+    9.38
+   ],
+   "strips": [
+    66.15,
+    67.45
+   ],
+   "sd": [
+    "VDD",
+    "iref_tx"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMo4",
+   "kind": "p",
+   "vt": "lvt",
+   "W": 4,
+   "L": 1,
+   "nf": 1,
+   "w": 4.0,
+   "diff": [
+    78.0,
+    5.38,
+    79.6,
+    9.38
+   ],
+   "strips": [
+    78.15,
+    79.45
+   ],
+   "sd": [
+    "VDD",
+    "iref_spare"
+   ],
+   "g": "pd",
+   "dummy": false
+  },
+  {
+   "name": "XMnd",
+   "kind": "n",
+   "vt": "",
+   "W": 12,
+   "L": 1,
+   "nf": 6,
+   "w": 2.0,
+   "diff": [
+    0.6,
+    -7.38,
+    8.7,
+    -5.38
+   ],
+   "strips": [
+    0.75,
+    2.05,
+    3.35,
+    4.65,
+    5.95,
+    7.25,
+    8.55
+   ],
+   "sd": [
+    "VSS",
+    "ib60",
+    "VSS",
+    "ib60",
+    "VSS",
+    "ib60",
+    "VSS"
+   ],
+   "g": "ib60",
+   "dummy": false
+  },
+  {
+   "name": "XMnm",
+   "kind": "n",
+   "vt": "",
+   "W": 12,
+   "L": 1,
+   "nf": 6,
+   "w": 2.0,
+   "diff": [
+    9.6,
+    -7.38,
+    17.7,
+    -5.38
+   ],
+   "strips": [
+    9.75,
+    11.05,
+    12.35,
+    13.65,
+    14.95,
+    16.25,
+    17.55
+   ],
+   "sd": [
+    "VSS",
+    "pd",
+    "VSS",
+    "pd",
+    "VSS",
+    "pd",
+    "VSS"
+   ],
+   "g": "ib60",
+   "dummy": false
+  },
+  {
+   "name": "XMdd",
+   "kind": "n",
+   "vt": "",
+   "W": 1,
+   "L": 1,
+   "nf": 1,
+   "w": 1.0,
+   "diff": [
+    18.6,
+    -6.38,
+    20.2,
+    -5.38
+   ],
+   "strips": [
+    18.75,
+    20.05
+   ],
+   "sd": [
+    "VSS",
+    "nc_det"
+   ],
+   "g": "nc_det",
+   "dummy": false
+  },
+  {
+   "name": "XMdc",
+   "kind": "n",
+   "vt": "",
+   "W": 1,
+   "L": 1,
+   "nf": 1,
+   "w": 1.0,
+   "diff": [
+    21.1,
+    -6.38,
+    22.7,
+    -5.38
+   ],
+   "strips": [
+    21.25,
+    22.55
+   ],
+   "sd": [
+    "VSS",
+    "nc_comp"
+   ],
+   "g": "nc_comp",
+   "dummy": false
+  }
+ ],
+ "resistors": [],
+ "parts": [],
+ "meta": {
+  "groups": [
+   {
+    "name": "output mirror Mpd : Mo0..4 (6 : 1 each)",
+    "type": "ratio",
+    "members": {
+     "Mpd (ref)": [
+      "XMpd"
+     ],
+     "Mo0 (iref_vco)": [
+      "XMo0"
+     ],
+     "Mo1 (iref_cp)": [
+      "XMo1"
+     ],
+     "Mo2 (iref_la)": [
+      "XMo2"
+     ],
+     "Mo3 (iref_tx)": [
+      "XMo3"
+     ],
+     "Mo4 (iref_spare)": [
+      "XMo4"
+     ]
+    }
+   },
+   {
+    "name": "NMOS mirror Mnd : Mnm",
+    "type": "mirror",
+    "members": {
+     "Mnd (ref)": [
+      "XMnd"
+     ],
+     "Mnm": [
+      "XMnm"
+     ]
+    }
+   }
+  ]
+ }
+}

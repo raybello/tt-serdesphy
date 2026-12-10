@@ -42,16 +42,21 @@ RAIL_H = 2.0
 def make():
     b = Block('serdes_bias')
 
-    def dev(kind, W, L, nf, gnet, drain, vt='', xmin=None):
+    def dev(kind, W, L, nf, gnet, drain, vt='', xmin=None, name=None):
         f = Fet(b, kind, W, L, nf=nf, gate='bottom' if kind == 'p' else 'top', vt=vt, bulk='None')
+        f.name = name
         return Dev(f, inverter_roles(f), [(gnet, list(range(nf)))], drain,
                    rail='VDD' if kind == 'p' else 'VSS', xmin=xmin)
     # outputs spread to the east end, the last one past the bias_gen pins so every track reaches them
-    P = [dev('p', 24, 1, 6, 'pd', 'pd', 'lvt')] + \
-        [dev('p', 4, 1, 1, 'pd', o, 'lvt', xmin=30 + 12 * k) for k, o in enumerate(OUTS)]
-    N = [dev('n', 12, 1, 6, 'ib60', 'ib60'), dev('n', 12, 1, 6, 'ib60', 'pd'),
-         dev('n', 1, 1, 1, 'nc_det', 'nc_det'), dev('n', 1, 1, 1, 'nc_comp', 'nc_comp')]
+    P = [dev('p', 24, 1, 6, 'pd', 'pd', 'lvt', name='XMpd')] + \
+        [dev('p', 4, 1, 1, 'pd', o, 'lvt', xmin=30 + 12 * k, name=f'XMo{k}') for k, o in enumerate(OUTS)]
+    N = [dev('n', 12, 1, 6, 'ib60', 'ib60', name='XMnd'), dev('n', 12, 1, 6, 'ib60', 'pd', name='XMnm'),
+         dev('n', 1, 1, 1, 'nc_det', 'nc_det', name='XMdd'), dev('n', 1, 1, 1, 'nc_comp', 'nc_comp', name='XMdc')]
     build(b, P, N, NETS, rail_h=RAIL_H)
+    b.meta['groups'] = [
+        dict(name='output mirror Mpd : Mo0..4 (6 : 1 each)', type='ratio',
+             members={'Mpd (ref)': ['XMpd'], **{f'Mo{k} ({o})': [f'XMo{k}'] for k, o in enumerate(OUTS)}}),
+        dict(name='NMOS mirror Mnd : Mnm', type='mirror', members={'Mnd (ref)': ['XMnd'], 'Mnm': ['XMnm']})]
     rw = b.rows
     t = rw['tracks']
     xmax = rw['xmax']

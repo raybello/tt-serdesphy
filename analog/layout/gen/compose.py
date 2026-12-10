@@ -70,7 +70,7 @@ def rows_part(b, P, N, nets, rail_h=2.0):
     return b
 
 
-def res_part(ly, name, a, bnet, R, typ='sky130_fd_pr__res_xhigh_po_0p35', seg=9.0):
+def res_part(ly, name, a, bnet, R, typ='sky130_fd_pr__res_xhigh_po_0p35', seg=9.0, dev=None):
     """Resistor R (ohm) a -- b as a serpentine of segments <= seg um. Pads: via1 + met2 on both ends."""
     blk = Block(name, ly)
     k, e = POLY_R[typ]
@@ -79,6 +79,7 @@ def res_part(ly, name, a, bnet, R, typ='sky130_fd_pr__res_xhigh_po_0p35', seg=9.
     w = {'0p35': 0.35, '1p41': 1.41}[typ[-4:]]
     r = PolyRes(blk, L, nseg, typ=typ, w=w, pitch=max(1.0, w + 0.65))
     r.place(0, 0)
+    r.meta.update(name=dev or name, nets=[a, bnet], typ=typ)
     for h, net in zip(r.ends, (a, bnet)):
         c = box(h.left, h.bottom, h.right, h.top)
         blk.via('via1', c, enc=(0.055, 0.085))
@@ -185,6 +186,24 @@ class GdsPart:
                 nc.insert(ia)
             cmap[ci] = nc.cell_index()
         self.cell = ly.cell(cmap[top.cell_index()])
+        mp = os.path.join(os.path.dirname(path), 'meta', tag + '.json')
+        import json
+        self.meta = json.load(open(mp)) if os.path.exists(mp) else None
+
+    def meta_dict(self, dx=0.0, dy=0.0):
+        """The block's own metadata (layout/meta/<name>.json, from its generator) moved by (dx, dy); for a
+        block without it (a LibreLane macro) just its name and outline."""
+        bb = self.cell.dbbox()
+        m = self.meta or dict(name=self.cell.name, devices=[], resistors=[], parts=[], meta={},
+                              bbox=[bb.left, bb.bottom, bb.right, bb.top])
+
+        def mv(b):
+            return [round(b[0] + dx, 3), round(b[1] + dy, 3), round(b[2] + dx, 3), round(b[3] + dy, 3)]
+        return dict(name=m['name'], bbox=mv(m['bbox']),
+                    devices=[dict(d, diff=mv(d['diff']), strips=[round(x + dx, 3) for x in d['strips']])
+                             for d in m['devices']],
+                    resistors=[dict(r, segs=[mv(s) for s in r['segs']]) for r in m['resistors']],
+                    parts=[dict(p, bbox=mv(p['bbox'])) for p in m['parts']], meta=m.get('meta', {}))
 
 
 def fill_notches(R, blk, order, terms, with_terms=False):
@@ -232,6 +251,7 @@ class Compose:
         dx, dy = snap(x - bb.left), snap(y - bb.bottom)
         self.b.place(part.cell, dx, dy)
         self.parts[inst] = (part, dx, dy)
+        self.b._kids.append((inst, part, dx, dy))
         self.netmap = getattr(self, 'netmap', {})
         self.netmap[inst] = nets
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
@@ -300,7 +320,7 @@ class Compose:
             return
 
 
-def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None):
+def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None, dev=None):
     """A high-current MOSFET: nf fingers of W / nf, strips alternating s / d. The drain strips land (via1)
     on a met2 + met3 band over the top part of the diffusion, the source strips on one over the bottom
     part: the bands cross the other net's strips on met2 / met3 only. Gate pads on top, a met1 strap, a
@@ -310,6 +330,8 @@ def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None):
     f = Fet(blk, kind, W, L, nf=nf, gate='top', vt=vt, bulk='None')
     f.place(0, 1.6)
     f.commit()
+    f.name, f.gnet = dev or name, g
+    f.sd = [s if k % 2 == 0 else d for k in range(nf + 1)]
     wf = f.w
     hb = band or max(0.6, (wf - 1.0) / 2)                  # band height, a gap between the two
     stop, sbot = min(st.top for st in f.strips), max(st.bottom for st in f.strips)
@@ -349,7 +371,7 @@ def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None):
     return blk
 
 
-def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pitch=3.0, bar=3.0):
+def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pitch=3.0, bar=3.0, names=None):
     """Parallel load resistors: groups = [(net, count), ...] left to right; every resistor R from its
     group's net (a bar under the array) to top (a bar over it). One segment each; full-width via arrays
     on the heads (mA). Bars met2 + met3, labelled."""
@@ -362,6 +384,9 @@ def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pi
         r = PolyRes(blk, L, 1, typ=typ, w=1.41, pad_w=1.2)
         r.place(i * pitch, 0)
         rs.append(r)
+    nets = [net for net, c in groups for _ in range(c)]
+    for i, r in enumerate(rs):
+        r.meta.update(name=names[i] if names else f'{name}_{i}', nets=[nets[i], top], typ=typ)
     lo = min(h.bottom for r in rs for h in r.heads[0])
     hi = max(h.top for r in rs for h in r.heads[0])
     i = 0

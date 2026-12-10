@@ -93,6 +93,9 @@ Writing a new module test: copy `analog/sim/pll_vco/test_pll_vco.py`. It defines
 | `cd analog && ../tools/osic bash layout/check.sh <block>` | magic DRC, KLayout DRC (TT precheck deck), antenna, metal density, netgen LVS; results in `analog/build/lvs/<block>/` |
 | `cd analog && ../tools/osic bash layout/pex.sh <block>` | Parasitic extraction (R + C, magic 8.3.642) to `analog/layout/pex/<block>.spice` |
 | `tools/regress --pex [module ...]` | The module tests on the extracted layouts (every block with `analog/layout/pex/<block>.spice` simulated as extracted; PVT sweeps at nominal + the four extremes): pages in `docs/modules/pex/`, schematic vs extracted for every metric in [docs/modules/pex.md](docs/modules/pex.md) |
+| `tools/layout_report [block ...]` | Layout-quality report (`analog/layout/viz/`): annotated renders, flylines and placement cost, extracted C / coupling / R, matching and symmetry, IR drop and current density from an `.op` of the extraction, density / latch-up / antenna maps, isolation, scorecard; pages in [docs/modules/layout.md](docs/modules/layout.md) and the layout figures in `docs/info.md` |
+| `tools/layout_report --compare <rev> [block ...]` / `--sens` | Also before / after figures and deltas against a commit's layout (and the trend over commits) / the layout-sensitivity tornado (re-simulates the extraction with each net's C removed or doubled) |
+| `tools/osic python3 -m pytest analog/layout/viz/tests` | The toolkit's self-checks on synthetic layouts |
 | `cd analog && ../tools/osic klayout -b -r tools/xor_gds.py -rd a=layout/<b>.gds -rd b=<ref.gds>` | XOR a regenerated block against a reference (must report `diff 0` after shared-code changes) |
 | `cd analog && ../tools/osic python3 tools/gds_links.py` | Refresh the block table with GDS-viewer links |
 | `cd analog && ../tools/osic python3 tools/render_gds.py ...` | PNG render of a GDS |

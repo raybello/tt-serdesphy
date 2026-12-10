@@ -255,6 +255,10 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
         d.f.place(d.f.x, yNt - d.f.w)
     for d in P + N:
         d.f.commit()
+        # metadata (lay.Block.meta_dict): the net on each S/D strip, the gate net, dummy or not
+        d.f.sd = [d.rail if r == 'R' else (d.drain if r == 'D' else r) for r in d.roles]
+        d.f.gnet = d.gates[0][0] if d.gates else d.rail
+        d.f.dummy = d.dummy
 
     # --- rings, wells, implants per column; all P rings share top/bottom, N likewise
     pTop = max(d.f.diff.top for d in P) + RING_RAIL

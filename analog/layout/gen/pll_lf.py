@@ -37,6 +37,7 @@ def make():
         f = Fet(b, 'n', UW * NF, UL, nf=NF, gate='top', vt='', bulk='None')
         f.place(0, y + BAR_H + 0.6)
         f.commit()
+        f.name, f.gnet, f.sd = f'XC1#{k}', 'vz', ['VSS'] * (NF + 1)
         rows.append(f)
         y = max(p.top for p in f.pads) + ROW_GAP
     xr = rows[0].diff.right
@@ -67,6 +68,7 @@ def make():
     # R1: one segment east of the spine; vz head (bottom) to the spine, vctrl head (top) up to met4
     r = PolyRes(b, R / 7379.0, 1)
     r.place(spine.right + 1.6, rows[0].diff.bottom + 1.0)
+    r.meta.update(name='XR1', nets=['vz', 'vctrl'])
     hz, hv = r.heads[0]
     b.rect('m1', box(spine.left, hz.bottom, hz.right, hz.bottom + 0.4))
     b.via('via1', box(spine.left, hz.bottom, spine.right, hz.bottom + 0.4), enc=(0.055, 0.085))

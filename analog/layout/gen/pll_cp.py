@@ -28,6 +28,19 @@ N_ORDER = ['XSrb', 'XSr0', 'XSr1', 'XSr2', 'XSdb', 'XSd0', 'XSd1', 'XSd2', 'XMsd
 WEST = ['iref', 'isel0', 'isel1', 'isel2', 'up', 'upb', 'dn', 'dnb']
 EAST = ['out']
 RAIL_H = 2.0
+# matched groups (layout/viz/matching.py): the up / down current paths must match for a small static phase offset
+GROUPS = [
+    dict(name='up mirror Mpd : Mpo', type='mirror', members={'Mpd (ref)': ['XMpd'], 'Mpo': ['XMpo']}),
+    dict(name='iref mirror: down legs', type='ratio',
+         members={'Mnr (ref)': ['XMnr'], 'Mdb': ['XMdb'], 'Md0': ['XMd0'], 'Md1': ['XMd1'], 'Md2': ['XMd2']}),
+    dict(name='iref mirror: up-reference legs', type='ratio',
+         members={'Mnr (ref)': ['XMnr'], 'Mrb': ['XMrb'], 'Mr0': ['XMr0'], 'Mr1': ['XMr1'], 'Mr2': ['XMr2']}),
+    dict(name='down vs up-reference legs', type='pair',
+         members={'down Md*': ['XMdb', 'XMd0', 'XMd1', 'XMd2'], 'up-ref Mr*': ['XMrb', 'XMr0', 'XMr1', 'XMr2']}),
+    dict(name='up / down switches', type='pair', members={'Msu': ['XMsu'], 'Msd': ['XMsd']}),
+    dict(name='P-buffer pair Mbp1 / Mbp2', type='pair', members={'Mbp1': ['XMbp1'], 'Mbp2': ['XMbp2']}),
+    dict(name='N-buffer pair Mbn1 / Mbn2', type='pair', members={'Mbn1': ['XMbn1'], 'Mbn2': ['XMbn2']}),
+]
 
 
 def make():
@@ -56,6 +69,7 @@ def make():
         nets[n] = Net(io='R')
     nets['VDD'] = Net(io='L', pin=False)
     build(b, P, N, nets, rail_h=RAIL_H)
+    b.meta['groups'] = GROUPS
     rw = b.rows
     # 'VDD' gate track: west past the rings, up to the VDD rail on met3
     t = rw['tracks']['VDD']

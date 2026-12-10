@@ -30,6 +30,15 @@ N_EXTRA = ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv', 'XMt0', 'XMt1',
 WEST = ['iref', 'vctrl', 'en', 'trim0', 'trim1', 'trim2', 'trim3']
 RDEG = 43e3                 # as xschem/gen/pll_vco.py P['rdeg']
 GAP = 2.0
+# matched groups (layout/viz/matching.py): the five stages are one array (equal delays); the trim DAC is a ratio
+GROUPS = [
+    dict(name='ring heads Mh0..4', type='array', members={f'Mh{j}': [f'XMh{j}'] for j in range(NST)}),
+    dict(name='ring PMOS Mip0..4', type='array', members={f'Mip{j}': [f'XMip{j}'] for j in range(NST)}),
+    dict(name='ring NMOS Min0..4', type='array', members={f'Min{j}': [f'XMin{j}'] for j in range(NST)}),
+    dict(name='ring feet Mf0..4', type='array', members={f'Mf{j}': [f'XMf{j}'] for j in range(NST)}),
+    dict(name='trim DAC Mr : Mb : Mt0..3', type='ratio',
+         members={'Mr (ref)': ['XMr'], 'Mb': ['XMb'], **{f'Mt{k}': [f'XMt{k}'] for k in range(4)}}),
+]
 
 
 def p_stage(j):
@@ -70,7 +79,7 @@ def make():
     ly = C.ly
     bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST)
     st = {j: part(ly, f'pll_vco_st{j}', devs, p_stage(j), n_stage(j), east=[f'ph{j}'], compact=True) for j in range(NST)}
-    rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35')
+    rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35', dev='XRdeg')
     # placement: bias at the west, Rdeg under it, the stages east in folded order, bottoms aligned
     y0 = 2.0 + rdeg.cell.dbbox().height() + GAP
     bb = C.place('bias', bias, 2.0, y0)
@@ -89,6 +98,7 @@ def make():
         C.pin(f'st{j}', f'ph{j}')
     C.pin('bias', 'VDD')
     C.pin('bias', 'VSS')
+    C.b.meta['groups'] = GROUPS
     b = C.b.cell.dbbox()
     print(f'pll_vco: block {b.width():.2f} x {b.height():.2f} um')
     return C.b
