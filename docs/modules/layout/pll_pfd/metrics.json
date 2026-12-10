@@ -1,12 +1,12 @@
 {
  "block": "pll_pfd",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:15",
- "elapsed_s": 18.5,
+ "rev": "7845ec6+wt",
+ "run": "2026-12-10 14:41",
+ "elapsed_s": 9.2,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "32.0 \u00d7 30.0",
+   "value": "20.0 \u00d7 16.0",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 960.0,
+   "value": 320.0,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 2.386942708333333,
+   "value": 7.160828124999999,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 612.555,
+   "value": 235.245,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 344, m2 84, m3 80, m4 105",
+   "note": "m1 118, m2 49, m3 49, m4 20",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 206,
+   "value": 58,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 7.927999999999999,
+   "value": 5.265400000000003,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 72.92893,
+   "value": 57.62750000000001,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,31 +102,31 @@
   },
   {
    "name": "worst differential \u0394C",
-   "value": 20.993188698284552,
+   "value": 17.244451960350695,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "up / dn: +1.66 fF",
+   "note": "upb / dnb: +0.53 fF",
    "level": "fail"
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 0.4800572779427826,
+   "value": 0.28194766848869873,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Parasitics",
-   "note": "ref",
+   "note": "fb",
    "level": "pass"
   },
   {
    "name": "m1 window density max",
-   "value": 26.817199999999996,
+   "value": 21.548049999999996,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -138,7 +138,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 5.4995,
+   "value": 5.104299999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -150,7 +150,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 5.16,
+   "value": 8.2401,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -162,7 +162,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 24.0,
+   "value": 18.048,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -174,7 +174,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 6.427480066091221,
+   "value": 6.254998001598402,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -186,14 +186,14 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.1530817610062893,
+   "value": 0.11836477987421384,
    "unit": "",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Hygiene",
-   "note": "m3 61:1",
+   "note": "m3 47:1",
    "level": "pass"
   },
   {
@@ -205,12 +205,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "7 of 7; docs/modules/pex/pll_pfd.md, run 2026-12-09 17:48",
+   "note": "7 of 7; docs/modules/pex/pll_pfd.md, run 2026-12-10 09:00",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 5.332984375890078,
+   "value": 6.385996951649105,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -222,19 +222,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 66.03138178198293,
+   "value": 64.18455972010153,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "reset pulse max over corners: 456 \u2192 757 ps",
+   "note": "reset pulse max over corners: 456 \u2192 749 ps",
    "level": "info"
   },
   {
    "name": "reset pulse max over corners (extracted)",
-   "value": 757.3361249928794,
+   "value": 748.9120243868072,
    "unit": "ps",
    "lo": null,
    "hi": 800,

@@ -8,10 +8,10 @@
   "DIE_AREA": [
     0,
     0,
-    50,
-    46
+    42,
+    30
   ],
-  "PL_TARGET_DENSITY_PCT": 45,
+  "PL_TARGET_DENSITY_PCT": 60,
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
   "LEFT_MARGIN_MULT": 6,

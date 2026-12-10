@@ -1,12 +1,12 @@
 {
  "block": "pll_vco",
- "rev": "eec5be2",
- "run": "2026-12-10 03:05",
- "elapsed_s": 1103.6,
+ "rev": "7845ec6+wt",
+ "run": "2026-12-10 14:44",
+ "elapsed_s": 26.7,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "145.8 \u00d7 46.1",
+   "value": "145.6 \u00d7 32.2",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 6726.3625,
+   "value": 4693.9875,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 4.712242315218663,
+   "value": 6.752521177357203,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 4665.335,
+   "value": 4434.12,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1753, m2 1315, m3 1497, m4 100",
+   "note": "m1 1618, m2 1257, m3 1457, m4 103",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 8534,
+   "value": 6437,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 2776.225,
+   "value": 2727.16,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "critical-net HPWL sum",
-   "value": 2088.21,
+   "value": 2087.0099999999998,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 51.89737,
+   "value": 51.35888000000002,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 1053.7446,
+   "value": 1043.2104100000001,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -114,31 +114,31 @@
   },
   {
    "name": "worst clock-to-high-Z coupling",
-   "value": 2.18263,
+   "value": 1.42976,
    "unit": "fF",
    "lo": null,
    "hi": 1.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "isum \u2013 n2",
-   "level": "fail"
+   "note": "n1 \u2013 vbn",
+   "level": "warn"
   },
   {
    "name": "C spread n0..n4",
-   "value": 20.70246640532191,
+   "value": 15.643278544113118,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "20.5 \u2026 25.3 fF",
+   "note": "20.7 \u2026 24.2 fF",
    "level": "fail"
   },
   {
    "name": "C spread ph0..ph4",
-   "value": 44.80740673154102,
+   "value": 44.40653213886808,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
@@ -150,7 +150,7 @@
   },
   {
    "name": "clock-to-victim proximity area",
-   "value": 6.740099999999999,
+   "value": 5.206,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -162,14 +162,14 @@
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 0.26632699872257387,
+   "value": 0.26469111120453676,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Parasitics",
-   "note": "ph1",
+   "note": "ph3",
    "level": "pass"
   },
   {
@@ -181,12 +181,12 @@
    "ok": false,
    "fmt": "{:.3f}",
    "area": "Matching",
-   "note": "ring PMOS Mip0..4",
+   "note": "ring heads Mh0..4",
    "level": "fail"
   },
   {
    "name": "worst centroid offset",
-   "value": 28.72604567287326,
+   "value": 28.726045672873273,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 5.0,
@@ -210,14 +210,14 @@
   },
   {
    "name": "worst well-edge distance difference",
-   "value": 2.393,
+   "value": 16.797,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 1.0,
    "ok": false,
    "fmt": "{:.2f}",
    "area": "Matching",
-   "note": "ring NMOS Min0..4",
+   "note": "trim DAC Mr : Mb : Mt0..3",
    "level": "fail"
   },
   {
@@ -234,31 +234,31 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 6.92500000000007,
+   "value": 6.922000000000095,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "at (138, 39) \u00b5m",
+   "note": "at (138, 24) \u00b5m",
    "level": "pass"
   },
   {
    "name": "worst IR drop VSS",
-   "value": 6.413677,
+   "value": 6.411298,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "at (108, 24) \u00b5m",
+   "note": "at (108, 8) \u00b5m",
    "level": "pass"
   },
   {
    "name": "worst J / J_max",
-   "value": 0.0550315817401217,
+   "value": 0.05501109691215171,
    "unit": "",
    "lo": null,
    "hi": 0.7,
@@ -270,7 +270,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.416962,
+   "value": 0.41684,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -282,7 +282,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 42.46529999999999,
+   "value": 42.9508,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -294,7 +294,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 39.0771,
+   "value": 39.302350000000004,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -306,7 +306,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 46.81849999999999,
+   "value": 46.3185,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -318,7 +318,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 4.944075,
+   "value": 6.186299999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -342,14 +342,14 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.3696803652968037,
+   "value": 0.3790516332982087,
    "unit": "",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Hygiene",
-   "note": "m3 148:1",
+   "note": "m3 152:1",
    "level": "pass"
   },
   {
@@ -361,32 +361,8 @@
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Isolation",
-   "note": "vbn",
+   "note": "isum",
    "level": "pass"
-  },
-  {
-   "name": "frequency at trim 8, vctrl 0.9 V (extracted, tt)",
-   "value": 234.74949880982004,
-   "unit": "MHz",
-   "lo": null,
-   "hi": null,
-   "ok": null,
-   "fmt": "{:.4g}",
-   "area": "Result",
-   "note": "",
-   "level": "info"
-  },
-  {
-   "name": "most sensitive net",
-   "value": "n1",
-   "unit": "",
-   "lo": null,
-   "hi": null,
-   "ok": null,
-   "fmt": "{:.3g}",
-   "area": "Result",
-   "note": "\u00d70: 262.6, \u00d72: 212.8 MHz",
-   "level": "info"
   },
   {
    "name": "extracted specs met",
@@ -397,12 +373,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "17 of 17; docs/modules/pex/pll_vco.md, run 2026-12-09 11:35",
+   "note": "17 of 17; docs/modules/pex/pll_vco.md, run 2026-12-10 14:02",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 4.252543579890339,
+   "value": 4.7376715396666595,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -414,19 +390,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 17.296751597075357,
+   "value": 16.70243885062492,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "supply current at lock (incl. iref): 245 \u2192 287 \u00b5A",
+   "note": "supply current at lock (incl. iref): 245 \u2192 286 \u00b5A",
    "level": "info"
   },
   {
    "name": "supply current at lock (incl. iref) (extracted)",
-   "value": 287.242369260329,
+   "value": 285.786985381,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 300,
@@ -509,10 +485,6 @@
   {
    "name": "iso_dist",
    "caption": "Distance from the nearest clock-class metal (switching nets) across the block, with the bias and high-impedance nets drawn on top (purple / blue). Victims in bright (far) areas are well isolated; the title lists the closest."
-  },
-  {
-   "name": "sens_tornado",
-   "caption": "How much the headline metric (frequency at trim 8, vctrl 0.9 V) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off."
   }
  ]
 }

@@ -1,12 +1,12 @@
 {
  "block": "pll_div",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:15",
- "elapsed_s": 11.2,
+ "rev": "7845ec6+wt",
+ "run": "2026-12-10 14:41",
+ "elapsed_s": 6.3,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "36.0 \u00d7 30.0",
+   "value": "32.0 \u00d7 18.0",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 1080.0,
+   "value": 576.0,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 3.7242129629629632,
+   "value": 6.982899305555556,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 733.8900000000001,
+   "value": 442.575,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 465, m2 80, m3 58, m4 131",
+   "note": "m1 289, m2 69, m3 35, m4 50",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 248,
+   "value": 116,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 12.180859999999996,
+   "value": 15.383299999999998,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 75.25882999999997,
+   "value": 85.89794,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 0.7499393748993148,
+   "value": 0.7459793047433652,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
@@ -114,7 +114,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 30.086249999999996,
+   "value": 29.552400000000002,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -126,7 +126,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 3.6772,
+   "value": 5.412599999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -138,7 +138,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 3.7769999999999997,
+   "value": 3.9249,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -150,7 +150,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 24.0,
+   "value": 21.216,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -162,7 +162,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 6.329494450586082,
+   "value": 6.254998001598402,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -174,14 +174,14 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.08871069182389939,
+   "value": 0.11260416666666664,
    "unit": "",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Hygiene",
-   "note": "m1 35:1",
+   "note": "m1 45:1",
    "level": "pass"
   },
   {
@@ -193,12 +193,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "3 of 3; docs/modules/pex/pll_div.md, run 2026-12-09 12:33",
+   "note": "3 of 3; docs/modules/pex/pll_div.md, run 2026-12-10 09:11",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 49.526414664005,
+   "value": 49.766519767230655,
    "unit": "%",
    "lo": 10,
    "hi": null,

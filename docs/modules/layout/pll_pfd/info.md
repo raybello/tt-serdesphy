@@ -1,4 +1,4 @@
-**Layout quality (pll_pfd, `01b4d6b`)**: worst differential ΔC 21 %; m3 window density max 5 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.15; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
+**Layout quality (pll_pfd, `7845ec6+wt`)**: worst differential ΔC 17.2 %; m3 window density max 8 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.12; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
 
 | Layout analysis | Result |
 |:----|:--------|

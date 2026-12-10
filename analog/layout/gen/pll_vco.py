@@ -12,6 +12,16 @@
 # (stage j's output n<j+1> to stage j+1's input) joins two stages at most two slots apart: short, equal
 # wiring (the ring-node capacitance sets the frequency; the first layout, one row pair with the stage
 # halves misaligned, had ~40 fF per node and ran at 34 MHz).
+# Routing: supplies, then the bias / static nets (QUIET), then the ring nodes, each paying extra cost within
+# RING_AVOID um of the QUIET nets (compose.Compose.route avoid). Alphabetical order used to route n0..n4 before
+# vbn / vctrl existed, and n1 picked up 2.8 fF to en, n2 2.2 fF to isum: ring-node C spread 20.7 % (20.5 .. 25.3 fF),
+# now 15.8 % (n1-en 1.0, n2-isum 1.4 fF; layout/viz, docs/modules/layout/pll_vco.md). The rest of the spread is the
+# folded order: n0 / n3 join stages one slot apart, n1 / n2 / n4 two; padding the short ones would cost supply
+# current, the VCO's tightest spec.
+# Floorplan (compact, -28 % area: 147 x 33 um vs 146 x 46 um): bias part built tight (rows.build tight: its
+# 4 PMOS sit at the west end, freeing x = 12..78 over the channel), Rdeg placed in that freed space right over
+# the bias channel (keeping sdeg short and completely off the 5 ring stages), and the 5 folded stages east of
+# bias, all bottom-aligned.
 # Pins: iref, vctrl, en, trim0..3 west (bias part); ph0..ph4 (the stage parts); VDD / VSS.
 # Run: tools/osic klayout -b -r layout/gen/pll_vco.py   (from analog/)
 import os
@@ -30,6 +40,8 @@ N_EXTRA = ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv', 'XMt0', 'XMt1',
 WEST = ['iref', 'vctrl', 'en', 'trim0', 'trim1', 'trim2', 'trim3']
 RDEG = 43e3                 # as xschem/gen/pll_vco.py P['rdeg']
 GAP = 2.0
+QUIET = ['en', 'enb', 'iref', 'isum', 'vbn', 'vctrl', 'sdeg']    # bias / static nets: ring nodes keep away
+RING_AVOID = 2.0
 # matched groups (layout/viz/matching.py): the five stages are one array (equal delays); the trim DAC is a ratio
 GROUPS = [
     dict(name='ring heads Mh0..4', type='array', members={f'Mh{j}': [f'XMh{j}'] for j in range(NST)}),
@@ -67,7 +79,7 @@ def part(ly, name, devs, pn, nn, west=(), east=(), compact=False):
         nets[n] = Net(io='L')
     for n in east:
         nets[n] = Net(io='R')
-    return rows_part(blk, P, N, nets)
+    return rows_part(blk, P, N, nets, tight=not compact)      # bias part: its 4 PMOS span only their own ring
 
 
 def make():
@@ -80,10 +92,16 @@ def make():
     bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST)
     st = {j: part(ly, f'pll_vco_st{j}', devs, p_stage(j), n_stage(j), east=[f'ph{j}'], compact=True) for j in range(NST)}
     rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35', dev='XRdeg')
-    # placement: bias at the west, Rdeg under it, the stages east in folded order, bottoms aligned
-    y0 = 2.0 + rdeg.cell.dbbox().height() + GAP
+    # placement: bias west (tight rows), Rdeg in the freed PMOS-row space above bias's channel (short sdeg,
+    # never crossing under the ring stages), and the 5 folded stages east of bias, all bottom-aligned.
+    y0 = 2.0
     bb = C.place('bias', bias, 2.0, y0)
-    C.place('rdeg', rdeg, 2.0, 2.0)
+    _, bdx, bdy = C.parts['bias']
+    fx0, fy0, fx1, _ = bias.rows['free']
+    # place Rdeg near XMv (east side of bias's free zone) so sdeg is minimal and stays away from west control pins
+    rw = rdeg.cell.dbbox().width()
+    rx = min(fx1 + bdx - rw - 1.0, max(fx0 + bdx + 1.0, (fx0 + fx1) / 2 + bdx))
+    C.place('rdeg', rdeg, rx, fy0 + bdy + 0.8)
     x = bb.right + GAP
     for j in FOLD:
         sb = C.place(f'st{j}', st[j], x, y0)
@@ -91,7 +109,13 @@ def make():
     nets = sorted({n for p in [bias, rdeg] + list(st.values()) for n in __import__('compose').cell_pins(p.cell)})
     # en / enb (the park devices' 0.42 um gates in every stage) on met2 / met3 only: a met4 hop would leave a
     # long met3 piece on one small gate (antenna); on two layers the whole net is one island with all its gates
-    C.route(nets, w={'VDD': 0.8, 'VSS': 0.8}, layers={'en': ['m2', 'm3'], 'enb': ['m2', 'm3']})
+    # supplies, then the bias / static nets, then the ring nodes keeping RING_AVOID um away from those
+    quiet = [n for n in nets if n in QUIET]
+    ring = [f'n{k}' for k in range(NST) if f'n{k}' in nets]
+    order = [n for n in nets if n in ('VDD', 'VSS')] + quiet + ring + \
+        [n for n in nets if n not in quiet + ring + ['VDD', 'VSS']]
+    C.route(order, w={'VDD': 0.8, 'VSS': 0.8}, layers={'en': ['m2', 'm3'], 'enb': ['m2', 'm3']},
+            avoid={n: quiet for n in ring}, avoid_dist=RING_AVOID)
     for n in WEST:
         C.pin('bias', n)
     for j in range(NST):

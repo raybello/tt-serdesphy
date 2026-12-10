@@ -2,8 +2,8 @@
  "module": "pll_vco",
  "title": "PLL VCO (pll_vco) (extracted layout)",
  "passed": true,
- "run": "2026-12-09 11:35",
- "elapsed_s": 8867.889017105103,
+ "run": "2026-12-10 14:02",
+ "elapsed_s": 5656.779445409775,
  "headline": "vco_tuning",
  "summary": "5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V\u2192I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../../analog/xschem/gen/pll_vco.py).",
  "notes": [
@@ -39,13 +39,13 @@
   {
    "name": "vco_supply",
    "caption": "Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be.",
-   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.94 V)"
+   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.93 V)"
   }
  ],
  "metrics": [
   {
    "name": "f at trim 8, vctrl 0.9 V",
-   "value": 234.74949880982004,
+   "value": 236.11524312786588,
    "unit": "MHz",
    "lo": 215,
    "hi": 265,
@@ -56,7 +56,7 @@
   },
   {
    "name": "lock vctrl at trim 8",
-   "value": 0.935425520132817,
+   "value": 0.9260411581818181,
    "unit": "V",
    "lo": 0.6,
    "hi": 1.2,
@@ -67,7 +67,7 @@
   },
   {
    "name": "tuning range low (trim 0, min vctrl)",
-   "value": 108.48457891710694,
+   "value": 109.12956079716962,
    "unit": "MHz",
    "lo": null,
    "hi": 200,
@@ -78,7 +78,7 @@
   },
   {
    "name": "tuning range high (trim 15, max vctrl)",
-   "value": 326.2493719699588,
+   "value": 328.4266393415702,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -89,7 +89,7 @@
   },
   {
    "name": "coarse step (min \u2026 max)",
-   "value": "7.7 \u2026 9.8",
+   "value": "7.6 \u2026 9.9",
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -111,7 +111,7 @@
   },
   {
    "name": "fine range / largest coarse step",
-   "value": 8.907967753879616,
+   "value": 8.906499652151961,
    "unit": "\u00d7",
    "lo": 1.3,
    "hi": null,
@@ -122,7 +122,7 @@
   },
   {
    "name": "Kvco at lock point",
-   "value": 146.7032159756847,
+   "value": 147.99702058518412,
    "unit": "MHz/V",
    "lo": 50,
    "hi": 300,
@@ -133,7 +133,7 @@
   },
   {
    "name": "worst-case lock margin over PVT",
-   "value": 0.18491742458565508,
+   "value": 0.2007951218246542,
    "unit": "V",
    "lo": 0.1,
    "hi": null,
@@ -155,7 +155,7 @@
   },
   {
    "name": "phase position error (max |\u00b7|)",
-   "value": 0.01471175218070015,
+   "value": 0.021510769204699444,
    "unit": "UI",
    "lo": null,
    "hi": 0.05,
@@ -166,7 +166,7 @@
   },
   {
    "name": "phase spacing error (max |\u00b7|)",
-   "value": 82.99905392736424,
+   "value": 86.01401591120695,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -188,7 +188,7 @@
   },
   {
    "name": "tap duty cycle (min)",
-   "value": 50.45208328723979,
+   "value": 50.190869869666,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -199,7 +199,7 @@
   },
   {
    "name": "tap duty cycle (max)",
-   "value": 51.26793976120023,
+   "value": 51.26087051800982,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -210,7 +210,7 @@
   },
   {
    "name": "supply current at lock (incl. iref)",
-   "value": 287.242369260329,
+   "value": 285.786985381,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 300,
@@ -221,7 +221,7 @@
   },
   {
    "name": "normalised supply sensitivity",
-   "value": -0.31497096553226706,
+   "value": -0.30381184568305136,
    "unit": "",
    "lo": -1.5,
    "hi": 1.5,
@@ -243,7 +243,7 @@
   },
   {
    "name": "supply current, en = 0 (excl. iref)",
-   "value": 0.013399999999998888,
+   "value": 0.01319999999999845,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 1.0,

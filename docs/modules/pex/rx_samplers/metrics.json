@@ -1,0 +1,66 @@
+{
+ "module": "rx_samplers",
+ "title": "CDR phase samplers (rx_samplers) (extracted layout)",
+ "passed": true,
+ "run": "2026-12-10 10:44",
+ "elapsed_s": 5616.664781332016,
+ "headline": "samplers_instants",
+ "summary": "Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten phases; the complements of the five VCO taps come from std-cell inverters. The test finds each flop's effective sampling instant by sweeping a data edge across the period, giving the CDR's actual sampling grid. Schematic: [`analog/xschem/rx_samplers.sch`](../../analog/xschem/rx_samplers.sch), generator [`serdes_cdr.py`](../../analog/xschem/gen/serdes_cdr.py).",
+ "notes": [
+  "### Notes\n- Phases are ideal here; the VCO's measured phase-position error (0.028 UI, from its 52.8 % tap duty) adds to the grid error above.\n- The common delay only shifts the whole grid; the CDR picks the phase, so it does not matter.",
+  "**Extracted views (R + C, `analog/layout/pex/`):** `rx_samplers`. Schematic results: [../rx_samplers.md](../rx_samplers.md)."
+ ],
+ "figures": [
+  {
+   "name": "samplers_instants",
+   "caption": "Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error.",
+   "title": "Effective sampling instant of each phase"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "sampling-grid error max |\u00b7|, tt",
+   "value": 0.009072000000000418,
+   "unit": "UI",
+   "lo": null,
+   "hi": 0.05,
+   "cond": "tt 27\u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.3f}",
+   "note": ""
+  },
+  {
+   "name": "phases in order, tt",
+   "value": 1.0,
+   "unit": "",
+   "lo": 1,
+   "hi": null,
+   "cond": "tt 27\u00b0C 1.80 V",
+   "ok": true,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "complement vs true phase skew",
+   "value": 68.93333333333479,
+   "unit": "ps",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.0f}",
+   "note": ""
+  },
+  {
+   "name": "common clock-to-sample delay",
+   "value": 80.8333333333305,
+   "unit": "ps",
+   "lo": null,
+   "hi": null,
+   "cond": "tt",
+   "ok": null,
+   "fmt": "{:.0f}",
+   "note": ""
+  }
+ ]
+}

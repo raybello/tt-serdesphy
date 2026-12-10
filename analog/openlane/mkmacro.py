@@ -31,11 +31,11 @@ def v(name):
 # per block: die (um), pins per edge (signal order), the clock STA is told about (informational:
 # these are timing-by-design circuits, checked in analog simulation, not by STA)
 BLOCKS = {
-    'pll_pfd': dict(die=(32, 30), clock='ref', period=41.6,
+    'pll_pfd': dict(die=(20, 16), clock='ref', period=41.6,
                     pins={'W': ['ref', 'fb', 'rst_n'], 'E': ['up', 'upb', 'dn', 'dnb']}),
-    'pll_div': dict(die=(36, 30), clock='clk', period=4.16,
+    'pll_div': dict(die=(32, 18), clock='clk', period=4.16,
                     pins={'W': ['clk', 'rst_n'], 'E': ['fb']}),
-    'rx_samplers': dict(die=(50, 46), clock='ph0', period=4.16,
+    'rx_samplers': dict(die=(42, 30), clock='ph0', period=4.16,
                         pins={'W': ['d', 'ph0', 'ph1', 'ph2', 'ph3', 'ph4'],
                               'E': [f's{k}' for k in range(10)]}),
 }
@@ -106,7 +106,7 @@ def config(block):
         'CLOCK_PERIOD': c['period'],
         'FP_SIZING': 'absolute',
         'DIE_AREA': [0, 0, *c['die']],
-        'PL_TARGET_DENSITY_PCT': 45,
+        'PL_TARGET_DENSITY_PCT': 60,
         'TOP_MARGIN_MULT': 1, 'BOTTOM_MARGIN_MULT': 1, 'LEFT_MARGIN_MULT': 6, 'RIGHT_MARGIN_MULT': 6,
         'FP_PIN_ORDER_CFG': 'dir::pin_order.cfg',
         'PNR_SDC_FILE': f'dir::{block}.sdc', 'SIGNOFF_SDC_FILE': f'dir::{block}.sdc',
