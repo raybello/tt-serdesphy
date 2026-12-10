@@ -7,6 +7,16 @@
 #   Cin / Cip   the 1 pF input coupling MIMs (top plate = the pin inn / inp)
 #   Ccv, Ccfp, Ccfn   MOS caps (vcm; the offset filters lfp / lfn)
 # The router (route.py) joins every net that spans parts; supplies 0.8 um.
+# Resistor row: each stage's two loads (R<k>n / R<k>p, 3 um apart) sit straight above that stage's pair, the other
+# resistors in the free slots from the west. Before (all loads in a line at the west end, x 2-35 um, while the
+# stage-2 / -3 pairs are at x 66 / 86 um) o2 / o3 ran 30-50 um along each other: o1n-o2p 4.6 fF, o3n-o3p 6.6 fF,
+# stage nodes 20-27 fF. With the loads over their pairs (layout/viz, docs/modules/layout/rx_la.md): stage nodes
+# 14-21 fF, o1n-o2p gone, o3n-o3p 2.2 fF; f_H at ss 85 C (the spec's worst corner) 349 -> 364 MHz.
+# Tried and rejected (layout/viz sensitivity + AC on the extraction): the tails grouped west with Mr and the
+# pairs side by side (M1 Mf M2 M3): o2 47.6 -> 22 fF and the tail mirror's gradient mismatch 0.82 -> 0.34 %, but
+# f_H fell (tt 475 -> 393 MHz, ss 85 C 349 -> 336): the offset loop's lfp / lfn then ran beside both o1 and o3
+# (2-3 fF each), a capacitive path from stage 3 back to stage 1 around two gain stages that rolls the response
+# off early. The pairs stay apart, with the tails between them, as before.
 # Pins: iref, en (west of the rows), out (east), inp / inn (the MIM top plates), VDD / VSS (the rows' rails).
 # Run: tools/osic klayout -b -r layout/gen/rx_la.py   (from analog/)
 import os
@@ -35,6 +45,7 @@ N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a'
            'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
 WEST, EAST = ['iref', 'en'], ['out']
 GAP = 5.0
+LOAD_GAP = 3.0           # between the two loads of a stage (a matched pair, side by side)
 # matched groups (layout/viz/matching.py): the differential pairs and their loads; the tails off one reference
 GROUPS = [
     dict(name='stage-1 pair M1a / M1b', type='pair', members={'M1a': ['XM1a'], 'M1b': ['XM1b']}),
@@ -94,11 +105,33 @@ def make():
     rows = rows_part(tmp, P, N, nets)
     # placement: rows at the bottom; above: the resistors in a line, then the caps
     r0 = C.place('rows', rows, 2.0, 2.0)
-    x, y = 2.0, r0.top + GAP + 2.0
+    y = r0.top + GAP + 2.0
     top = y
+    # each stage's load pair straight above its differential pair (R<k>n over M<k>a, whose drain is o<k>n), the
+    # two loads LOAD_GAP apart; the other resistors in the free slots from the west
+    _, rdx, _ = C.parts['rows']
+    cx = {d.f.name: d.f.diff.center().x + rdx for d in N}
+    want = {}
+    edge = -1e9
+    for k in (1, 2, 3):                          # centred over the pair, or as close as the previous pair allows
+        xc = (cx[f'XM{k}a'] + cx[f'XM{k}b']) / 2
+        wn = res[[r[0] for r in RES].index(f'XR{k}n')].cell.dbbox().width()
+        wp = res[[r[0] for r in RES].index(f'XR{k}p')].cell.dbbox().width()
+        x0 = max(xc - LOAD_GAP / 2 - wn, edge + LOAD_GAP)
+        want[f'XR{k}n'] = x0
+        want[f'XR{k}p'] = x0 + wn + LOAD_GAP
+        edge = want[f'XR{k}p'] + wp
+    taken = [(want[n], want[n] + part.cell.dbbox().width()) for (n, *_), part in zip(RES, res) if n in want]
     for (n, *_), part in zip(RES, res):
+        w = part.cell.dbbox().width()
+        if n in want:
+            x = want[n]
+        else:
+            x = 2.0
+            while any(x < b + GAP and x + w > a - GAP for a, b in taken):
+                x = min(b for a, b in taken if x < b + GAP and x + w > a - GAP) + GAP
+            taken.append((x, x + w))
         bb = C.place(n, part, x, y)
-        x = bb.right + GAP
         top = max(top, bb.top)
     x, y = 2.0, top + GAP + 2.0
     for n, part in zip(['Cin', 'Cip'] + CAPS, mims + caps):

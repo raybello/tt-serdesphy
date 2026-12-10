@@ -2,8 +2,8 @@
  "module": "rx_la",
  "title": "RX limiting amplifier (rx_la) (extracted layout)",
  "passed": true,
- "run": "2026-12-09 20:09",
- "elapsed_s": 2090.894868373871,
+ "run": "2026-12-10 04:47",
+ "elapsed_s": 4208.87611413002,
  "headline": "la_sensitivity",
  "summary": "AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived from ook-asic-radio's `amp_dp`), DC offset cancellation from the output back to stage 1, and a CML-to-CMOS converter feeding the CDR phase samplers. Input: RXP/RXN through the TT pad path, with the 100 \u03a9 termination on the board. Schematic: [`analog/xschem/rx_la.sch`](../../analog/xschem/rx_la.sch), generator [`serdes_rx.py`](../../analog/xschem/gen/serdes_rx.py).",
  "notes": [
@@ -24,7 +24,7 @@
  "metrics": [
   {
    "name": "mid-band gain (min over corners)",
-   "value": 38.0839241,
+   "value": 38.3102716,
    "unit": "dB",
    "lo": 35,
    "hi": null,
@@ -68,7 +68,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV",
-   "value": 0.10971460847444182,
+   "value": 0.10346428035124124,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
@@ -79,7 +79,7 @@
   },
   {
    "name": "edge jitter p-p at 800 mV",
-   "value": 0.08195880225663517,
+   "value": 0.07956384758591946,
    "unit": "UI",
    "lo": null,
    "hi": 0.2,
@@ -90,7 +90,7 @@
   },
   {
    "name": "latency pin \u2192 out",
-   "value": 1.16,
+   "value": 1.0899999999999999,
    "unit": "ns",
    "lo": null,
    "hi": null,
@@ -101,7 +101,7 @@
   },
   {
    "name": "supply current",
-   "value": 0.8820790000000001,
+   "value": 0.881438,
    "unit": "mA",
    "lo": null,
    "hi": 3,
@@ -134,7 +134,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV, worst corner",
-   "value": 0.1436937026989157,
+   "value": 0.1270010510985452,
    "unit": "UI",
    "lo": null,
    "hi": 0.25,
@@ -145,7 +145,7 @@
   },
   {
    "name": "mid-band gain, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 38.5785736,
+   "value": 38.8345078,
    "unit": "dB",
    "lo": 35,
    "hi": null,
@@ -156,7 +156,7 @@
   },
   {
    "name": "upper \u22123 dB frequency, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 386.710267,
+   "value": 434.422451,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -167,7 +167,7 @@
   },
   {
    "name": "mid-band gain, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 43.812629,
+   "value": 44.2778021,
    "unit": "dB",
    "lo": 35,
    "hi": null,
@@ -200,7 +200,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 0.13257261670801196,
+   "value": 0.1347752875665132,
    "unit": "UI",
    "lo": null,
    "hi": 0.25,
@@ -222,7 +222,7 @@
   },
   {
    "name": "edge jitter p-p at 25 mV, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 0.14980546557215027,
+   "value": 0.1353735885401414,
    "unit": "UI",
    "lo": null,
    "hi": 0.25,
