@@ -17,10 +17,10 @@ from lay import Block, REPO, box, ring, write_ref   # noqa: E402
 from passives import PolyRes                     # noqa: E402
 
 N = 5
-PX = 7.0                    # cell pitch: 5.7 um cell + the en column and spacing to the next cell's 'a'
+PX = 6.65                   # cell pitch: 5.7 um cell + en column (met2 >= 0.14, met3 >= 0.30)
 RS = 220e3
 RS_L = RS / 7379.0          # xhigh_po 0.35: 7379 ohm/um (xsch.POLY), as the schematic's L expression
-NSEG = 7
+NSEG = 7                    # odd segment count keeps h1 (out) at top edge, fits cleanly under VDD rail
 # dbg_tg geometry (layout/gen/dbg_tg.py; cell origin = its own)
 TG_L, TG_R = -0.75, 4.95
 VSS_Y = (-7.15, -5.15)
@@ -28,7 +28,7 @@ VDD_Y = (7.15, 9.15)
 A_X = (-0.75, -0.25)        # 'a' pin column (met3), south edge
 B_X = (4.65, 4.95)          # 'b' pin (met2), south edge
 EN_Y = (-1.05, -0.55)       # 'en' pin (met3), east edge
-EN_X = (5.25, 5.65)         # en's met2 column in the gap east of each cell
+EN_X = (5.15, 5.55)         # en's met2 column in the gap east of each cell
 BUS_Y = (-8.6, -8.2)        # mx bus (met1)
 Y_B = -10.0                 # south edge
 
@@ -66,13 +66,13 @@ def make():
     # Rs: serpentine of NSEG segments in a p-tap ring standing on the VSS rail
     r = PolyRes(b, RS_L, NSEG)
     m, grw = 0.6, 0.4
-    rx = (N - 1) * PX + EN_X[1] + 1.2 + grw + m        # ring clear of the last en column / nwell
+    rx = (N - 1) * PX + EN_X[1] + 0.8 + grw + m        # ring clear of the last en column / nwell
     inner_y0 = VSS_Y[1] - 0.05                          # ring bottom overlaps the rail's met1
     r.place(rx + (r._poly.left - r._bbox.left), inner_y0 + m + (r._poly.bottom - r._bbox.bottom))
     inner = box(r.bbox.left - m, inner_y0, r.bbox.right + m, r.bbox.top + m)
     assert inner.top + grw < VDD_Y[0] - 0.5, inner
     outer = ring(b, inner, 'p', grw)
-    X_R = outer.right + 1.5
+    X_R = outer.right + 0.8
 
     # rails from the last cell to the east edge
     x4 = (N - 1) * PX

@@ -229,6 +229,6 @@ Each module test re-run with every block that has a layout simulated from its ma
 | off leakage into vctrl, ff 85 °C | 0.388 nA | 0.388 nA | +0.0 % | ≤ 10.000 | pass |
 | leakage / charge-pump current (40 µA) | 9.7 ppm | 9.7 ppm | +0.0 % | ≤ 250.0 | pass |
 | current drawn from vctrl after select (idle pin), max | 3.09 µA | 3.05 µA | -1.0 % | ≤ 5.00 | pass |
-| vctrl step on select (charge injection, probe settled at vctrl) | 1.54 mV | 1.85 mV | +19.8 % | ≤ 5.00 | pass |
-| vctrl step on deselect (charge injection) | 1.87 mV | 2.21 mV | +18.4 % | ≤ 5.00 | pass |
+| vctrl step on select (charge injection, probe settled at vctrl) | 1.54 mV | 1.83 mV | +18.9 % | ≤ 5.00 | pass |
+| vctrl step on deselect (charge injection) | 1.87 mV | 2.23 mV | +19.2 % | ≤ 5.00 | pass |
 | bandwidth to a probed pin | 40 kHz | 40 kHz | +0.0 % | ≥ 20 | pass |

@@ -1,12 +1,12 @@
 {
  "block": "dbg_mux",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:16",
- "elapsed_s": 15.7,
+ "rev": "6aad21e+wt",
+ "run": "2026-12-10 20:39",
+ "elapsed_s": 5.2,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "46.4 \u00d7 19.1",
+   "value": "43.8 \u00d7 19.1",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 887.9854999999999,
+   "value": 838.1955,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 4.342638477767937,
+   "value": 4.6005973546744166,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 1033.44,
+   "value": 1019.94,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 452, m2 377, m3 205, m4 0",
+   "note": "m1 445, m2 374, m3 201, m4 0",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 2118,
+   "value": 2017,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 29.673240000000003,
+   "value": 30.147260000000003,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 63.077580000000005,
+   "value": 63.83406000000001,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 37.278999999999996,
+   "value": 37.0896,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -114,7 +114,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 31.505450000000003,
+   "value": 31.454650000000008,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -126,7 +126,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 28.872225,
+   "value": 29.839850000000002,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -150,7 +150,7 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.0512,
+   "value": 0.05043809523809524,
    "unit": "",
    "lo": null,
    "hi": 1.0,

@@ -21,22 +21,16 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [pll_div](layout/pll_div.md) | `7845ec6+wt` | 15.4 | – | – | – | – | – | – | – | 6.3 | 0.11 |
 | [pll](layout/pll.md) | `7845ec6+wt` | 143 | 1.82 | 81.5 | 0.561 | 28.73 | – | – | – | 6.5 | 0.59 |
 | [rx_samplers](layout/rx_samplers.md) | `7845ec6+wt` | 5.43 | – | – | – | – | – | – | – | 6.4 | 0.19 |
-| [dbg_mux](layout/dbg_mux.md) | `01b4d6b` | 29.7 | – | – | – | – | – | – | – | 1.2 | 0.05 |
+| [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [tile](layout/tile.md) | `769479c+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `66ede8b+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `6aad21e+wt` |
 |:--|:--|--:|--:|
-| tx_cml | area | 7410 | 5519 |
-| tx_cml | weighted placement cost (HPWL) | 1794 | 1578 |
-| tx_cml | worst critical-net C | 60.5 | 70.59 |
-| tx_cml | worst J / J_max | 1.859 | 0.771 |
-| tx_cml | worst J / J_max | 1.859 | 0.771 |
-| tx_cml | worst centroid offset | 19.16 | 18 |
-| tx_cml | worst differential ΔC | 19.27 | 19.83 |
-| tx_cml | worst extracted spec margin | 18.55 | 18.11 |
+| dbg_mux | area | 888 | 838.2 |
+| dbg_mux | worst critical-net C | 29.67 | 30.15 |
 
 ## What was tried
 

@@ -1219,7 +1219,7 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 | **Selecting vctrl onto DBG_ANA, idle pin with a 15 pF probe (tt, no PLL).** The loop filter node when the mux connects it to an idle probed pin (rests at ~0.2 V) and later disconnects it. The isolation resistor limits the current drawn from vctrl to a few µA, a small fraction of the 40 µA charge-pump current, so in the running PLL the loop supplies it with a small, temporary phase shift. Here no PLL holds vctrl, so it drifts as the probe charges. | ![mux_inject](modules/debug_mux/mux_inject.png) |
 | **Source (18 kΩ) → mux → pad → 1 MΩ ∥ 15 pF probe.** Bandwidth from a node with the loop filter's source resistance to a scope: enough to watch DC levels and slow trends (vctrl drift with temperature, the bias), not the lock transient or the 24 MHz ripple. | ![mux_bw](modules/debug_mux/mux_bw.png) |
 
-**Extracted layout (PEX): PASS**: 10 specifications met, 0 failed (simulated 2026-12-09 04:00; blocks simulated from their R + C extraction: `dbg_mux`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/debug_mux.md](modules/pex/debug_mux.md).
+**Extracted layout (PEX): PASS**: 10 specifications met, 0 failed (simulated 2026-12-10 20:39; blocks simulated from their R + C extraction: `dbg_mux`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/debug_mux.md](modules/pex/debug_mux.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
@@ -1231,8 +1231,8 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 | off leakage into vctrl, ff 85 °C | 0.388 nA | 0.388 nA | +0.0 % | ≤ 10.000 | pass |
 | leakage / charge-pump current (40 µA) | 9.7 ppm | 9.7 ppm | +0.0 % | ≤ 250.0 | pass |
 | current drawn from vctrl after select (idle pin), max | 3.09 µA | 3.05 µA | -1.0 % | ≤ 5.00 | pass |
-| vctrl step on select (charge injection, probe settled at vctrl) | 1.54 mV | 1.85 mV | +19.8 % | ≤ 5.00 | pass |
-| vctrl step on deselect (charge injection) | 1.87 mV | 2.21 mV | +18.4 % | ≤ 5.00 | pass |
+| vctrl step on select (charge injection, probe settled at vctrl) | 1.54 mV | 1.83 mV | +18.9 % | ≤ 5.00 | pass |
+| vctrl step on deselect (charge injection) | 1.87 mV | 2.23 mV | +19.2 % | ≤ 5.00 | pass |
 | bandwidth to a probed pin | 40 kHz | 40 kHz | +0.0 % | ≥ 20 | pass |
 
 | Analysis (extracted layout) | Result |
@@ -1241,7 +1241,7 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 | **Selecting vctrl onto DBG_ANA, idle pin with a 15 pF probe (tt, no PLL).** The loop filter node when the mux connects it to an idle probed pin (rests at ~0.2 V) and later disconnects it. The isolation resistor limits the current drawn from vctrl to a few µA, a small fraction of the 40 µA charge-pump current, so in the running PLL the loop supplies it with a small, temporary phase shift. Here no PLL holds vctrl, so it drifts as the probe charges. | ![mux_inject](modules/pex/debug_mux/mux_inject.png) |
 | **Source (18 kΩ) → mux → pad → 1 MΩ ∥ 15 pF probe.** Bandwidth from a node with the loop filter's source resistance to a scope: enough to watch DC levels and slow trends (vctrl drift with temperature, the bias), not the lock transient or the 24 MHz ripple. | ![mux_bw](modules/pex/debug_mux/mux_bw.png) |
 
-**Layout quality (dbg_mux, `01b4d6b`)**: m3 window density max 29 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_mux.md](modules/layout/dbg_mux.md).
+**Layout quality (dbg_mux, `6aad21e+wt`)**: m3 window density max 30 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_mux.md](modules/layout/dbg_mux.md).
 
 | Layout analysis | Result |
 |:----|:--------|

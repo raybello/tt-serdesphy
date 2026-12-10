@@ -2,8 +2,8 @@
  "module": "debug_mux",
  "title": "Analog debug multiplexer (dbg_mux) (extracted layout)",
  "passed": true,
- "run": "2026-12-09 04:00",
- "elapsed_s": 53.92910814285278,
+ "run": "2026-12-10 20:39",
+ "elapsed_s": 18.780839681625366,
  "headline": "mux_inject",
  "summary": "Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a time to DBG_ANA (`ua[4]`), selected by `ANA_CONFIG.DBG_ANA_SEL`. The sources include the PLL's vctrl, so the mux must not disturb it: its off leakage and the charge it injects when switching are checked against the loop filter. A 220 k\u03a9 isolation resistor in front of the pin limits what a probe can draw from the selected node (a 15 pF scope at 0 V would otherwise share charge with the loop filter's 1.1 pF vctrl node and add 15 pF to it). Schematic: [`analog/xschem/dbg_mux.sch`](../../analog/xschem/dbg_mux.sch), generator [`serdes_misc.py`](../../analog/xschem/gen/serdes_misc.py).",
  "notes": [
@@ -51,7 +51,7 @@
   },
   {
    "name": "channel resistance in \u2192 pin, tt",
-   "value": 220.18583404777107,
+   "value": 220.1857464786547,
    "unit": "k\u03a9",
    "lo": 180,
    "hi": 280,
@@ -106,7 +106,7 @@
   },
   {
    "name": "current drawn from vctrl after select (idle pin), max",
-   "value": 3.05312409,
+   "value": 3.0544472000000003,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 5,
@@ -117,7 +117,7 @@
   },
   {
    "name": "vctrl step on select (charge injection, probe settled at vctrl)",
-   "value": 1.8456329999999577,
+   "value": 1.832324999999968,
    "unit": "mV",
    "lo": null,
    "hi": 5,
@@ -128,7 +128,7 @@
   },
   {
    "name": "vctrl step on deselect (charge injection)",
-   "value": 2.2142560000000255,
+   "value": 2.2286279999998992,
    "unit": "mV",
    "lo": null,
    "hi": 5,
