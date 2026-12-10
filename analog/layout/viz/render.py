@@ -177,7 +177,7 @@ def fig_nets(lay, block, nets, rev, maxn=8):
 def analyse(block, lay, rev, outdir, nets=None):
     mets, figs, data = [], [], {}
     bb = lay.bbox
-    figs.append(('render', C.save(fig_full(lay, block, rev, outdir), f'{outdir}/render.png', width=1800),
+    figs.append(('render', C.save(fig_full(lay, block, rev, outdir), f'{outdir}/render.png', width=1600),
                  'The layout as KLayout draws it (sky130 layer colours) on µm axes, with device names and pins. '
                  'Use it to find the devices the heatmaps point at.'))
     figs.append(('render_simple', C.save(fig_simple(lay, block, rev), f'{outdir}/render_simple.png'),

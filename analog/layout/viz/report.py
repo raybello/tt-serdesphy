@@ -5,6 +5,8 @@
                                                        delta table on each block page, trend.json updated
     tools/layout_report --sens [block ...]             also the sensitivity tornado (re-simulates; minutes)
     tools/layout_report --docs                         only rebuild docs/modules/layout.md and docs/info.md
+    tools/layout_report --docs --tracked-only          the same from committed PEX results only (for a commit
+                                                       while another run's results are still uncommitted)
 
 Writes docs/modules/layout/<block>/*.png + metrics.json, docs/modules/layout/<block>.md, docs/modules/layout.md,
 docs/modules/layout/<block>/info.md (the selection analog/sim/regress.py puts into docs/info.md under the block's
@@ -102,7 +104,9 @@ def analyse(block, rev, outdir, sens=False):
     res = dict(block=block, rev=label, run=time.strftime('%Y-%m-%d %H:%M'), elapsed_s=round(time.time() - t0, 1),
                metrics=mets, figures=[dict(name=n, caption=c) for n, _, c in figs])
     C.write_json(os.path.join(outdir, 'metrics.json'), res)
-    C.write_json(os.path.join(outdir, 'data.json'), _jsonable(data))
+    # the raw analysis data (big): build/, not docs/
+    C.write_json(os.path.join(C.CACHE, 'data', os.path.basename(os.path.dirname(outdir + '/')) + '_' + label + '.json'),
+                 _jsonable(data))
     print(f'  {block} @ {label}: {len(mets)} metrics, {len(figs)} figures, {res["elapsed_s"]:.0f} s', flush=True)
     return res
 
@@ -344,7 +348,7 @@ def info_quality(cards):
     open(INFO, 'w').write(s)
 
 
-def docs():
+def docs(tracked_only=False):
     cards = {b: load(b) for b in C.BLOCKS if load(b)}
     if not cards:
         return
@@ -361,6 +365,13 @@ def docs():
     # docs/info.md section 12 per module: regress.py inserts each block's info.md under its module
     sys.path.insert(0, os.path.join(C.ANA, 'sim'))
     import regress
+    if tracked_only:
+        # only results that are committed (another session's uncommitted PEX runs stay out of a commit)
+        import subprocess
+        tracked = set(subprocess.run(['git', '-c', 'safe.directory=*', 'ls-files', 'docs/modules'], cwd=C.ROOT,
+                                     capture_output=True, text=True).stdout.split())
+        load0 = regress.load_pex
+        regress.load_pex = lambda m: load0(m) if f'docs/modules/pex/{m}/metrics.json' in tracked else None
     regress.update_info()
     del plt
 
@@ -371,6 +382,7 @@ def main(argv):
     if '--compare' in argv:
         rev = argv[argv.index('--compare') + 1]
     only_docs = '--docs' in argv
+    tracked_only = '--tracked-only' in argv
     blocks = [a for a in argv if not a.startswith('--') and a != rev] or C.BLOCKS
     bad = set(blocks) - set(C.BLOCKS)
     if bad:
@@ -407,7 +419,7 @@ def main(argv):
             C.write_json(os.path.join(out, 'metrics.json'), res)
             block_page(b, res, before, ba)
             info_snippet(b, res, before, ba)
-    docs()
+    docs(tracked_only)
     print('layout_report: docs/modules/layout.md, docs/modules/layout/, docs/info.md (layout sections)')
     return 0
 

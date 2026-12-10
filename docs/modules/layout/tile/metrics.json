@@ -1,0 +1,178 @@
+{
+ "block": "tile",
+ "rev": "01b4d6b",
+ "run": "2026-12-10 03:16",
+ "elapsed_s": 8.3,
+ "metrics": [
+  {
+   "name": "bounding box",
+   "value": "682.6 \u00d7 225.8",
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.3g}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "area",
+   "value": 154112.8064,
+   "unit": "\u00b5m\u00b2",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "device-area utilisation",
+   "value": 5.918840418313217,
+   "unit": "%",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.1f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "wirelength met1\u2013met4 (half perimeter)",
+   "value": 45864.475,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "m1 11885, m2 8610, m3 20673, m4 4696",
+   "level": "info"
+  },
+  {
+   "name": "weighted placement cost (HPWL)",
+   "value": 12343.870000000003,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "m1 window density max",
+   "value": 54.343624999999996,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m2 window density max",
+   "value": 64.45,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": false,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "warn"
+  },
+  {
+   "name": "m3 window density max",
+   "value": 80.0,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": false,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "MIM plates excluded",
+   "level": "warn"
+  },
+  {
+   "name": "m4 window density max",
+   "value": 54.400000000000006,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "worst latch-up distance",
+   "value": 11.5,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 15.0,
+   "ok": true,
+   "fmt": "{:.1f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "min victim\u2013aggressor distance",
+   "value": 3.599999999999966,
+   "unit": "\u00b5m",
+   "lo": 10,
+   "hi": null,
+   "ok": false,
+   "fmt": "{:.1f}",
+   "area": "Isolation",
+   "note": "rx_la \u2013 tx_cml (0 tap rows between)",
+   "level": "fail"
+  }
+ ],
+ "figures": [
+  {
+   "name": "scorecard",
+   "caption": "The scorecard as a table: value cells green within the limit, amber within twice it, red beyond it."
+  },
+  {
+   "name": "render",
+   "caption": "The layout as KLayout draws it (sky130 layer colours) on \u00b5m axes, with device names and pins. Use it to find the devices the heatmaps point at."
+  },
+  {
+   "name": "render_simple",
+   "caption": "Simplified view (diffusion, poly, met1\u2013met4, MIM in flat colours) for reading the floorplan at datasheet size."
+  },
+  {
+   "name": "fp_flylines",
+   "caption": "Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost."
+  },
+  {
+   "name": "hyg_density",
+   "caption": "Coverage of each layer on 5 \u00b5m pixels (the routing utilisation for met1\u2013met4); a red contour marks 10 \u00b5m windows over 60 %. Dark is free room for shields and later rework."
+  },
+  {
+   "name": "hyg_density_hist",
+   "caption": "Distribution of 10 \u00b5m window densities per layer. Boxes under the dotted 60 % line leave the clear area the PDK asks for."
+  },
+  {
+   "name": "hyg_latchup",
+   "caption": "Distance from every diffusion pixel to the nearest tap of its own well or substrate. Green is close; the colour reaches red at the 15 \u00b5m latch-up limit; the circle is the worst point."
+  },
+  {
+   "name": "iso_tile",
+   "caption": "Aggressor blocks (red) and victim blocks (blue) on the tile, the distance from each victim to its nearest aggressor, and a substrate resistive-mesh proxy (taps tie the substrate to ground): the colour is the noise potential all aggressors together leave in the substrate. Victims should sit in dark areas."
+  },
+  {
+   "name": "iso_transfer",
+   "caption": "Relative substrate noise transfer from each aggressor block to each victim block from the resistive-mesh proxy, normalised to the worst pair. More negative is better isolated."
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+**Layout quality (tx_cml, `01b4d6b`)**: worst clock-to-high-Z coupling 4.36 fF; worst differential ΔC 19.3 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 19.16 µm; worst IR drop VDD 12.94 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/tx_cml/render_simple.png) |
+| **Current density (EM).** Current density of every supply-wire segment as a fraction of the PDK electromigration limit (DC average, 90 °C), from the same operating point; width from the narrowest metal under the segment. Orange circles are over 0.7, red over 1.0; good is all blue. | ![pwr_em](modules/layout/tx_cml/pwr_em.png) |
+| **IR drop.** IR drop along the VDD and VSS wiring from an operating-point simulation of the extracted netlist (rail resistance included), at the extracted R-network nodes. Dark is close to the pin; the circle marks the worst device connection. A few mV is fine for bias and logic; current mirrors want their reference and outputs at the same drop. | ![pwr_ir](modules/layout/tx_cml/pwr_ir.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/tx_cml/match_groups.png) |

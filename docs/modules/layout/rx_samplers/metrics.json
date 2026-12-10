@@ -1,0 +1,254 @@
+{
+ "block": "rx_samplers",
+ "rev": "01b4d6b",
+ "run": "2026-12-10 03:15",
+ "elapsed_s": 17.5,
+ "metrics": [
+  {
+   "name": "bounding box",
+   "value": "50.0 \u00d7 46.0",
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.3g}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "area",
+   "value": 2300.0,
+   "unit": "\u00b5m\u00b2",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "device-area utilisation",
+   "value": 4.548108695652174,
+   "unit": "%",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.1f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "wirelength met1\u2013met4 (half perimeter)",
+   "value": 1810.7250000000001,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "m1 899, m2 255, m3 338, m4 318",
+   "level": "info"
+  },
+  {
+   "name": "via1\u2013via3 cuts",
+   "value": 620,
+   "unit": "",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "weighted placement cost (HPWL)",
+   "value": 0.0,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "worst critical-net C",
+   "value": 7.492680000000002,
+   "unit": "fF",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.3g}",
+   "area": "Parasitics",
+   "note": "ph4",
+   "level": "info"
+  },
+  {
+   "name": "critical-net C, weighted sum",
+   "value": 105.06597000000001,
+   "unit": "fF",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Parasitics",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "C spread ph0..ph4",
+   "value": 13.425422141917142,
+   "unit": "%",
+   "lo": null,
+   "hi": 5.0,
+   "ok": false,
+   "fmt": "{:.3g}",
+   "area": "Parasitics",
+   "note": "6.6 \u2026 7.5 fF",
+   "level": "fail"
+  },
+  {
+   "name": "worst clock-net Elmore delay",
+   "value": 1.4333255112761158,
+   "unit": "ps",
+   "lo": null,
+   "hi": 10.0,
+   "ok": true,
+   "fmt": "{:.2f}",
+   "area": "Parasitics",
+   "note": "ph4",
+   "level": "pass"
+  },
+  {
+   "name": "m1 window density max",
+   "value": 26.974700000000002,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m2 window density max",
+   "value": 7.836399999999999,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m3 window density max",
+   "value": 8.7966,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m4 window density max",
+   "value": 24.0,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "worst latch-up distance",
+   "value": 6.373774391990981,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 15.0,
+   "ok": true,
+   "fmt": "{:.1f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "worst antenna ratio / limit",
+   "value": 0.2684848484848485,
+   "unit": "",
+   "lo": null,
+   "hi": 1.0,
+   "ok": true,
+   "fmt": "{:.2f}",
+   "area": "Hygiene",
+   "note": "m3 107:1",
+   "level": "pass"
+  }
+ ],
+ "figures": [
+  {
+   "name": "scorecard",
+   "caption": "The scorecard as a table: value cells green within the limit, amber within twice it, red beyond it."
+  },
+  {
+   "name": "render",
+   "caption": "The layout as KLayout draws it (sky130 layer colours) on \u00b5m axes, with device names and pins. Use it to find the devices the heatmaps point at."
+  },
+  {
+   "name": "render_simple",
+   "caption": "Simplified view (diffusion, poly, met1\u2013met4, MIM in flat colours) for reading the floorplan at datasheet size."
+  },
+  {
+   "name": "render_nets",
+   "caption": "Each critical net's geometry in colour by layer over the rest of the metal in grey. Short, direct shapes are good; long runs beside other nets show where the C in the PEX chart comes from."
+  },
+  {
+   "name": "fp_flylines",
+   "caption": "Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost."
+  },
+  {
+   "name": "pex_cbars",
+   "caption": "Extracted capacitance of the block's main nets, split into C to supply / substrate (blue) and coupling to other signal nets (orange); \u2605 marks the nets that set performance. Shorter bars are better; a dashed line is the wiring C the schematic already assumes."
+  },
+  {
+   "name": "pex_coupling",
+   "caption": "Coupling capacitance between every pair of the block's main nets (log colour), nets grouped by class (label colour: red clock, purple bias, blue high-Z). Red boxes mark a clock-class net coupling to a bias or high-impedance net: good is no red box."
+  },
+  {
+   "name": "pex_cdensity",
+   "caption": "Signal-net capacitance to substrate per \u00b5m\u00b2 (from the geometry and the PDK's area and fringe C per layer; supplies left out), over the device and part outlines. Bright areas are where wiring C is concentrated."
+  },
+  {
+   "name": "pex_resist",
+   "caption": "Worst resistance from each net's root to its device terminals and the Elmore delay with the net's own C spread over its R network (extracted). Clock and bias nets should stay in the tens of ohms and well under a picosecond."
+  },
+  {
+   "name": "hyg_density",
+   "caption": "Coverage of each layer on 5 \u00b5m pixels (the routing utilisation for met1\u2013met4); a red contour marks 10 \u00b5m windows over 60 %. Dark is free room for shields and later rework."
+  },
+  {
+   "name": "hyg_density_hist",
+   "caption": "Distribution of 10 \u00b5m window densities per layer. Boxes under the dotted 60 % line leave the clear area the PDK asks for."
+  },
+  {
+   "name": "hyg_latchup",
+   "caption": "Distance from every diffusion pixel to the nearest tap of its own well or substrate. Green is close; the colour reaches red at the 15 \u00b5m latch-up limit; the circle is the worst point."
+  },
+  {
+   "name": "hyg_antenna",
+   "caption": "Every gate island at its centroid, coloured by its worst per-layer antenna ratio as a fraction of the PDK limit (side-wall area of the metal reached before any diffusion over the gate area). Pale is safe; red rings exceed the limit."
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "block": "dbg_tg",
+ "rev": "01b4d6b",
+ "run": "2026-12-10 03:16",
+ "elapsed_s": 11.0,
+ "metrics": [
+  {
+   "name": "bounding box",
+   "value": "5.7 \u00d7 16.3",
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.3g}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "area",
+   "value": 92.91000000000001,
+   "unit": "\u00b5m\u00b2",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "device-area utilisation",
+   "value": 6.0542460445592505,
+   "unit": "%",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.1f}",
+   "area": "Size",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "wirelength met1\u2013met4 (half perimeter)",
+   "value": 159.62,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "m1 67, m2 59, m3 34, m4 0",
+   "level": "info"
+  },
+  {
+   "name": "via1\u2013via3 cuts",
+   "value": 284,
+   "unit": "",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "weighted placement cost (HPWL)",
+   "value": 26.13,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:.0f}",
+   "area": "Wiring",
+   "note": "",
+   "level": "info"
+  },
+  {
+   "name": "m1 window density max",
+   "value": 20.441000000000003,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m2 window density max",
+   "value": 20.451900000000002,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "m3 window density max",
+   "value": 18.803525,
+   "unit": "%",
+   "lo": null,
+   "hi": 60,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "worst latch-up distance",
+   "value": 1.25,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 15.0,
+   "ok": true,
+   "fmt": "{:.1f}",
+   "area": "Hygiene",
+   "note": "",
+   "level": "pass"
+  },
+  {
+   "name": "worst antenna ratio / limit",
+   "value": 0.04783333333333333,
+   "unit": "",
+   "lo": null,
+   "hi": 1.0,
+   "ok": true,
+   "fmt": "{:.2f}",
+   "area": "Hygiene",
+   "note": "m2 19:1",
+   "level": "pass"
+  },
+  {
+   "name": "extracted specs met",
+   "value": 100.0,
+   "unit": "%",
+   "lo": 100,
+   "hi": null,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Result",
+   "note": "10 of 10; docs/modules/pex/debug_mux.md, run 2026-12-09 04:00",
+   "level": "pass"
+  },
+  {
+   "name": "worst extracted spec margin",
+   "value": 38.93751820000001,
+   "unit": "%",
+   "lo": 10,
+   "hi": null,
+   "ok": true,
+   "fmt": "{:.1f}",
+   "area": "Result",
+   "note": "current drawn from vctrl after select (idle pin), max",
+   "level": "pass"
+  },
+  {
+   "name": "headline degradation",
+   "value": 18.423153916795428,
+   "unit": "%",
+   "lo": null,
+   "hi": null,
+   "ok": null,
+   "fmt": "{:+.1f}",
+   "area": "Result",
+   "note": "vctrl step on deselect (charge injection): 1.87 \u2192 2.21 mV",
+   "level": "info"
+  },
+  {
+   "name": "vctrl step on deselect (charge injection) (extracted)",
+   "value": 2.2142560000000255,
+   "unit": "mV",
+   "lo": null,
+   "hi": 5,
+   "ok": true,
+   "fmt": "{:.2f}",
+   "area": "Result",
+   "note": "",
+   "level": "pass"
+  }
+ ],
+ "figures": [
+  {
+   "name": "scorecard",
+   "caption": "The scorecard as a table: value cells green within the limit, amber within twice it, red beyond it."
+  },
+  {
+   "name": "render",
+   "caption": "The layout as KLayout draws it (sky130 layer colours) on \u00b5m axes, with device names and pins. Use it to find the devices the heatmaps point at."
+  },
+  {
+   "name": "render_simple",
+   "caption": "Simplified view (diffusion, poly, met1\u2013met4, MIM in flat colours) for reading the floorplan at datasheet size."
+  },
+  {
+   "name": "fp_flylines",
+   "caption": "Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost."
+  },
+  {
+   "name": "hyg_density",
+   "caption": "Coverage of each layer on 5 \u00b5m pixels (the routing utilisation for met1\u2013met4); a red contour marks 10 \u00b5m windows over 60 %. Dark is free room for shields and later rework."
+  },
+  {
+   "name": "hyg_density_hist",
+   "caption": "Distribution of 10 \u00b5m window densities per layer. Boxes under the dotted 60 % line leave the clear area the PDK asks for."
+  },
+  {
+   "name": "hyg_latchup",
+   "caption": "Distance from every diffusion pixel to the nearest tap of its own well or substrate. Green is close; the colour reaches red at the 15 \u00b5m latch-up limit; the circle is the worst point."
+  },
+  {
+   "name": "hyg_antenna",
+   "caption": "Every gate island at its centroid, coloured by its worst per-layer antenna ratio as a fraction of the PDK limit (side-wall area of the metal reached before any diffusion over the gate area). Pale is safe; red rings exceed the limit."
+  }
+ ]
+}

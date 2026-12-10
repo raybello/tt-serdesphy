@@ -558,6 +558,20 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **Output compliance (iref_vco, tt).** One output's current vs. the voltage at its load. The blocks' NMOS diode inputs sit at 0.5–0.9 V, well inside the flat region. | ![bias_compliance](modules/pex/bias/bias_compliance.png) |
 | **Power-up: VDD and en ramp 0 → 1.8 V in 10 µs (tt).** The reference has no zero-current state to get stuck in: the output follows the supply ramp and settles as soon as VDD is up. | ![bias_powerup](modules/pex/bias/bias_powerup.png) |
 
+**Layout quality (bias_gen, `01b4d6b`)**: worst gradient-induced mismatch 0.021 %; worst centroid offset 2.14 µm; worst IR drop VDD 0.55 mV; worst IR drop VSS 0.65 mV; worst J / J_max 0.05. Full report: [modules/layout/bias_gen.md](modules/layout/bias_gen.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/bias_gen/render_simple.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/bias_gen/match_groups.png) |
+
+**Layout quality (serdes_bias, `01b4d6b`)**: worst gradient-induced mismatch 0.742 %; worst centroid offset 51.35 µm; worst IR drop VDD 1.19 mV; worst IR drop VSS 1.01 mV; worst J / J_max 0.05. Full report: [modules/layout/serdes_bias.md](modules/layout/serdes_bias.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/serdes_bias/render_simple.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/serdes_bias/match_groups.png) |
+
 ### 12.2 PLL VCO (pll_vco)
 
 **PASS**: 17 specifications met, 0 failed (simulated 2026-12-09 08:44).
@@ -633,6 +647,15 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO taps at the lock point (240.1 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
 | **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.94 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
 
+**Layout quality (pll_vco, `eec5be2`)**: worst clock-to-high-Z coupling 2.18 fF; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst IR drop VDD 6.93 mV; worst IR drop VSS 6.41 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_vco/render_simple.png) |
+| **Net capacitance (extracted).** Extracted capacitance of the block's main nets, split into C to supply / substrate (blue) and coupling to other signal nets (orange); ★ marks the nets that set performance. Shorter bars are better; a dashed line is the wiring C the schematic already assumes. | ![pex_cbars](modules/layout/pll_vco/pex_cbars.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/pll_vco/match_groups.png) |
+| **Layout sensitivity.** How much the headline metric (frequency at trim 8, vctrl 0.9 V) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off. | ![sens_tornado](modules/layout/pll_vco/sens_tornado.png) |
+
 ### 12.3 PLL phase-frequency detector (pll_pfd)
 
 **PASS**: 7 specifications met, 0 failed (simulated 2026-12-09 17:23).
@@ -672,6 +695,13 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD phase transfer (tt), 24 MHz.** Left: average up − down output vs. the delay of the feedback clock over almost a full period. Right: the ±200 ps region; a dead zone would show as a flat step around zero. | ![pfd_transfer](modules/pex/pll_pfd/pfd_transfer.png) |
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pex/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pex/pll_pfd/pfd_frequency.png) |
+
+**Layout quality (pll_pfd, `01b4d6b`)**: worst differential ΔC 21 %; m3 window density max 5 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.15; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_pfd/render_simple.png) |
+| **Net capacitance (extracted).** Extracted capacitance of the block's main nets, split into C to supply / substrate (blue) and coupling to other signal nets (orange); ★ marks the nets that set performance. Shorter bars are better; a dashed line is the wiring C the schematic already assumes. | ![pex_cbars](modules/layout/pll_pfd/pex_cbars.png) |
 
 ### 12.4 PLL charge pump (pll_cp)
 
@@ -743,6 +773,15 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pex/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pex/pll_cp/cp_charge.png) |
 
+**Layout quality (pll_cp, `eec5be2`)**: worst clock-to-high-Z coupling 1.82 fF; worst differential ΔC 197 %; worst gradient-induced mismatch 0.275 %; worst centroid offset 27.53 µm; worst IR drop VDD 3.21 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_cp/render_simple.png) |
+| **Coupling matrix (extracted).** Coupling capacitance between every pair of the block's main nets (log colour), nets grouped by class (label colour: red clock, purple bias, blue high-Z). Red boxes mark a clock-class net coupling to a bias or high-impedance net: good is no red box. | ![pex_coupling](modules/layout/pll_cp/pex_coupling.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/pll_cp/match_groups.png) |
+| **Layout sensitivity.** How much the headline metric (static phase offset) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off. | ![sens_tornado](modules/layout/pll_cp/sens_tornado.png) |
+
 ### 12.5 PLL loop filter and loop dynamics (pll_lf)
 
 **PASS**: 10 specifications met, 0 failed (simulated 2026-12-09 08:48).
@@ -797,6 +836,13 @@ Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capa
 | **Loop gain with the measured filter (tt), Kvco 147 MHz/V, N = 10.** Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/π. | ![lf_bode](modules/pex/pll_lf/lf_bode.png) |
 | **Closed-loop transfer (reference phase → VCO phase / N).** Closed-loop response: peaking reflects the phase margin; the bandwidth sets lock time and how much VCO noise the loop removes. | ![lf_closed](modules/pex/pll_lf/lf_closed.png) |
 
+**Layout quality (pll_lf, `01b4d6b`)**: m3 window density max 1 %; worst latch-up distance 6.5 µm; worst antenna ratio / limit 0.00; extracted specs met 100 %; worst extracted spec margin 3.5 %. Full report: [modules/layout/pll_lf.md](modules/layout/pll_lf.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_lf/render_simple.png) |
+| **Latch-up distance.** Distance from every diffusion pixel to the nearest tap of its own well or substrate. Green is close; the colour reaches red at the 15 µm latch-up limit; the circle is the worst point. | ![hyg_latchup](modules/layout/pll_lf/hyg_latchup.png) |
+
 ### 12.6 PLL feedback divider ÷10 (pll_div)
 
 **PASS**: 3 specifications met, 0 failed (simulated 2026-12-07 22:57).
@@ -826,6 +872,12 @@ Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into 
 |:----|:--------|
 | **÷10 at 240 MHz (tt): ratio 10.000, duty 50.0 %.** Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, high for five. | ![div_waveform](modules/pex/pll_div/div_waveform.png) |
 | **Divider ratio vs. clock frequency.** Measured division ratio as the clock speeds up. The counter must divide by exactly 10 beyond the VCO's highest frequency at the slowest corner. | ![div_fmax](modules/pex/pll_div/div_fmax.png) |
+
+**Layout quality (pll_div, `01b4d6b`)**: m3 window density max 4 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.09; extracted specs met 100 %; worst extracted spec margin 49.5 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_div/render_simple.png) |
 
 ### 12.7 PLL closed loop (pll)
 
@@ -886,6 +938,14 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 |:----|:--------|
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
+
+**Layout quality (pll, `01b4d6b`)**: worst clock-to-high-Z coupling 3.78 fF; worst differential ΔC 92.7 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; m3 window density max 56 %. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll/render_simple.png) |
+| **Floorplan and flylines.** Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost. | ![fp_flylines](modules/layout/pll/fp_flylines.png) |
+| **Net capacitance (extracted).** Extracted capacitance of the block's main nets, split into C to supply / substrate (blue) and coupling to other signal nets (orange); ★ marks the nets that set performance. Shorter bars are better; a dashed line is the wiring C the schematic already assumes. | ![pex_cbars](modules/layout/pll/pex_cbars.png) |
 
 ### 12.8 TX CML driver (tx_cml)
 
@@ -955,6 +1015,15 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/pex/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/pex/tx_cml/tx_pvt.png) |
 
+**Layout quality (tx_cml, `01b4d6b`)**: worst clock-to-high-Z coupling 4.36 fF; worst differential ΔC 19.3 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 19.16 µm; worst IR drop VDD 12.94 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/tx_cml/render_simple.png) |
+| **Current density (EM).** Current density of every supply-wire segment as a fraction of the PDK electromigration limit (DC average, 90 °C), from the same operating point; width from the narrowest metal under the segment. Orange circles are over 0.7, red over 1.0; good is all blue. | ![pwr_em](modules/layout/tx_cml/pwr_em.png) |
+| **IR drop.** IR drop along the VDD and VSS wiring from an operating-point simulation of the extracted netlist (rail resistance included), at the extracted R-network nodes. Dark is close to the pin; the circle marks the worst device connection. A few mV is fine for bias and logic; current mirrors want their reference and outputs at the same drop. | ![pwr_ir](modules/layout/tx_cml/pwr_ir.png) |
+| **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/tx_cml/match_groups.png) |
+
 ### 12.9 RX limiting amplifier (rx_la)
 
 **PASS**: 18 specifications met, 0 failed (simulated 2026-12-09 19:33).
@@ -1017,6 +1086,15 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/pex/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/pex/rx_la/la_sensitivity.png) |
 
+**Layout quality (rx_la, `01b4d6b`)**: worst clock-to-high-Z coupling 0.00901 fF; worst differential ΔC 24 %; worst gradient-induced mismatch 0.817 %; worst centroid offset 42.27 µm; worst IR drop VDD 3.10 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/rx_la/render_simple.png) |
+| **Floorplan and flylines.** Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost. | ![fp_flylines](modules/layout/rx_la/fp_flylines.png) |
+| **Differential ΔC.** Capacitance imbalance of each differential (or up / down) net pair from the extraction, as % of the positive side. Bars inside the dotted ±5 % lines are balanced. | ![match_dc](modules/layout/rx_la/match_dc.png) |
+| **Layout sensitivity.** How much the headline metric (upper −3 dB frequency) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off. | ![sens_tornado](modules/layout/rx_la/sens_tornado.png) |
+
 ### 12.10 CDR phase samplers (rx_samplers)
 
 **PASS**: 6 specifications met, 0 failed (simulated 2026-12-08 00:41).
@@ -1041,6 +1119,13 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 | Analysis | Result |
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/rx_samplers/samplers_instants.png) |
+
+**Layout quality (rx_samplers, `01b4d6b`)**: m3 window density max 9 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.27. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/rx_samplers/render_simple.png) |
+| **Net capacitance (extracted).** Extracted capacitance of the block's main nets, split into C to supply / substrate (blue) and coupling to other signal nets (orange); ★ marks the nets that set performance. Shorter bars are better; a dashed line is the wiring C the schematic already assumes. | ![pex_cbars](modules/layout/rx_samplers/pex_cbars.png) |
 
 ### 12.11 Analog debug multiplexer (dbg_mux)
 
@@ -1090,6 +1175,14 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 | **Selecting vctrl onto DBG_ANA, idle pin with a 15 pF probe (tt, no PLL).** The loop filter node when the mux connects it to an idle probed pin (rests at ~0.2 V) and later disconnects it. The isolation resistor limits the current drawn from vctrl to a few µA, a small fraction of the 40 µA charge-pump current, so in the running PLL the loop supplies it with a small, temporary phase shift. Here no PLL holds vctrl, so it drifts as the probe charges. | ![mux_inject](modules/pex/debug_mux/mux_inject.png) |
 | **Source (18 kΩ) → mux → pad → 1 MΩ ∥ 15 pF probe.** Bandwidth from a node with the loop filter's source resistance to a scope: enough to watch DC levels and slow trends (vctrl drift with temperature, the bias), not the lock transient or the 24 MHz ripple. | ![mux_bw](modules/pex/debug_mux/mux_bw.png) |
 
+**Layout quality (dbg_mux, `01b4d6b`)**: m3 window density max 29 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_mux.md](modules/layout/dbg_mux.md).
+
+| Layout analysis | Result |
+|:----|:--------|
+| **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/dbg_mux/render_simple.png) |
+
+**Layout quality (dbg_tg, `01b4d6b`)**: m3 window density max 19 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_tg.md](modules/layout/dbg_tg.md).
+
 ### 12.12 PLL random jitter (VCO device noise)
 
 **PASS**: 1 specifications met, 0 failed (simulated 2026-12-09 09:05).
@@ -1131,3 +1224,19 @@ Transistor mismatch from the sky130 `tt_mm` models (one random sample per seed):
 | **Charge-pump current mismatch, 40 µA setting (30 samples).** Up/down current mismatch across mismatch samples. In lock the loop cancels it with a small static phase offset; it also sets the reference-spur ripple on vctrl. | ![mc_cp](modules/mismatch/mc_cp.png) |
 
 <!-- AUTO:analog-status END -->
+
+<!-- AUTO:layout-quality BEGIN -->
+
+### 12.14 Layout quality
+
+_Generated by `tools/layout_report` from the block layouts (`analog/layout/viz/`). Every block's full report: [modules/layout.md](modules/layout.md); each block's layout figures are also under its module above._
+
+| Analysis | Result |
+|:----|:--------|
+| **Tile layout.** The tile: digital macro (grey) west, analog blocks east. | ![render_simple](modules/layout/tile/render_simple.png) |
+| **Tile zoning and substrate noise.** Aggressor blocks (red) and victim blocks (blue) on the tile, the distance from each victim to its nearest aggressor, and a substrate resistive-mesh proxy (taps tie the substrate to ground): the colour is the noise potential all aggressors together leave in the substrate. Victims should sit in dark areas. | ![iso_tile](modules/layout/tile/iso_tile.png) |
+| **Tile floorplan and inter-block nets.** Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost. | ![fp_flylines](modules/layout/tile/fp_flylines.png) |
+| **Layout scorecard, every block.** Each block's layout metrics (columns) against their limits: green within, amber within twice, red beyond, grey no limit; the text is the value. | ![scorecard](modules/layout/scorecard.png) |
+| **Optimisation trend.** Key layout metrics of each block over the layout commits, as % of the first analysed revision (lower is better for all of them). | ![trend](modules/layout/trend.png) |
+
+<!-- AUTO:layout-quality END -->

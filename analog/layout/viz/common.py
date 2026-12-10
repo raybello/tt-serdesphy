@@ -438,7 +438,7 @@ def figsize(lay, width=10.0, extra_h=1.6, min_h=3.2, max_h=9.0):
     return (width, float(np.clip(h, min_h, max_h)))
 
 
-def save(fig, path, width=1600, colors=128):
+def save(fig, path, width=1400, colors=64):
     """PNG <= width px, palette-quantised (<~300 kB) for the datasheet."""
     from PIL import Image
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -449,9 +449,12 @@ def save(fig, path, width=1600, colors=128):
     w, h = im.size
     if w > width:
         im = im.resize((width, round(h * width / w)), Image.LANCZOS)
-    im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
-    if os.path.getsize(path) > 300e3:
-        im.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
+    # under 300 kB (the datasheet's image budget): fewer colours first, then narrower
+    for c, wd in ((colors, None), (64, None), (32, None), (32, 1300), (24, 1100), (16, 900)):
+        im2 = im if wd is None or im.width <= wd else im.resize((wd, round(im.height * wd / im.width)), Image.LANCZOS)
+        im2.quantize(colors=c, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
+        if os.path.getsize(path) <= 300e3:
+            break
     return path
 
 
