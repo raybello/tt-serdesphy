@@ -12,6 +12,7 @@ Each module test re-run with every block that has a layout simulated from its ma
 | [PLL charge pump (pll_cp)](pex/pll_cp.md) | pass | 16 / 16 | `pll_cp` |
 | [PLL loop filter and loop dynamics (pll_lf)](pex/pll_lf.md) | pass | 10 / 10 | `pll_lf` |
 | [PLL feedback divider ÷10 (pll_div)](pex/pll_div.md) | pass | 3 / 3 | `pll_div` |
+| [PLL closed loop (pll)](pex/pll_loop.md) | pass | 15 / 15 | `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco` |
 | [TX CML driver (tx_cml)](pex/tx_cml.md) | pass | 13 / 13 | `tx_cml` |
 | [RX limiting amplifier (rx_la)](pex/rx_la.md) | pass | 18 / 18 | `rx_la` |
 | [Analog debug multiplexer (dbg_mux)](pex/debug_mux.md) | pass | 10 / 10 | `dbg_mux` |
@@ -116,6 +117,29 @@ Each module test re-run with every block that has a layout simulated from its ma
 | division ratio at 240 MHz | 10.000  | 10.000  | +0.0 % | 9.990 … 10.010 | pass |
 | output duty cycle | 50.0 % | 50.0 % | +0.0 % | 48.0 … 52.0 | pass |
 | max clock with ÷10 correct (worst corner) | 1500 MHz | 800 MHz | -46.7 % | ≥ 450 | pass |
+
+## PLL closed loop (pll)
+
+| Metric | Schematic | Extracted | Change | Spec | |
+|:--|--:|--:|--:|:--|:-:|
+| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.11 µs | +2.6 % | ≤ 10.00 | pass |
+| frequency error in lock, tt | -1.0 ppm | -0.7 ppm | +35.3 % | -100.0 … 100.0 | pass |
+| vctrl in lock, tt | 0.871 V | 0.804 V | -7.7 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, tt | 4.40 mV | 8.67 mV | +97.2 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, tt | 0.17 ps | 0.22 ps | +31.4 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, tt | -89 ps | -358 ps | -304.1 % |  |  |
+| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.59 µs | -23.4 % | ≤ 10.00 | pass |
+| frequency error in lock, ss | -1.0 ppm | -0.8 ppm | +11.1 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ss | 0.928 V | 0.790 V | -14.9 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ss | 6.26 mV | 12.40 mV | +98.2 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ss | 0.11 ps | 0.42 ps | +286.4 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ss | -146 ps | -671 ps | -360.4 % |  |  |
+| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.30 µs | +6.4 % | ≤ 10.00 | pass |
+| frequency error in lock, ff | -0.9 ppm | -0.5 ppm | +49.4 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ff | 0.906 V | 0.725 V | -20.0 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ff | 3.28 mV | 6.48 mV | +97.3 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ff | 0.14 ps | 0.18 ps | +33.5 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ff | -51 ps | -193 ps | -277.1 % |  |  |
 
 ## TX CML driver (tx_cml)
 

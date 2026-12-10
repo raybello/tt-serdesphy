@@ -31,15 +31,38 @@ DEVS = [f'Mh{k}' for k in range(5)] + [f'Mf{k}' for k in range(5)]
 
 
 def lock_vctrl():
-    p = os.path.join(sk.DOCS, 'pll_vco', 'metrics.json')
+    # extracted run: the extracted VCO's own lock point (docs/modules/pex/pll_vco), if it has been run
+    pex = os.path.join(sk.DOCS, 'pex', 'pll_vco', 'metrics.json')
+    p = pex if sk.PEX and os.path.exists(pex) else os.path.join(sk.DOCS, 'pll_vco', 'metrics.json')
     for m in json.load(open(p))['metrics']:
         if m['name'] == 'lock vctrl at trim 8':
             return m['value']
     return 0.92
 
 
+def schematic_netlist(cell):
+    """The schematic .subckt even in an extracted run: the op point names the schematic's devices (the
+    extracted netlist renames them; their sizes, so their gm, are the same)."""
+    pex, cache = sk.PEX, sk._netlist_cache.pop(cell, None)
+    sk.PEX = None
+    try:
+        return sk.netlist(cell)
+    finally:
+        sk.PEX = pex
+        sk._netlist_cache.pop(cell, None)
+        if cache is not None:
+            sk._netlist_cache[cell] = cache
+
+
+def node(k, n):
+    """Ring stage k's head (h) / foot (f) node: in the extracted VCO it sits in stage part st<k>."""
+    return f'pll_vco_st{k}_0.{n}{k}' if sk.PEX and 'pll_vco' in sk.PEX else f'{n}{k}'
+
+
 def op_deck(vc):
     text = vco.deck(sk.NOMINAL, 8, [vc])
+    if sk.PEX and 'pll_vco' in sk.PEX:
+        text = text.replace(sk.netlist('pll_vco').rstrip('\n'), schematic_netlist('pll_vco').rstrip('\n'))
     head = text.split('.control')[0]
     shows = '\n'.join(f'show m.x1.x{d.lower()}.msky130_fd_pr__{"p" if d.startswith("Mh") else "n"}fet_01v8 : gm'
                       for d in DEVS)
@@ -57,7 +80,7 @@ def noisy_netlist(gms):
     srcs = []
     for d, gm in gms.items():
         k = d[-1]
-        a, b = ('VDD', f'h{k}') if d.startswith('Mh') else (f'f{k}', 'VSS')
+        a, b = ('VDD', node(k, 'h')) if d.startswith('Mh') else (node(k, 'f'), 'VSS')
         na = np.sqrt(4 * KT * gm / (2 * NT))      # RMS of white noise sampled every NT
         srcs.append(f'In_{d} {a} {b} dc 0 trnoise({na:.4e} {NT:g} 0 0)')
     return re.sub(r'^\.ends', '\n'.join(srcs) + '\n.ends', net, count=1, flags=re.M)
