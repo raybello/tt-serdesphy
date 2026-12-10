@@ -10,6 +10,16 @@
 # Channel: every signal net on met3 tracks; inputs (iref, isel*, up/upb/dn/dnb) to the west edge, out to
 # the east edge. The always-on code switches (Srb, Sdb) have their gates on VDD: a channel net 'VDD' that
 # leaves the west end and climbs to the VDD rail on met3.
+# Layout notes (layout/viz, docs/modules/layout/pll_cp.md). The sensitivity tornado (extracted, tt, out 0.9 V):
+# the static phase offset moves most with the switch-side nodes pu / pdn (their C removed: 16.7 -> 4.8 ps) and
+# the control nets (up+dn, upb+dnb: tens of ps, in opposite directions). pu is 36 fF (Mpo at the east end, its
+# switches at the west) against pdn's 13 fF. Tried and rejected:
+#   - Mpo / Mpd moved west next to Msu / Msud: pu 36 -> 23 fF, out 74 -> 64 fF; the offset at 0.9 V 16.7 -> 0.6 ps,
+#     but the whole offset-vs-vctrl curve only shifts (its slope is the circuit's: 18 ps even in the schematic),
+#     so the spec's worst case over 0.5-1.3 V got worse: 31.7 -> 34.9 ps (at 0.5 V).
+#   - the same plus C on pdn (6 / 12 fF, to balance pu): the wrong way, 37.5 / 40.1 ps.
+#   - Mpo / Mpd mid-row (after Mbpd / Mbpt): pu still 35 fF (beside the ld* tracks), out-pr 10 fF: no gain.
+# Placing the up mirror trims the curve's centre, not its slope; the order below stays.
 # Run: tools/osic klayout -b -r layout/gen/pll_cp.py   (from analog/)
 import os
 import sys
