@@ -2,8 +2,8 @@
  "module": "bias",
  "title": "Bias generator and distribution (serdes_bias) (extracted layout)",
  "passed": true,
- "run": "2026-12-09 04:38",
- "elapsed_s": 429.4880836009979,
+ "run": "2026-12-10 06:38",
+ "elapsed_s": 402.32979464530945,
  "headline": "bias_pvt",
  "summary": "ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly reference, enable-gated) supplies 60 \u00b5A, which an NMOS/PMOS mirror pair splits into five 10 \u00b5A outputs: VCO, charge pump, RX amplifier, TX driver and a spare. Because the reference is a poly resistor, the corners here combine MOS and resistor corners (`hh`/`ll`). Schematic: [`analog/xschem/serdes_bias.sch`](../../analog/xschem/serdes_bias.sch), generator [`serdes_misc.py`](../../analog/xschem/gen/serdes_misc.py).",
  "notes": [
@@ -29,7 +29,7 @@
  "metrics": [
   {
    "name": "output current (tt, 27 \u00b0C, 1.80 V)",
-   "value": 8.867930000000001,
+   "value": 8.859456000000002,
    "unit": "\u00b5A",
    "lo": 8.5,
    "hi": 11,
@@ -40,7 +40,7 @@
   },
   {
    "name": "output-to-output spread",
-   "value": 0.03179998037874411,
+   "value": 0.018172673356025692,
    "unit": "%",
    "lo": null,
    "hi": 2,
@@ -51,7 +51,7 @@
   },
   {
    "name": "output current min over PVT",
-   "value": 6.094836000000001,
+   "value": 6.09064,
    "unit": "\u00b5A",
    "lo": 6.0,
    "hi": null,
@@ -62,7 +62,7 @@
   },
   {
    "name": "output current max over PVT",
-   "value": 13.2766,
+   "value": 13.25748,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 14.0,
@@ -73,7 +73,7 @@
   },
   {
    "name": "supply current incl. 5 \u00d7 10 \u00b5A outputs",
-   "value": 206.024,
+   "value": 205.965,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 250,

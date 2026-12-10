@@ -7,8 +7,11 @@
 # (ib_chain, ib_det, ib_comp on its top edge) lies under its channel track and joins it with a
 # met2 riser into the gap above bias_gen and a straight met4 drop (met4 crosses the VSS rail and
 # the NMOS row; nothing else uses met4 there).
-# The five output mirrors are spread along the PMOS row (each output's track runs to the east
-# edge, where it is the pin), Mpd at the west end next to Mnm.
+# The output mirror is one common-centroid cluster in the PMOS row: dummy | Mpd (3 units) | Mo0 .. Mo4 | Mpd
+# (3 units) | dummy, each output's track running to the east edge (its pin); a last dummy at the east end keeps the
+# rows as wide as bias_gen's pins need. The NMOS mirror Mnd : Mnm is ABBA (3-unit halves).
+# Before (layout/viz, docs/modules/layout/serdes_bias.md): the outputs spread 12 .. 60 um east of Mpd, a 51 um
+# centroid offset, 0.74 % output mismatch under a 1 %/100 um gradient, no dummies; now 5 um, 0.05 %.
 # vcm: bias_gen's met4 pin, carried straight up to the north edge on met4.
 # VSS: bias_gen's top-left VSS corner up into the rows' VSS rail (met3); VDD: bias_gen's VDD rail
 # (met3) west out of bias_gen, then up its west side on met4 to the rows' VDD rail.
@@ -20,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pya                                        # noqa: E402
 from lay import Block, Fet, REPO, box, write_ref  # noqa: E402
-from rows import Dev, Net, build, inverter_roles  # noqa: E402
+from rows import Dev, Net, build, inverter_roles, dummy  # noqa: E402
 from bias_gen import PARAMS as BG_PARAMS           # noqa: E402
 
 OUTS = ['iref_vco', 'iref_cp', 'iref_la', 'iref_tx', 'iref_spare']
@@ -37,6 +40,7 @@ BG_VSS = (-1.8, -0.8, 35.52, 37.02)         # met3, top-left
 BG_VDD = (0.0, 26.75, 10.25, 11.75)         # met3 rail
 GAP = 1.5                         # bias_gen top to the rows' VSS rail
 RAIL_H = 2.0
+CLUSTER_END = 78.0                # the last dummy's x: the rows reach past bias_gen's ib_comp pin
 
 
 def make():
@@ -47,10 +51,21 @@ def make():
         f.name = name
         return Dev(f, inverter_roles(f), [(gnet, list(range(nf)))], drain,
                    rail='VDD' if kind == 'p' else 'VSS', xmin=xmin)
-    # outputs spread to the east end, the last one past the bias_gen pins so every track reaches them
-    P = [dev('p', 24, 1, 6, 'pd', 'pd', 'lvt', name='XMpd')] + \
-        [dev('p', 4, 1, 1, 'pd', o, 'lvt', xmin=30 + 12 * k, name=f'XMo{k}') for k, o in enumerate(OUTS)]
-    N = [dev('n', 12, 1, 6, 'ib60', 'ib60', name='XMnd'), dev('n', 12, 1, 6, 'ib60', 'pd', name='XMnm'),
+    # the output mirror as one common-centroid cluster: dummy | Mpd half | Mo0 .. Mo4 | Mpd half | dummy, so every
+    # output's centroid is within two unit pitches of the reference's (was 12 .. 60 um east of it); a dummy at
+    # x >= CLUSTER_END keeps the rows as wide as bias_gen's pins need
+    def dmy(xmin=None):
+        f = Fet(b, 'p', 4, 1, nf=1, gate='bottom', vt='lvt', bulk='None')
+        f.name = 'dummy'
+        d = dummy(f, 'VDD')
+        d.xmin = xmin
+        return d
+    P = [dmy(), dev('p', 12, 1, 3, 'pd', 'pd', 'lvt', name='XMpd#0')] + \
+        [dev('p', 4, 1, 1, 'pd', o, 'lvt', name=f'XMo{k}') for k, o in enumerate(OUTS)] + \
+        [dev('p', 12, 1, 3, 'pd', 'pd', 'lvt', name='XMpd#1'), dmy(), dmy(xmin=CLUSTER_END)]
+    # the NMOS mirror as ABBA halves (Mnd : Mnm 6 : 6 units)
+    N = [dev('n', 6, 1, 3, 'ib60', 'ib60', name='XMnd#0'), dev('n', 6, 1, 3, 'ib60', 'pd', name='XMnm#0'),
+         dev('n', 6, 1, 3, 'ib60', 'pd', name='XMnm#1'), dev('n', 6, 1, 3, 'ib60', 'ib60', name='XMnd#1'),
          dev('n', 1, 1, 1, 'nc_det', 'nc_det', name='XMdd'), dev('n', 1, 1, 1, 'nc_comp', 'nc_comp', name='XMdc')]
     build(b, P, N, NETS, rail_h=RAIL_H)
     b.meta['groups'] = [

@@ -13,6 +13,7 @@ XMo1 iref_cp pd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=4 nf=1
 XMo2 iref_la pd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=4 nf=1
 XMo3 iref_tx pd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=4 nf=1
 XMo4 iref_spare pd VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=4 nf=1
+XMdum VDD VDD VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=4 nf=1 m=3
 .ends
 
 * expanding   symbol:  bias_gen.sym # of pins=7

@@ -1,8 +1,8 @@
 {
  "block": "serdes_bias",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:13",
- "elapsed_s": 53.3,
+ "rev": "656e41d+wt",
+ "run": "2026-12-10 06:13",
+ "elapsed_s": 29.5,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 43.05882262503267,
+   "value": 43.413996960135215,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 4364.94,
+   "value": 4579.735000000001,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1816, m2 1174, m3 1023, m4 352",
+   "note": "m1 1889, m2 1184, m3 1177, m4 330",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 10306,
+   "value": 10346,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 290.73,
+   "value": 139.98000000000002,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "critical-net HPWL sum",
-   "value": 290.73,
+   "value": 139.98000000000002,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 78.90117000000001,
+   "value": 78.11576,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 474.53540000000004,
+   "value": 614.5492,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -114,31 +114,31 @@
   },
   {
    "name": "worst gradient-induced mismatch",
-   "value": 0.7415,
+   "value": 0.05,
    "unit": "%",
    "lo": null,
    "hi": 0.05,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.3f}",
    "area": "Matching",
    "note": "output mirror Mpd : Mo0..4 (6 : 1 each)",
-   "level": "fail"
+   "level": "pass"
   },
   {
    "name": "worst centroid offset",
-   "value": 51.35454545454546,
+   "value": 5.0,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 5.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.2f}",
    "area": "Matching",
    "note": "output mirror Mpd : Mo0..4 (6 : 1 each)",
-   "level": "fail"
+   "level": "pass"
   },
   {
    "name": "groups with end dummies",
-   "value": 0,
+   "value": 1,
    "unit": "of 2",
    "lo": null,
    "hi": null,
@@ -150,7 +150,7 @@
   },
   {
    "name": "worst well-edge distance difference",
-   "value": 0.049000000000000155,
+   "value": 0.0,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 1.0,
@@ -174,7 +174,7 @@
   },
   {
    "name": "worst pair asymmetry (mirror XOR)",
-   "value": 2.45541542035421,
+   "value": 8.24004375899074,
    "unit": "%",
    "lo": null,
    "hi": 30,
@@ -186,26 +186,26 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 1.1879999999999669,
+   "value": 1.2240000000001139,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "at (4, 7) \u00b5m",
+   "note": "at (6, 7) \u00b5m",
    "level": "pass"
   },
   {
    "name": "worst IR drop VSS",
-   "value": 1.005363,
+   "value": 1.0094290000000001,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "at (4, -6) \u00b5m",
+   "note": "at (9, -6) \u00b5m",
    "level": "pass"
   },
   {
@@ -222,7 +222,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.206004,
+   "value": 0.20594400000000002,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -246,7 +246,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 38.854499999999994,
+   "value": 38.622,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -258,7 +258,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 35.02995000000001,
+   "value": 36.58175,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -294,14 +294,14 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.0146475,
+   "value": 0.007647499999999999,
    "unit": "",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Hygiene",
-   "note": "m2 6:1",
+   "note": "m2 3:1",
    "level": "pass"
   },
   {

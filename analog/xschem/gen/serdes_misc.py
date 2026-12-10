@@ -32,6 +32,9 @@ def _diode(s, m):
     return (dx, dy - 20)
 
 
+NDUM_BIAS = 3        # output-mirror dummies (layout/gen/serdes_bias.py)
+
+
 def serdes_bias():
     """bias_gen on the left; its 60 uA into NMOS diode Mnd, mirrored by Mnm into PMOS diode Mpd, whose
     gate line feeds the five unit PMOS outputs (each wired out to its port). The unused bias_gen
@@ -78,7 +81,15 @@ def serdes_bias():
         s.port((XR, y), o, right=True)
         outs.append(m)
     gate_bus(s, [mpd] + outs, -330, diode=mpd)
-    s.rail(YV, 300, 1820, [m.pin('S') for m in [mpd] + outs], 'VDD', port=True)
+    # the layout's output-mirror cluster has dummies (gate, source, drain on VDD; layout/gen/serdes_bias.py):
+    # drawn here so LVS sees them, every terminal wired to the VDD rail
+    dum = fet(s, 'p', 1960, YP, 4, 1, 'Mdum', mult=NDUM_BIAS, vt='lvt')
+    gx, gy = dum.pin('G')
+    dx, dy = dum.pin('D')
+    s.route((gx, gy), (gx - 20, gy), (gx - 20, YP - 70))
+    s.route((dx, dy), (dx + 40, dy), (dx + 40, YP - 70))
+    s.rail(YV, 300, 2000, [m.pin('S') for m in [mpd] + outs] + [dum.pin('S'), (gx - 20, YP - 70), (dx + 40, YP - 70)],
+           'VDD', port=True)
     s.rail(YS, XL, 760, [bg.pin('VSS')] + [m.pin('S') for m in (mdc, mdd, mnd, mnm)], 'VSS', port=True)
     s.write(f'{XDIR}/serdes_bias.sch')
     write_symbol(f'{XDIR}/serdes_bias.sym', left=['en'], right=['vcm'] + NOUT, top=['VDD'], bottom=['VSS'],
