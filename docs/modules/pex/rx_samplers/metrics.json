@@ -2,8 +2,8 @@
  "module": "rx_samplers",
  "title": "CDR phase samplers (rx_samplers) (extracted layout)",
  "passed": true,
- "run": "2026-12-10 10:44",
- "elapsed_s": 5616.664781332016,
+ "run": "2026-12-10 23:53",
+ "elapsed_s": 3856.0801589488983,
  "headline": "samplers_instants",
  "summary": "Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten phases; the complements of the five VCO taps come from std-cell inverters. The test finds each flop's effective sampling instant by sweeping a data edge across the period, giving the CDR's actual sampling grid. Schematic: [`analog/xschem/rx_samplers.sch`](../../analog/xschem/rx_samplers.sch), generator [`serdes_cdr.py`](../../analog/xschem/gen/serdes_cdr.py).",
  "notes": [
@@ -20,7 +20,7 @@
  "metrics": [
   {
    "name": "sampling-grid error max |\u00b7|, tt",
-   "value": 0.009072000000000418,
+   "value": 0.009968000000000319,
    "unit": "UI",
    "lo": null,
    "hi": 0.05,
@@ -42,7 +42,7 @@
   },
   {
    "name": "complement vs true phase skew",
-   "value": 68.93333333333479,
+   "value": 73.73333333333363,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -53,7 +53,7 @@
   },
   {
    "name": "common clock-to-sample delay",
-   "value": 80.8333333333305,
+   "value": 80.83333333332983,
    "unit": "ps",
    "lo": null,
    "hi": null,

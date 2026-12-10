@@ -1,4 +1,4 @@
-**Layout quality (pll_div, `7845ec6+wt`)**: m3 window density max 4 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.11; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
+**Layout quality (pll_div, `d0d0d5c+wt`)**: m3 window density max 3 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.18; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
 
 | Layout analysis | Result |
 |:----|:--------|

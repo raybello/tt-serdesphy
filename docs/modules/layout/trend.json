@@ -6,7 +6,8 @@
   "769479c+wt",
   "66ede8b+wt",
   "6aad21e+wt",
-  "3e8f742+wt"
+  "3e8f742+wt",
+  "d0d0d5c+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -15,7 +16,8 @@
   "769479c+wt",
   "66ede8b+wt",
   "6aad21e+wt",
-  "3e8f742+wt"
+  "3e8f742+wt",
+  "d0d0d5c+wt"
  ],
  "data": {
   "eec5be2": {
@@ -866,6 +868,68 @@
     "m4 window density max": 54.699999999999996,
     "worst latch-up distance": 12.747548783981962,
     "min victim\u2013aggressor distance": 6.0
+   }
+  },
+  "d0d0d5c+wt": {
+   "pll_pfd": {
+    "area": 224.0,
+    "device-area utilisation": 10.229754464285714,
+    "wirelength met1\u2013met4 (half perimeter)": 215.245,
+    "via1\u2013via3 cuts": 58,
+    "weighted placement cost (HPWL)": 0.0,
+    "worst critical-net C": 5.616520000000002,
+    "critical-net C, weighted sum": 54.60756000000001,
+    "worst differential \u0394C": 42.02307059266593,
+    "worst clock-net Elmore delay": 0.2980649228486579,
+    "m1 window density max": 19.5468,
+    "m2 window density max": 5.1842,
+    "m3 window density max": 6.640899999999999,
+    "m4 window density max": 18.048000000000002,
+    "worst latch-up distance": 6.254998001598402,
+    "worst antenna ratio / limit": 0.08364779874213836,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 6.459432830808595,
+    "headline degradation": 64.05576448546947,
+    "reset pulse max over corners (extracted)": 748.3245373535312
+   },
+   "pll_div": {
+    "area": 408.0,
+    "device-area utilisation": 9.858210784313727,
+    "wirelength met1\u2013met4 (half perimeter)": 386.01,
+    "via1\u2013via3 cuts": 113,
+    "weighted placement cost (HPWL)": 0.0,
+    "worst critical-net C": 17.610480000000003,
+    "critical-net C, weighted sum": 87.96294000000002,
+    "worst clock-net Elmore delay": 0.5169204190855025,
+    "m1 window density max": 29.341249999999995,
+    "m2 window density max": 5.1209999999999996,
+    "m3 window density max": 2.622,
+    "m4 window density max": 21.215999999999998,
+    "worst latch-up distance": 6.373774391990981,
+    "worst antenna ratio / limit": 0.18159722222222222,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 49.766299305087536,
+    "headline degradation": -46.666666666666664,
+    "max clock with \u00f710 correct (worst corner) (extracted)": 800.0
+   },
+   "rx_samplers": {
+    "area": 672.0,
+    "device-area utilisation": 15.566443452380952,
+    "wirelength met1\u2013met4 (half perimeter)": 749.265,
+    "via1\u2013via3 cuts": 234,
+    "weighted placement cost (HPWL)": 0.0,
+    "worst critical-net C": 2.3573,
+    "critical-net C, weighted sum": 32.88774,
+    "C spread ph0..ph4": 15.952905246757599,
+    "worst clock-net Elmore delay": 0.5306772797058282,
+    "m1 window density max": 29.572599999999998,
+    "m2 window density max": 6.554800000000001,
+    "m3 window density max": 8.500799999999998,
+    "m4 window density max": 24.0,
+    "worst latch-up distance": 6.254998001598402,
+    "worst antenna ratio / limit": 0.06819444444444443,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 80.06399999999937
    }
   }
  }

@@ -8,14 +8,14 @@
   "DIE_AREA": [
     0,
     0,
-    32,
-    18
+    24,
+    17
   ],
-  "PL_TARGET_DENSITY_PCT": 60,
+  "PL_TARGET_DENSITY_PCT": 75,
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
-  "LEFT_MARGIN_MULT": 6,
-  "RIGHT_MARGIN_MULT": 6,
+  "LEFT_MARGIN_MULT": 3,
+  "RIGHT_MARGIN_MULT": 3,
   "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
   "PNR_SDC_FILE": "dir::pll_div.sdc",
   "SIGNOFF_SDC_FILE": "dir::pll_div.sdc",
@@ -45,6 +45,6 @@
   "ENDCAP_CELL": "sky130_fd_sc_hd__tapvpwrvgnd_1",
   "SYNTH_ELABORATE_ONLY": true,
   "RUN_KLAYOUT_XOR": false,
-  "FP_IO_HLENGTH": 2,
-  "FP_IO_VLENGTH": 2
+  "FP_IO_HLENGTH": 1.2,
+  "FP_IO_VLENGTH": 1.2
 }

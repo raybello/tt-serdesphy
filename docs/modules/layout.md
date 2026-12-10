@@ -17,20 +17,27 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [tx_cml](layout/tx_cml.md) | `66ede8b+wt` | 70.6 | 4.36 | 19.8 | 0.180 | 18.00 | 12.93 | 18.40 | 0.77 | 8.8 | 0.42 |
 | [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 | 0.01 |
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 | 0.09 |
-| [pll_pfd](layout/pll_pfd.md) | `7845ec6+wt` | 5.27 | – | 17.2 | – | – | – | – | – | 6.3 | 0.12 |
-| [pll_div](layout/pll_div.md) | `7845ec6+wt` | 15.4 | – | – | – | – | – | – | – | 6.3 | 0.11 |
+| [pll_pfd](layout/pll_pfd.md) | `d0d0d5c+wt` | 5.62 | – | 42 | – | – | – | – | – | 6.3 | 0.08 |
+| [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | 6.4 | 0.18 |
 | [pll](layout/pll.md) | `7845ec6+wt` | 143 | 1.82 | 81.5 | 0.561 | 28.73 | – | – | – | 6.5 | 0.59 |
-| [rx_samplers](layout/rx_samplers.md) | `7845ec6+wt` | 5.43 | – | – | – | – | – | – | – | 6.4 | 0.19 |
+| [rx_samplers](layout/rx_samplers.md) | `d0d0d5c+wt` | 2.36 | – | – | – | – | – | – | – | 6.3 | 0.07 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [tile](layout/tile.md) | `3e8f742+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `3e8f742+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `d0d0d5c+wt` |
 |:--|:--|--:|--:|
-| tile | weighted placement cost (HPWL) | 1.234e+04 | 7990 |
-| tile | min victim–aggressor distance | 3.6 | 6 |
+| pll_pfd | area | 960 | 224 |
+| pll_pfd | worst critical-net C | 7.928 | 5.617 |
+| pll_pfd | worst differential ΔC | 20.99 | 42.02 |
+| pll_pfd | worst extracted spec margin | 5.333 | 6.459 |
+| pll_div | area | 1080 | 408 |
+| pll_div | worst critical-net C | 12.18 | 17.61 |
+| pll_div | worst extracted spec margin | 49.53 | 49.77 |
+| rx_samplers | area | 2300 | 672 |
+| rx_samplers | worst critical-net C | 7.493 | 2.357 |
 
 ## What was tried
 

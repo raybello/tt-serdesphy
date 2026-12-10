@@ -60,13 +60,13 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| small-signal gain around 0 (normalised) | 1.079  | 1.060  | -1.8 % | 0.900 … 1.100 | pass |
-| linearity error over ±0.8 T | 0.04 % of T | 0.04 % of T | +23.1 % | ≤ 3.00 | pass |
-| reset pulse width at Δt = 0 | 288 ps | 466 ps | +62.0 % | 150 … 800 | pass |
-| reset pulse min over corners | 195 ps | 313 ps | +60.2 % | ≥ 150 | pass |
-| reset pulse max over corners | 456 ps | 749 ps | +64.2 % | ≤ 800 | pass |
+| small-signal gain around 0 (normalised) | 1.079  | 1.056  | -2.1 % | 0.900 … 1.100 | pass |
+| linearity error over ±0.8 T | 0.04 % of T | 0.05 % of T | +53.6 % | ≤ 3.00 | pass |
+| reset pulse width at Δt = 0 | 288 ps | 466 ps | +61.9 % | 150 … 800 | pass |
+| reset pulse min over corners | 195 ps | 312 ps | +59.6 % | ≥ 150 | pass |
+| reset pulse max over corners | 456 ps | 748 ps | +64.1 % | ≤ 800 | pass |
 | frequency detection sign correct | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -24.5 % | ≤ 0.100 | pass |
+| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -20.9 % | ≤ 0.100 | pass |
 
 ## PLL charge pump (pll_cp)
 
@@ -116,7 +116,7 @@ Each module test re-run with every block that has a layout simulated from its ma
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
 | division ratio at 240 MHz | 10.000  | 10.000  | +0.0 % | 9.990 … 10.010 | pass |
-| output duty cycle | 50.0 % | 50.0 % | +0.0 % | 48.0 … 52.0 | pass |
+| output duty cycle | 50.0 % | 50.0 % | +0.1 % | 48.0 … 52.0 | pass |
 | max clock with ÷10 correct (worst corner) | 1500 MHz | 800 MHz | -46.7 % | ≥ 450 | pass |
 
 ## PLL closed loop (pll)
@@ -212,9 +212,9 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.009 UI | +46.9 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +61.4 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| complement vs true phase skew | 50 ps | 69 ps | +37.5 % |  |  |
+| complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
 | common clock-to-sample delay | 55 ps | 81 ps | +45.8 % |  |  |
 
 ## Analog debug multiplexer (dbg_mux)

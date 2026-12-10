@@ -395,7 +395,7 @@ def docs(tracked_only=False):
         return
     plt = C.plt_setup()
     C.save(scorecard.fig_cross({b: c['metrics'] for b, c in cards.items()},
-                               max(c['rev'] for c in cards.values())), os.path.join(C.DOCS, 'scorecard.png'))
+                               C.git_rev()), os.path.join(C.DOCS, 'scorecard.png'))
     trend = json.load(open(TREND)) if os.path.exists(TREND) else None
     if trend:
         f = scorecard.fig_trend(trend)

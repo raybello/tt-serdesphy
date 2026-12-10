@@ -2,8 +2,8 @@
  "module": "pll_pfd",
  "title": "PLL phase-frequency detector (pll_pfd) (extracted layout)",
  "passed": true,
- "run": "2026-12-10 09:00",
- "elapsed_s": 1691.9680700302124,
+ "run": "2026-12-10 22:45",
+ "elapsed_s": 394.3731565475464,
  "headline": "pfd_transfer",
  "summary": "Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) clocked by the reference and the feedback clock; when both outputs are high one AOI cell (a21oi: NOT(up AND dn OR NOT rst_n)) drives both RESET_B pins, resetting them. The reset pulse (both outputs high together) removes the dead zone. Schematic: [`analog/xschem/pll_pfd.sch`](../../analog/xschem/pll_pfd.sch), generator [`pll.py`](../../analog/xschem/gen/pll.py).",
  "notes": [
@@ -29,7 +29,7 @@
  "metrics": [
   {
    "name": "small-signal gain around 0 (normalised)",
-   "value": 1.0596664562289564,
+   "value": 1.056193783068783,
    "unit": "",
    "lo": 0.9,
    "hi": 1.1,
@@ -40,7 +40,7 @@
   },
   {
    "name": "linearity error over \u00b10.8 T",
-   "value": 0.04348333333334953,
+   "value": 0.05427777777778919,
    "unit": "% of T",
    "lo": null,
    "hi": 3,
@@ -51,7 +51,7 @@
   },
   {
    "name": "reset pulse width at \u0394t = 0",
-   "value": 466.27874145516245,
+   "value": 465.9630481893294,
    "unit": "ps",
    "lo": 150,
    "hi": 800,
@@ -62,7 +62,7 @@
   },
   {
    "name": "reset pulse min over corners",
-   "value": 313.0567755589726,
+   "value": 311.94137420705357,
    "unit": "ps",
    "lo": 150,
    "hi": null,
@@ -73,7 +73,7 @@
   },
   {
    "name": "reset pulse max over corners",
-   "value": 748.9120243868072,
+   "value": 748.3245373535312,
    "unit": "ps",
    "lo": null,
    "hi": 800,
@@ -95,7 +95,7 @@
   },
   {
    "name": "outputs low while rst_n = 0 (max V)",
-   "value": 0.000930747,
+   "value": 0.000975825,
    "unit": "V",
    "lo": null,
    "hi": 0.1,

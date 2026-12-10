@@ -31,11 +31,11 @@ def v(name):
 # per block: die (um), pins per edge (signal order), the clock STA is told about (informational:
 # these are timing-by-design circuits, checked in analog simulation, not by STA)
 BLOCKS = {
-    'pll_pfd': dict(die=(20, 16), clock='ref', period=41.6,
+    'pll_pfd': dict(die=(16, 14), clock='ref', period=41.6,
                     pins={'W': ['ref', 'fb', 'rst_n'], 'E': ['up', 'upb', 'dn', 'dnb']}),
-    'pll_div': dict(die=(32, 18), clock='clk', period=4.16,
+    'pll_div': dict(die=(24, 17), clock='clk', period=4.16,
                     pins={'W': ['clk', 'rst_n'], 'E': ['fb']}),
-    'rx_samplers': dict(die=(42, 30), clock='ph0', period=4.16,
+    'rx_samplers': dict(die=(24, 28), clock='ph0', period=4.16,
                         pins={'W': ['d', 'ph0', 'ph1', 'ph2', 'ph3', 'ph4'],
                               'E': [f's{k}' for k in range(10)]}),
 }
@@ -106,8 +106,8 @@ def config(block):
         'CLOCK_PERIOD': c['period'],
         'FP_SIZING': 'absolute',
         'DIE_AREA': [0, 0, *c['die']],
-        'PL_TARGET_DENSITY_PCT': 60,
-        'TOP_MARGIN_MULT': 1, 'BOTTOM_MARGIN_MULT': 1, 'LEFT_MARGIN_MULT': 6, 'RIGHT_MARGIN_MULT': 6,
+        'PL_TARGET_DENSITY_PCT': 75,
+        'TOP_MARGIN_MULT': 1, 'BOTTOM_MARGIN_MULT': 1, 'LEFT_MARGIN_MULT': 3, 'RIGHT_MARGIN_MULT': 3,
         'FP_PIN_ORDER_CFG': 'dir::pin_order.cfg',
         'PNR_SDC_FILE': f'dir::{block}.sdc', 'SIGNOFF_SDC_FILE': f'dir::{block}.sdc',
         'VDD_NETS': ['VDD'], 'GND_NETS': ['VSS'],
@@ -127,7 +127,7 @@ def config(block):
         'ENDCAP_CELL': 'sky130_fd_sc_hd__tapvpwrvgnd_1',    # row ends: taps, not decap_3 (no devices)
         'SYNTH_ELABORATE_ONLY': True,
         'RUN_KLAYOUT_XOR': False,
-        'FP_IO_HLENGTH': 2, 'FP_IO_VLENGTH': 2,
+        'FP_IO_HLENGTH': 1.2, 'FP_IO_VLENGTH': 1.2,
     }
 
 

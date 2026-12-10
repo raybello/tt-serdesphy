@@ -696,17 +696,17 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pll_pfd/pfd_frequency.png) |
 
-**Extracted layout (PEX): PASS**: 7 specifications met, 0 failed (simulated 2026-12-10 09:00; blocks simulated from their R + C extraction: `pll_pfd`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_pfd.md](modules/pex/pll_pfd.md).
+**Extracted layout (PEX): PASS**: 7 specifications met, 0 failed (simulated 2026-12-10 22:45; blocks simulated from their R + C extraction: `pll_pfd`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_pfd.md](modules/pex/pll_pfd.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| small-signal gain around 0 (normalised) | 1.079  | 1.060  | -1.8 % | 0.900 … 1.100 | pass |
-| linearity error over ±0.8 T | 0.04 % of T | 0.04 % of T | +23.1 % | ≤ 3.00 | pass |
-| reset pulse width at Δt = 0 | 288 ps | 466 ps | +62.0 % | 150 … 800 | pass |
-| reset pulse min over corners | 195 ps | 313 ps | +60.2 % | ≥ 150 | pass |
-| reset pulse max over corners | 456 ps | 749 ps | +64.2 % | ≤ 800 | pass |
+| small-signal gain around 0 (normalised) | 1.079  | 1.056  | -2.1 % | 0.900 … 1.100 | pass |
+| linearity error over ±0.8 T | 0.04 % of T | 0.05 % of T | +53.6 % | ≤ 3.00 | pass |
+| reset pulse width at Δt = 0 | 288 ps | 466 ps | +61.9 % | 150 … 800 | pass |
+| reset pulse min over corners | 195 ps | 312 ps | +59.6 % | ≥ 150 | pass |
+| reset pulse max over corners | 456 ps | 748 ps | +64.1 % | ≤ 800 | pass |
 | frequency detection sign correct | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -24.5 % | ≤ 0.100 | pass |
+| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -20.9 % | ≤ 0.100 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
@@ -714,7 +714,7 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pex/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pex/pll_pfd/pfd_frequency.png) |
 
-**Layout quality (pll_pfd, `7845ec6+wt`)**: worst differential ΔC 17.2 %; m3 window density max 8 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.12; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
+**Layout quality (pll_pfd, `d0d0d5c+wt`)**: worst differential ΔC 42 %; m3 window density max 7 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.08; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -878,12 +878,12 @@ Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into 
 | **÷10 at 240 MHz (tt): ratio 10.000, duty 50.0 %.** Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, high for five. | ![div_waveform](modules/pll_div/div_waveform.png) |
 | **Divider ratio vs. clock frequency.** Measured division ratio as the clock speeds up. The counter must divide by exactly 10 beyond the VCO's highest frequency at the slowest corner. | ![div_fmax](modules/pll_div/div_fmax.png) |
 
-**Extracted layout (PEX): PASS**: 3 specifications met, 0 failed (simulated 2026-12-10 09:11; blocks simulated from their R + C extraction: `pll_div`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_div.md](modules/pex/pll_div.md).
+**Extracted layout (PEX): PASS**: 3 specifications met, 0 failed (simulated 2026-12-10 22:49; blocks simulated from their R + C extraction: `pll_div`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_div.md](modules/pex/pll_div.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
 | division ratio at 240 MHz | 10.000  | 10.000  | +0.0 % | 9.990 … 10.010 | pass |
-| output duty cycle | 50.0 % | 50.0 % | +0.0 % | 48.0 … 52.0 | pass |
+| output duty cycle | 50.0 % | 50.0 % | +0.1 % | 48.0 … 52.0 | pass |
 | max clock with ÷10 correct (worst corner) | 1500 MHz | 800 MHz | -46.7 % | ≥ 450 | pass |
 
 | Analysis (extracted layout) | Result |
@@ -891,7 +891,7 @@ Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into 
 | **÷10 at 240 MHz (tt): ratio 10.000, duty 50.0 %.** Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, high for five. | ![div_waveform](modules/pex/pll_div/div_waveform.png) |
 | **Divider ratio vs. clock frequency.** Measured division ratio as the clock speeds up. The counter must divide by exactly 10 beyond the VCO's highest frequency at the slowest corner. | ![div_fmax](modules/pex/pll_div/div_fmax.png) |
 
-**Layout quality (pll_div, `7845ec6+wt`)**: m3 window density max 4 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.11; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
+**Layout quality (pll_div, `d0d0d5c+wt`)**: m3 window density max 3 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.18; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1173,20 +1173,20 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/rx_samplers/samplers_instants.png) |
 
-**Extracted layout (PEX): PASS**: 2 specifications met, 0 failed (simulated 2026-12-10 10:44; blocks simulated from their R + C extraction: `rx_samplers`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_samplers.md](modules/pex/rx_samplers.md).
+**Extracted layout (PEX): PASS**: 2 specifications met, 0 failed (simulated 2026-12-10 23:53; blocks simulated from their R + C extraction: `rx_samplers`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_samplers.md](modules/pex/rx_samplers.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.009 UI | +46.9 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +61.4 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| complement vs true phase skew | 50 ps | 69 ps | +37.5 % |  |  |
+| complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
 | common clock-to-sample delay | 55 ps | 81 ps | +45.8 % |  |  |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/pex/rx_samplers/samplers_instants.png) |
 
-**Layout quality (rx_samplers, `7845ec6+wt`)**: m3 window density max 12 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.19; extracted specs met 100 %; worst extracted spec margin 81.9 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
+**Layout quality (rx_samplers, `d0d0d5c+wt`)**: m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %; worst extracted spec margin 80.1 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
 
 | Layout analysis | Result |
 |:----|:--------|
