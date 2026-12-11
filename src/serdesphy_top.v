@@ -434,15 +434,25 @@ module serdesphy_top (
 
 	// TX: the serial bit and its complement from flops on the 240 MHz clock to the CML driver
 	// (TX enable: a 24 MHz level, through a 2-FF synchroniser into the PLL domain)
-	reg tx_d_q, tx_db_q;
-	reg [1:0] tx_on_s;
+	// d and db come from ONE flop's complementary outputs (Q / Q_N): matched by construction, and reset
+	// to d = 0, db = 1, the CML pair's defined idle state (two separate flops, one of them a set flop,
+	// gave 0.33 ns of d / db skew at ss: data-dependent jitter on the differential crossing)
+	wire tx_d_q, tx_db_q;
+	reg  [1:0] tx_on_s;
+	wire tx_bit_nx = tx_on_s[1] & tx_serial_data;
 	always @(posedge clk_240m_tx or negedge serializer_reset_n)
-		if (!serializer_reset_n) begin tx_on_s <= 2'b00; tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
-		else begin
-			tx_on_s <= {tx_on_s[0], serializer_enable && analog_en};
-			if (!tx_on_s[1]) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
-			else begin tx_d_q <= tx_serial_data; tx_db_q <= ~tx_serial_data; end
-		end
+		if (!serializer_reset_n) tx_on_s <= 2'b00;
+		else                     tx_on_s <= {tx_on_s[0], serializer_enable && analog_en};
+`ifdef SYNTHESIS
+	sky130_fd_sc_hd__dfrbp_2 u_txff (.CLK(clk_240m_tx), .D(tx_bit_nx), .RESET_B(serializer_reset_n), .Q(tx_d_q), .Q_N(tx_db_q));
+`else
+	reg tx_q;
+	always @(posedge clk_240m_tx or negedge serializer_reset_n)
+		if (!serializer_reset_n) tx_q <= 1'b0;
+		else                     tx_q <= tx_bit_nx;
+	assign tx_d_q  = tx_q;
+	assign tx_db_q = ~tx_q;
+`endif
 	assign ana_tx_d   = tx_d_q;
 	assign ana_tx_db  = tx_db_q;
 	assign ana_tx_en  = serializer_enable && analog_en;

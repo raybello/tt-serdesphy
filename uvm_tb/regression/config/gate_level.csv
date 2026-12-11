@@ -1,2 +1,4 @@
 <BUILD_NAME>,<TEST_LIST>,<GROUP_NAME>,<BUILD_OPTIONS>,<RUN_OPTIONS>,<BUILD_SCRIPT>,<RUN_SCRIPT>
 tt_serdesphy_gl,gl_list,GATE_LEVEL,--gate-level --no-trace,,uvm_tb/scripts/build.py,uvm_tb/scripts/run.py
+tt_serdesphy_gl_p2000ppm,cdr_offset_list,GATE_LEVEL_+2000PPM,--gate-level --no-trace -o +define+CDR_FREQ_OFFSET_PPM=2000.0,,uvm_tb/scripts/build.py,uvm_tb/scripts/run.py
+tt_serdesphy_gl_m2000ppm,cdr_offset_list,GATE_LEVEL_-2000PPM,--gate-level --no-trace -o +define+CDR_FREQ_OFFSET_PPM=-2000.0,,uvm_tb/scripts/build.py,uvm_tb/scripts/run.py

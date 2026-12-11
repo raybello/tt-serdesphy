@@ -110,11 +110,9 @@ class fifo_loopback_test extends uvm_test;
       expected_nibbles.push_back(test_bytes[i][7:4]);
     end
 
-    // Keep streaming the repeating pattern continuously in the background
-    // for the rest of the test (well past both CDR_LOCK acquisition and
-    // nibble collection below) - TX_FIFO is only 8 words deep, so most of
-    // this priming traffic overflows and is discarded once it's full;
-    // that's fine, priming only needs to keep the line busy.
+    // Keep streaming the repeating pattern continuously in the background for the rest of the test
+    // (well past both CDR_LOCK acquisition and nibble collection below). The line drains the TX FIFO
+    // faster than the nibbles fill it, so nothing is dropped: every byte must come back.
     fork
       begin
         for (int unsigned rep = 0; rep < 400; rep++)
@@ -134,42 +132,48 @@ class fifo_loopback_test extends uvm_test;
       `uvm_info("FIFO_LB",
                  $sformatf("LB_004: CDR_LOCK asserted after %0.3fus", ($realtime - t0) / 1000.0), UVM_LOW)
 
-      // Collect a generous window of nibbles (the stream above is still
-      // running) and check that some rotation of the repeating pattern
-      // appears as a contiguous run somewhere in it - not necessarily at
-      // position 0, since the pipeline can have a few nibbles already in
-      // flight ahead of any specific point this test starts looking.
+      // Collect a window of nibbles (the stream above is still running) and require it to be the
+      // repeating pattern exactly: the first nibbles fix the rotation, then every following nibble
+      // must continue it (a dropped, duplicated or inserted byte anywhere in the window fails).
       begin
         bit [3:0]    collected[$];
-        int unsigned window = expected_nibbles.size() * 4;
+        int unsigned window = expected_nibbles.size() * 6;
         int unsigned period = expected_nibbles.size();
-        bit          found  = 1'b0;
+        int          rot = -1, nbad = 0, first_bad = -1;
 
-        for (int unsigned i = 0; i < window && !found; i++) begin
+        for (int unsigned i = 0; i < window; i++) begin
           get_rx_nibble(50_000);
           if (!last_got) begin
             `uvm_error("FIFO_LB", $sformatf("LB_004: Timed out waiting for RX nibble %0d/%0d", i + 1, window))
             break;
           end
           collected.push_back(last_rx_nibble);
-
-          if (collected.size() >= period) begin
-            int unsigned base = collected.size() - period;
-            for (int unsigned rot = 0; rot < period && !found; rot++) begin
-              bit match = 1'b1;
-              for (int unsigned j = 0; j < period; j++)
-                if (collected[base + j] !== expected_nibbles[(j + rot) % period]) match = 1'b0;
-              if (match) found = 1'b1;
-            end
-          end
         end
 
-        if (found)
-          `uvm_info("FIFO_LB", "LB_004: repeating FIFO test pattern found intact in RX stream - data integrity OK", UVM_LOW)
-        else
-          `uvm_error("FIFO_LB",
-                     $sformatf("LB_004: test pattern not found in %0d collected RX nibble(s): %p",
-                                collected.size(), collected))
+        // rotation: the one that matches the first full period (the pattern's nibbles are not periodic
+        // with a shorter period, so at most one rotation matches)
+        for (int r = 0; r < period && rot < 0 && collected.size() >= period; r++) begin
+          bit m = 1'b1;
+          for (int j = 0; j < period; j++)
+            if (collected[j] !== expected_nibbles[(j + r) % period]) m = 1'b0;
+          if (m) rot = r;
+        end
+        if (rot < 0) begin
+          `uvm_error("FIFO_LB", $sformatf("LB_004: the first %0d RX nibbles are not a rotation of the pattern: %p",
+                                         period, collected))
+        end else begin
+          foreach (collected[j])
+            if (collected[j] !== expected_nibbles[(j + rot) % period]) begin
+              nbad++;
+              if (first_bad < 0) first_bad = j;
+            end
+          if (nbad == 0)
+            `uvm_info("FIFO_LB", $sformatf("LB_004: %0d RX nibbles continue the FIFO pattern exactly - data integrity OK",
+                                          collected.size()), UVM_LOW)
+          else
+            `uvm_error("FIFO_LB", $sformatf("LB_004: %0d of %0d RX nibbles break the pattern, first at nibble %0d: %p",
+                                           nbad, collected.size(), first_bad, collected))
+        end
       end
     end
 

@@ -44,7 +44,9 @@ module serdesphy_rx_fifo #(
     wire [ADDR_WIDTH:0] rd_bin_next  = rd_ptr_binary + {{ADDR_WIDTH{1'b0}}, 1'b1};
     wire [ADDR_WIDTH:0] rd_gray_next = rd_bin_next ^ (rd_bin_next >> 1);
 
-    wire [ADDR_WIDTH:0] wr_gray_cmp = wr_fire ? wr_gray_next : wr_ptr_gray;
+    wire [ADDR_WIDTH:0] rd_full_pat = {~rd_ptr_gray_sync2[ADDR_WIDTH:ADDR_WIDTH-1], rd_ptr_gray_sync2[ADDR_WIDTH-2:0]};
+    wire                full_if_wr  = (wr_gray_next == rd_full_pat);
+    wire                full_if_no  = (wr_ptr_gray  == rd_full_pat);
     wire [ADDR_WIDTH:0] rd_gray_cmp = rd_fire ? rd_gray_next : rd_ptr_gray;
 
     always @(posedge wr_clk or negedge wr_rst_n) begin
@@ -62,8 +64,8 @@ module serdesphy_rx_fifo #(
                 wr_ptr_binary <= wr_bin_next;
                 wr_ptr_gray   <= wr_gray_next;
             end
-            full_flag <= (wr_gray_cmp == {~rd_ptr_gray_sync2[ADDR_WIDTH:ADDR_WIDTH-1],
-                                           rd_ptr_gray_sync2[ADDR_WIDTH-2:0]});
+            // both outcomes compared in parallel from registers, then selected by the write
+            full_flag <= wr_fire ? full_if_wr : full_if_no;
             if (wr_enable && wr_valid && full_flag)
                 ovf_tog <= ~ovf_tog;
         end

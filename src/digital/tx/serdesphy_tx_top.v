@@ -3,8 +3,9 @@
  *
  * 24 MHz: word assembler (nibbles -> bytes) -> 4-deep TX FIFO -> word stage (FIFO or PRBS-7 source,
  * paced at one word per 3 cycles) -> word_data + word_tog.
- * 240 MHz: word_tog through a 2-FF synchroniser; on its edge the serializer sends a start chip (1) and
- * then the Manchester-coded word (0 -> 10, 1 -> 01, MSB first), one chip per cycle: 17 chips per word.
+ * 240 MHz: word_tog through a 2-FF synchroniser; on its edge the serializer (a 17-chip shift register)
+ * sends a start chip (1) and then the Manchester-coded word (0 -> 10, 1 -> 01, MSB first), one chip per
+ * cycle.
  * Between words the line is low (>= 13 chips), so every word starts with the 0 -> 1 preamble the
  * receiver frames on (serdesphy_manchester_decoder).
  *
@@ -130,55 +131,38 @@ module serdesphy_tx_top (
     wire      run_240  = en_s[1];
 
     // ---------------- 240 MHz serializer ----------------
-    reg [15:0] serial_shift_reg;     // the 16 Manchester chips after the start chip
-    reg [3:0]  serial_bit_count;
-    reg        serial_busy;
-    reg        tx_serial_data_reg;
-
+    // A 17-chip shift register: loaded with {start chip, 16 Manchester chips} on the toggle edge, shifted
+    // one chip per cycle with zeros behind (the low gap); its MSB is the line. Words are >= 28 cycles
+    // apart by construction (one per 3 reference cycles, +-1 cycle of synchroniser jitter), so a word
+    // is always fully out before the next one loads: no counter, no busy interlock.
+    reg  [16:0] chips;
     wire [15:0] manchester = {~word_data[7], word_data[7], ~word_data[6], word_data[6],
                               ~word_data[5], word_data[5], ~word_data[4], word_data[4],
                               ~word_data[3], word_data[3], ~word_data[2], word_data[2],
                               ~word_data[1], word_data[1], ~word_data[0], word_data[0]};
-    wire        load = run_240 && !serial_busy && word_new;
 
     always @(posedge clk_240m_tx or negedge rst_n_240m_tx) begin
         if (!rst_n_240m_tx) begin
-            wtog_s             <= 3'b000;
-            en_s               <= 2'b00;
-            serial_bit_count   <= 4'd0;
-            serial_busy        <= 1'b0;
-            tx_serial_data_reg <= 1'b0;
+            wtog_s <= 3'b000;
+            en_s   <= 2'b00;
+            chips  <= 17'd0;
         end else begin
             wtog_s <= {wtog_s[1:0], word_tog};
             en_s   <= {en_s[0], clk_240m_tx_en};
-            if (!run_240) begin
-                serial_busy        <= 1'b0;
-                tx_serial_data_reg <= 1'b0;
-            end else if (load) begin
-                serial_bit_count   <= 4'd15;          // 16 chips left after the start chip
-                serial_busy        <= 1'b1;
-                tx_serial_data_reg <= 1'b1;           // start chip
-            end else if (serial_busy) begin
-                serial_bit_count   <= serial_bit_count - 4'd1;
-                serial_busy        <= (serial_bit_count != 4'd0);
-                tx_serial_data_reg <= serial_shift_reg[15];
-            end else begin
-                tx_serial_data_reg <= 1'b0;
-            end
+            if (!run_240)
+                chips <= 17'd0;
+            else if (word_new)
+                chips <= {1'b1, manchester};
+            else
+                chips <= {chips[15:0], 1'b0};
         end
     end
 
-    // datapath shift register: no reset (only read while serial_busy)
-    always @(posedge clk_240m_tx) begin
-        if (load)
-            serial_shift_reg <= manchester;
-        else if (serial_busy)
-            serial_shift_reg <= {serial_shift_reg[14:0], 1'b0};
-    end
+    wire tx_serial_data_reg = chips[16];
 
     assign tx_serial_data  = tx_serial_data_reg;
-    assign tx_serial_valid = serial_busy;
-    assign tx_idle_pattern = !serial_busy;
+    assign tx_serial_valid = |chips;
+    assign tx_idle_pattern = ~|chips;
     assign tx_fifo_full    = fifo_full;
     assign tx_fifo_empty   = fifo_empty;
     assign tx_overflow     = overflow_sticky;

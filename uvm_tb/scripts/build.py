@@ -162,7 +162,16 @@ def main():
         "-g", "--gate-level", action="store_true",
         help="compile the post-PnR gate-level digital netlist (macros/serdesphy_digital/serdesphy_digital.nl.v) "
              "with sky130_fd_sc_hd primitives instead of RTL")
+    parser.add_argument(
+        "--allow-stale-netlist", action="store_true",
+        help="with --gate-level: build even if the RTL changed since the netlist was hardened "
+             "(macros/serdesphy_digital/rtl.sha256, see scripts/rtl_hash.py)")
     args = parser.parse_args()
+
+    if args.gate_level and not args.allow_stale_netlist:
+        chk = subprocess.run([sys.executable, os.path.join(UVM_TB_DIR, "scripts", "rtl_hash.py"), "--check"])
+        if chk.returncode != 0:
+            sys.exit(1)
 
     verilator = find_verilator()
 

@@ -27,3 +27,5 @@ for k, v in sorted(m.items()):
 PY
 } > $D/signoff.txt
 cat $D/signoff.txt
+# the RTL this netlist was built from (uvm_tb/scripts/build.py --gate-level refuses a stale netlist)
+python3 ../uvm_tb/scripts/rtl_hash.py --write
