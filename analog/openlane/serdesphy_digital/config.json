@@ -1,5 +1,5 @@
 {
-  "//": "LibreLane (v3) config of the digital macro (src/digital/serdesphy_digital.v). Die from the tile floorplan (analog/layout/floorplan.json); TT pins on the N edge in the TT template's order, the analog interface on the E edge (pin_order.cfg). met4 max (the tile owns met5); PDN met4 stripes become tile power pins.  Input ports get antenna diodes (DIODE_ON_PORTS): the tile routes to them run hundreds of um. Timing repair targets tt and ff (RSZ_CORNERS): 240 MHz in sky130 hd does not close at ss 100 C 1.60 V; that corner is reported.",
+  "//": "LibreLane (v3) config of the digital macro (src/digital/serdesphy_digital.v). Die from the tile floorplan (analog/layout/floorplan.json); TT pins on the N edge in the TT template's order, the analog interface on the E edge (pin_order.cfg). met4 max (the tile owns met5); PDN met4 stripes become tile power pins.  Input ports get antenna diodes (DIODE_ON_PORTS): the tile routes to them run hundreds of um. Timing repair targets tt, ff and the slowest ss corner (RSZ_CORNERS).",
   "DESIGN_NAME": "serdesphy_digital",
   "VERILOG_FILES": [
     "dir::../../../src/digital/common/serdesphy_reset_synchronizer.v",
@@ -72,8 +72,13 @@
   "LINTER_INCLUDE_PDK_MODELS": true,
   "RSZ_CORNERS": [
     "nom_tt_025C_1v80",
-    "nom_ff_n40C_1v95"
+    "nom_ff_n40C_1v95",
+    "max_ss_100C_1v60"
   ],
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 35,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 35,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 25,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 25,
   "SYNTH_STRATEGY": "AREA 2",
   "RUN_POST_GRT_RESIZER_TIMING": true,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
