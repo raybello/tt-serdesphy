@@ -1,9 +1,13 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_tx_top with fast 240 MHz serializer control.
- * Category (a): exact same TX datapath behavior.
- * - Replaces 5-bit serial_bit_count zero-check with 4-bit counter + registered serial_busy flag
- *   (fixes -2.63 ns sta_ss / -2.26 ns signoff ss critical path serial_bit_count -> serial_shift_reg).
- * - Drops async reset on serial_shift_reg[14:0] (dfrtp_1 -> dfxtp_1).
- * - Removes unused dead registers.
+/*
+ * SerDes PHY TX datapath.
+ *
+ * 24 MHz: word assembler (nibbles -> bytes) -> 4-deep TX FIFO -> word stage (FIFO or PRBS-7 source,
+ * paced at one word per 3 cycles) -> word_data + word_tog.
+ * 240 MHz: word_tog through a 2-FF synchroniser; on its edge the serializer loads the Manchester-coded
+ * word (0 -> 10, 1 -> 01, MSB first) and shifts it out one chip per cycle; between words the line is low.
+ *
+ * Status (24 MHz): FIFO full / empty, sticky overflow / underflow (cleared by a STATUS read; an event in
+ * the same cycle wins).
  */
 `default_nettype none
 
@@ -33,62 +37,29 @@ module serdesphy_tx_top (
     output wire       tx_active,
     output wire       tx_error,
 
-    input  wire       clk_240m_tx_en,
+    input  wire       clk_240m_tx_en,     // PLL locked (24 MHz level)
     input  wire       status_read_clear
 );
-    localparam [2:0]
-        TX_STATE_DISABLED  = 3'b000,
-        TX_STATE_IDLE      = 3'b001,
-        TX_STATE_STARTING  = 3'b010,
-        TX_STATE_ACTIVE    = 3'b011,
-        TX_STATE_STOPPING  = 3'b100,
-        TX_STATE_ERROR     = 3'b101;
-
-    reg [2:0]  tx_state;
-    reg [14:0] serial_shift_reg;
-    reg [3:0]  serial_bit_count;
-    reg        serial_busy;
-    reg        tx_serial_data_reg;
-    reg        tx_serial_valid_reg;
-    reg        tx_idle_pattern_reg;
-    reg        tx_active_reg;
-    reg        tx_error_reg;
-    reg [2:0]  error_count;
-
-    wire [7:0]  word_assembler_out;
-    wire        word_assembler_valid;
-    wire        word_assembler_ready;
-
-    wire [7:0]  tx_fifo_data_out;
-    wire        tx_fifo_empty_wire;
-    wire        tx_fifo_full_wire;
-    wire        tx_fifo_overflow_wire;
-    wire        tx_fifo_underflow_wire;
-    wire        fifo_read_valid;
-
-    wire [7:0]  prbs_data_out;
-    wire        prbs_data_valid;
-
-    wire [7:0]  tx_mux_data_out;
-    wire        tx_mux_data_valid;
-    wire        mux_fifo_ready;
-    wire        mux_prbs_ready;
-
-    wire [15:0] manchester_encoder_out;
-    wire        manchester_encoder_valid;
-    wire        manchester_encoder_tog;
-
-    reg         overflow_sticky;
-    reg         underflow_sticky;
+    // ---------------- 24 MHz side ----------------
+    wire [7:0] asm_word;
+    wire       asm_valid;
+    wire [7:0] fifo_head;
+    wire       fifo_valid, fifo_pop;
+    wire       fifo_full, fifo_empty, fifo_overflow, fifo_underflow;
+    wire [7:0] prbs_data;
+    wire       prbs_valid, prbs_ready;
+    wire [7:0] word_data;
+    wire       word_tog, word_load;
+    wire       tx_run = tx_en && clk_240m_tx_en;
 
     serdesphy_word_assembler u_word_assembler (
         .clk            (clk_24m),
         .rst_n          (rst_n_24m),
+        .enable         (tx_en && tx_fifo_en),
         .tx_data_nibble (tx_data),
-        .tx_valid       (tx_valid && tx_en && tx_fifo_en),
-        .tx_data_word   (word_assembler_out),
-        .tx_word_valid  (word_assembler_valid),
-        .tx_word_ready  (word_assembler_ready)
+        .tx_valid       (tx_valid),
+        .tx_data_word   (asm_word),
+        .tx_word_valid  (asm_valid)
     );
 
     serdesphy_tx_fifo u_tx_fifo (
@@ -96,15 +67,15 @@ module serdesphy_tx_top (
         .rst_n        (rst_n_24m),
         .enable       (tx_en && tx_fifo_en),
         .write_enable (1'b1),
-        .read_enable  (mux_fifo_ready),
-        .data_in      (word_assembler_out),
-        .write_valid  (word_assembler_valid),
-        .data_out     (tx_fifo_data_out),
-        .read_valid   (fifo_read_valid),
-        .full         (tx_fifo_full_wire),
-        .empty        (tx_fifo_empty_wire),
-        .overflow     (tx_fifo_overflow_wire),
-        .underflow    (tx_fifo_underflow_wire)
+        .read_enable  (fifo_pop),
+        .data_in      (asm_word),
+        .write_valid  (asm_valid),
+        .data_out     (fifo_head),
+        .read_valid   (fifo_valid),
+        .full         (fifo_full),
+        .empty        (fifo_empty),
+        .overflow     (fifo_overflow),
+        .underflow    (fifo_underflow)
     );
 
     serdesphy_prbs_generator u_prbs_generator (
@@ -112,192 +83,109 @@ module serdesphy_tx_top (
         .rst_n         (rst_n_24m),
         .enable        (tx_en && tx_prbs_en),
         .reset_pattern (1'b0),
-        .prbs_data     (prbs_data_out),
-        .prbs_valid    (prbs_data_valid),
-        .prbs_ready    (mux_prbs_ready)
+        .prbs_data     (prbs_data),
+        .prbs_valid    (prbs_valid),
+        .prbs_ready    (prbs_ready)
     );
 
-    serdesphy_tx_data_mux u_tx_data_mux (
-        .clk          (clk_24m),
-        .rst_n        (rst_n_24m),
-        .enable       (tx_en),
-        .tx_idle      (tx_idle),
-        .tx_data_sel  (tx_data_sel),
-        .fifo_data    (tx_fifo_data_out),
-        .fifo_valid   (fifo_read_valid),
-        .fifo_ready   (mux_fifo_ready),
-        .prbs_data    (prbs_data_out),
-        .prbs_valid   (prbs_data_valid),
-        .prbs_ready   (mux_prbs_ready),
-        .mux_data     (tx_mux_data_out),
-        .mux_valid    (tx_mux_data_valid),
-        .mux_ready    (1'b1)
+    serdesphy_tx_word u_tx_word (
+        .clk         (clk_24m),
+        .rst_n       (rst_n_24m),
+        .enable      (tx_run),
+        .tx_idle     (tx_idle),
+        .tx_data_sel (tx_data_sel),
+        .fifo_data   (fifo_head),
+        .fifo_valid  (fifo_valid),
+        .fifo_pop    (fifo_pop),
+        .prbs_data   (prbs_data),
+        .prbs_valid  (prbs_valid),
+        .prbs_ready  (prbs_ready),
+        .word_data   (word_data),
+        .word_tog    (word_tog),
+        .word_load   (word_load)
     );
 
-    serdesphy_manchester_encoder u_manchester_encoder (
-        .clk             (clk_24m),
-        .rst_n           (rst_n_24m),
-        .data_in         (tx_mux_data_out),
-        .data_valid      (tx_mux_data_valid),
-        .manchester_data (manchester_encoder_out),
-        .manchester_valid(manchester_encoder_valid),
-        .manchester_tog  (manchester_encoder_tog),
-        .serializer_ready(1'b1)
-    );
-
-    always @(posedge clk_24m or negedge rst_n_24m) begin
-        if (!rst_n_24m) begin
-            tx_state      <= TX_STATE_DISABLED;
-            tx_active_reg <= 1'b0;
-            tx_error_reg  <= 1'b0;
-            error_count   <= 3'd0;
-        end else begin
-            case (tx_state)
-                TX_STATE_DISABLED: begin
-                    tx_active_reg <= 1'b0;
-                    if (tx_en && clk_240m_tx_en)
-                        tx_state <= TX_STATE_IDLE;
-                end
-                TX_STATE_IDLE: begin
-                    if (!tx_en || !clk_240m_tx_en)
-                        tx_state <= TX_STATE_DISABLED;
-                    else if (tx_idle)
-                        tx_active_reg <= 1'b0;
-                    else if ((tx_fifo_en && word_assembler_valid) ||
-                             (tx_prbs_en && prbs_data_valid))
-                        tx_state <= TX_STATE_STARTING;
-                end
-                TX_STATE_STARTING: begin
-                    tx_active_reg <= 1'b1;
-                    if (manchester_encoder_valid)
-                        tx_state <= TX_STATE_ACTIVE;
-                end
-                TX_STATE_ACTIVE: begin
-                    if (!tx_en || !clk_240m_tx_en)
-                        tx_state <= TX_STATE_STOPPING;
-                    else if (tx_idle)
-                        tx_state <= TX_STATE_IDLE;
-                    else if (tx_fifo_underflow_wire) begin
-                        if (error_count < 3'd7)
-                            error_count <= error_count + 3'd1;
-                        else begin
-                            tx_state     <= TX_STATE_ERROR;
-                            tx_error_reg <= 1'b1;
-                        end
-                    end
-                end
-                TX_STATE_STOPPING: begin
-                    if (!manchester_encoder_valid) begin
-                        tx_active_reg <= 1'b0;
-                        tx_state      <= TX_STATE_DISABLED;
-                    end
-                end
-                TX_STATE_ERROR: begin
-                    tx_active_reg <= 1'b0;
-                    if (!tx_en) begin
-                        tx_state     <= TX_STATE_DISABLED;
-                        tx_error_reg <= 1'b0;
-                        error_count  <= 3'd0;
-                    end
-                end
-                default: begin
-                    tx_state     <= TX_STATE_ERROR;
-                    tx_error_reg <= 1'b1;
-                end
-            endcase
-        end
-    end
-
+    reg overflow_sticky, underflow_sticky;
     always @(posedge clk_24m or negedge rst_n_24m) begin
         if (!rst_n_24m) begin
             overflow_sticky  <= 1'b0;
             underflow_sticky <= 1'b0;
         end else begin
-            // a new event wins over the clear-on-read of the same cycle
-            if (tx_fifo_overflow_wire)       overflow_sticky  <= 1'b1;
-            else if (status_read_clear)      overflow_sticky  <= 1'b0;
-            if (tx_fifo_underflow_wire)      underflow_sticky <= 1'b1;
-            else if (status_read_clear)      underflow_sticky <= 1'b0;
+            if (fifo_overflow)          overflow_sticky  <= 1'b1;
+            else if (status_read_clear) overflow_sticky  <= 1'b0;
+            if (fifo_underflow)         underflow_sticky <= 1'b1;
+            else if (status_read_clear) underflow_sticky <= 1'b0;
         end
     end
 
-    // ---- 24 -> 240 MHz crossing. The encoder holds its word (data_reg) for >= 3 reference cycles and
-    // flips manchester_tog when it loads one; the toggle goes through a 2-FF synchroniser and its edge
-    // loads the serializer, by which time the word has been stable for >= 2 PLL cycles. TX_IDLE and the
-    // PLL-lock enable are quasi-static levels, synchronised the same way.
+    // ---------------- 24 -> 240 MHz crossing ----------------
+    // word_data is held >= 3 reference cycles; its toggle reaches the serializer through 2 flops, so the
+    // word has been stable >= 2 PLL cycles when it is loaded. The PLL-lock enable is a quasi-static
+    // level, synchronised the same way.
     reg [2:0] wtog_s;
-    reg [1:0] idle_s, en_s;
-    wire      word_new  = wtog_s[2] ^ wtog_s[1];
-    wire      idle_240  = idle_s[1];
-    wire      run_240   = en_s[1];
+    reg [1:0] en_s;
+    wire      word_new = wtog_s[2] ^ wtog_s[1];
+    wire      run_240  = en_s[1];
+
+    // ---------------- 240 MHz serializer ----------------
+    reg [14:0] serial_shift_reg;     // the 15 chips after the one on the line
+    reg [3:0]  serial_bit_count;
+    reg        serial_busy;
+    reg        tx_serial_data_reg;
+
+    wire [15:0] manchester = {~word_data[7], word_data[7], ~word_data[6], word_data[6],
+                              ~word_data[5], word_data[5], ~word_data[4], word_data[4],
+                              ~word_data[3], word_data[3], ~word_data[2], word_data[2],
+                              ~word_data[1], word_data[1], ~word_data[0], word_data[0]};
+    wire        load = run_240 && !serial_busy && word_new;
 
     always @(posedge clk_240m_tx or negedge rst_n_240m_tx) begin
         if (!rst_n_240m_tx) begin
-            wtog_s <= 3'b000;
-            idle_s <= 2'b11;
-            en_s   <= 2'b00;
+            wtog_s             <= 3'b000;
+            en_s               <= 2'b00;
+            serial_bit_count   <= 4'd0;
+            serial_busy        <= 1'b0;
+            tx_serial_data_reg <= 1'b0;
         end else begin
-            wtog_s <= {wtog_s[1:0], manchester_encoder_tog};
-            idle_s <= {idle_s[0], tx_idle};
+            wtog_s <= {wtog_s[1:0], word_tog};
             en_s   <= {en_s[0], clk_240m_tx_en};
-        end
-    end
-
-    // 240 MHz serializer: registered serial_busy eliminates 5-bit comparator on shift-reg mux
-    always @(posedge clk_240m_tx or negedge rst_n_240m_tx) begin
-        if (!rst_n_240m_tx) begin
-            serial_bit_count    <= 4'd0;
-            serial_busy         <= 1'b0;
-            tx_serial_data_reg  <= 1'b0;
-            tx_serial_valid_reg <= 1'b0;
-            tx_idle_pattern_reg <= 1'b1;
-        end else if (run_240) begin
-            if (idle_240) begin
-                tx_serial_data_reg  <= 1'b0;
-                tx_serial_valid_reg <= 1'b0;
-                tx_idle_pattern_reg <= 1'b1;
-            end else if (!serial_busy && word_new) begin
-                serial_bit_count    <= 4'd14; // 15 remaining bits: counts 14 down to 0
-                serial_busy         <= 1'b1;
-                tx_serial_data_reg  <= manchester_encoder_out[15];
-                tx_serial_valid_reg <= 1'b1;
-                tx_idle_pattern_reg <= 1'b0;
+            if (!run_240) begin
+                serial_busy        <= 1'b0;
+                tx_serial_data_reg <= 1'b0;
+            end else if (load) begin
+                serial_bit_count   <= 4'd14;          // 15 chips left after this one
+                serial_busy        <= 1'b1;
+                tx_serial_data_reg <= manchester[15];
             end else if (serial_busy) begin
-                serial_bit_count    <= serial_bit_count - 4'd1;
-                serial_busy         <= (serial_bit_count != 4'd0);
-                tx_serial_data_reg  <= serial_shift_reg[14];
-                tx_serial_valid_reg <= 1'b1;
-                tx_idle_pattern_reg <= 1'b0;
+                serial_bit_count   <= serial_bit_count - 4'd1;
+                serial_busy        <= (serial_bit_count != 4'd0);
+                tx_serial_data_reg <= serial_shift_reg[14];
             end else begin
-                tx_serial_data_reg  <= 1'b0;
-                tx_serial_valid_reg <= 1'b0;
-                tx_idle_pattern_reg <= 1'b0;
+                tx_serial_data_reg <= 1'b0;
             end
-        end else begin
-            tx_serial_data_reg  <= 1'b0;
-            tx_serial_valid_reg <= 1'b0;
-            tx_idle_pattern_reg <= 1'b0;
         end
     end
 
-    // Datapath shift register without async reset -> dfxtp_1
+    // datapath shift register: no reset (only read while serial_busy)
     always @(posedge clk_240m_tx) begin
-        if (run_240 && !idle_240) begin
-            if (!serial_busy && word_new)
-                serial_shift_reg <= manchester_encoder_out[14:0];
-            else if (serial_busy)
-                serial_shift_reg <= {serial_shift_reg[13:0], 1'b0};
-        end
+        if (load)
+            serial_shift_reg <= manchester[14:0];
+        else if (serial_busy)
+            serial_shift_reg <= {serial_shift_reg[13:0], 1'b0};
     end
 
     assign tx_serial_data  = tx_serial_data_reg;
-    assign tx_serial_valid = tx_serial_valid_reg;
-    assign tx_idle_pattern = tx_idle_pattern_reg;
-    assign tx_fifo_full    = tx_fifo_full_wire;
-    assign tx_fifo_empty   = tx_fifo_empty_wire;
+    assign tx_serial_valid = serial_busy;
+    assign tx_idle_pattern = !serial_busy;
+    assign tx_fifo_full    = fifo_full;
+    assign tx_fifo_empty   = fifo_empty;
     assign tx_overflow     = overflow_sticky;
     assign tx_underflow    = underflow_sticky;
-    assign tx_active       = tx_active_reg;
-    assign tx_error        = tx_error_reg;
+    assign tx_active       = tx_run;
+    assign tx_error        = 1'b0;
+
+    wire _unused = &{word_load, 1'b0};
 
 endmodule
+
+`default_nettype wire

@@ -105,6 +105,7 @@ package serdesphy_pkg;
   `include "tests/prbs_checker_test.sv"
   `include "tests/status_sticky_test.sv"
   `include "tests/pll_clock_loss_test.sv"
+  `include "tests/fifo_stream_test.sv"
 `endif
 
 endpackage : serdesphy_pkg

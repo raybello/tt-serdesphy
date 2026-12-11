@@ -7,6 +7,7 @@ class phy_send_byte_seq extends uvm_sequence #(phy_io_tr);
   `uvm_object_utils(phy_send_byte_seq)
 
   rand bit [7:0] byte_val;
+  int unsigned   gap_cycles = 4;   // idle clk_ref_24m cycles after the byte (0: back-to-back at 12 MHz nibbles)
 
   function new(string name = "phy_send_byte_seq");
     super.new(name);
@@ -27,15 +28,9 @@ class phy_send_byte_seq extends uvm_sequence #(phy_io_tr);
     item.nibble = byte_val[7:4];
     finish_item(item);
 
-    // serdesphy_word_assembler needs two more clk_24m cycles after the
-    // second nibble (STATE_WORD_READY -> STATE_OUTPUT_WORD, neither of
-    // which samples tx_valid) before it's back in STATE_WAIT_NIBBLE_0 and
-    // ready for the next byte's first nibble - sending back-to-back with
-    // no gap here drops that nibble on the floor and corrupts framing for
-    // everything after it. This matches docs/info.md section 4.2's "4-bit
-    // parallel data at 12 MHz effective rate": real hardware paces
-    // nibbles, it doesn't blast them at the full 24 MHz clock rate.
-    #(4 * `SERDESPHY_REF_CLK_PERIOD_NS * 1ns);
+    // Each nibble item is one TX_VALID cycle followed by one idle cycle (12 MHz nibbles, the documented
+    // rate); the word assembler takes nibbles back to back, so gap_cycles only spaces bytes out.
+    if (gap_cycles != 0) #(gap_cycles * `SERDESPHY_REF_CLK_PERIOD_NS * 1ns);
     $display("[%0t] DEBUG seq: sent byte 0x%0h", $realtime, byte_val);
   endtask : body
 

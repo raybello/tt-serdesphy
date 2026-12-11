@@ -35,10 +35,9 @@
 @@REPO_ROOT@@/src/digital/rx/serdesphy_snap_retime.v
 @@REPO_ROOT@@/src/digital/pll/serdesphy_pll_lockdet.v
 @@REPO_ROOT@@/src/digital/rx/serdesphy_word_disassembler.v
-@@REPO_ROOT@@/src/digital/tx/serdesphy_manchester_encoder.v
+@@REPO_ROOT@@/src/digital/tx/serdesphy_tx_word.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_prbs_generator.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_serializer_if.v
-@@REPO_ROOT@@/src/digital/tx/serdesphy_tx_data_mux.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_fifo.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_top.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_word_assembler.v
