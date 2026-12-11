@@ -3,8 +3,10 @@
  *
  * 24 MHz: word assembler (nibbles -> bytes) -> 4-deep TX FIFO -> word stage (FIFO or PRBS-7 source,
  * paced at one word per 3 cycles) -> word_data + word_tog.
- * 240 MHz: word_tog through a 2-FF synchroniser; on its edge the serializer loads the Manchester-coded
- * word (0 -> 10, 1 -> 01, MSB first) and shifts it out one chip per cycle; between words the line is low.
+ * 240 MHz: word_tog through a 2-FF synchroniser; on its edge the serializer sends a start chip (1) and
+ * then the Manchester-coded word (0 -> 10, 1 -> 01, MSB first), one chip per cycle: 17 chips per word.
+ * Between words the line is low (>= 13 chips), so every word starts with the 0 -> 1 preamble the
+ * receiver frames on (serdesphy_manchester_decoder).
  *
  * Status (24 MHz): FIFO full / empty, sticky overflow / underflow (cleared by a STATUS read; an event in
  * the same cycle wins).
@@ -128,7 +130,7 @@ module serdesphy_tx_top (
     wire      run_240  = en_s[1];
 
     // ---------------- 240 MHz serializer ----------------
-    reg [14:0] serial_shift_reg;     // the 15 chips after the one on the line
+    reg [15:0] serial_shift_reg;     // the 16 Manchester chips after the start chip
     reg [3:0]  serial_bit_count;
     reg        serial_busy;
     reg        tx_serial_data_reg;
@@ -153,13 +155,13 @@ module serdesphy_tx_top (
                 serial_busy        <= 1'b0;
                 tx_serial_data_reg <= 1'b0;
             end else if (load) begin
-                serial_bit_count   <= 4'd14;          // 15 chips left after this one
+                serial_bit_count   <= 4'd15;          // 16 chips left after the start chip
                 serial_busy        <= 1'b1;
-                tx_serial_data_reg <= manchester[15];
+                tx_serial_data_reg <= 1'b1;           // start chip
             end else if (serial_busy) begin
                 serial_bit_count   <= serial_bit_count - 4'd1;
                 serial_busy        <= (serial_bit_count != 4'd0);
-                tx_serial_data_reg <= serial_shift_reg[14];
+                tx_serial_data_reg <= serial_shift_reg[15];
             end else begin
                 tx_serial_data_reg <= 1'b0;
             end
@@ -169,9 +171,9 @@ module serdesphy_tx_top (
     // datapath shift register: no reset (only read while serial_busy)
     always @(posedge clk_240m_tx) begin
         if (load)
-            serial_shift_reg <= manchester[14:0];
+            serial_shift_reg <= manchester;
         else if (serial_busy)
-            serial_shift_reg <= {serial_shift_reg[13:0], 1'b0};
+            serial_shift_reg <= {serial_shift_reg[14:0], 1'b0};
     end
 
     assign tx_serial_data  = tx_serial_data_reg;

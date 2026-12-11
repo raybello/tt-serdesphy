@@ -68,7 +68,7 @@ class test_mode_test extends uvm_test;
 
     for (int i = 0; i < 48; i++) begin
       bit [7:0] b;
-      do b = 8'($urandom); while (b == 8'h00 || b == 8'hFF);
+      b = 8'($urandom);
       payload.push_back(b);
     end
     collecting = 1'b1;

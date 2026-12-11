@@ -16,6 +16,9 @@
 `ifndef GAP_MAX
  `define GAP_MAX 120
 `endif
+`ifndef SEED
+ `define SEED 7
+`endif
 module tb_cdr_picker;
   localparam real UI = 1000.0 / 240.0;               // data chip period, ns
   localparam real TRX = UI / (1.0 + `PPM * 1e-6);    // RX clock period
@@ -37,19 +40,20 @@ module tb_cdr_picker;
 
   always #(TRX / 2.0) clk = ~clk;
 
-  // transmitted chips: Manchester PRBS-7 (0 -> 10, 1 -> 01). With BURST, 8-bit words (16 chips) are
-  // separated by idle-low gaps of GAP_MIN..GAP_MAX chips, as the TX sends them.
+  // transmitted chips: Manchester PRBS-7 (0 -> 10, 1 -> 01). With BURST, 8-bit words (a start chip 1
+  // then 16 chips) are separated by idle-low gaps of GAP_MIN..GAP_MAX chips, as the TX sends them.
   reg tx [0:NCHIPS-1];
   realtime tstart [0:NCHIPS];
   reg [7:0] words [0:NCHIPS/16];
   integer i, s, w, nwords, gseed, j, b;
   initial begin
-    s = 7'h7f; i = 0; nwords = 0; gseed = 7;
+    s = 7'h7f; i = 0; nwords = 0; gseed = `SEED;
 `ifdef BURST
     while (i < NCHIPS - 64) begin
       w = 0;
       for (b = 0; b < 8; b = b + 1) begin s = {s[5:0], s[6] ^ s[5]}; w = (w << 1) | s[0]; end
       words[nwords] = w[7:0]; nwords = nwords + 1;
+      tx[i] = 1'b1; i = i + 1;                       // start chip
       for (b = 7; b >= 0; b = b - 1) begin
         tx[i] = w[b] ? 1'b0 : 1'b1; tx[i + 1] = w[b] ? 1'b1 : 1'b0; i = i + 2;
       end
@@ -65,7 +69,7 @@ module tb_cdr_picker;
     end
 `endif
   end
-  integer seed = 1;
+  integer seed = `SEED - 6;
   initial begin
     #3.3;
     for (i = 0; i < NCHIPS; i = i + 1) begin
@@ -129,8 +133,8 @@ module tb_cdr_picker;
     if ($realtime > 2000) pickhist[pick] = pickhist[pick] + 1;
   end
 `ifdef BURST
-  // word-level receive as rx_top: a 16-chip window that is valid Manchester is a word
-  reg [15:0] win = 0;
+  // word-level receive as serdesphy_manchester_decoder: low chip, start chip, 8 valid Manchester pairs
+  reg [17:0] win = 0;
   integer nw_rx = 0, wi;
   reg [7:0] rxw [0:NCHIPS/16];
   function automatic valid16(input [15:0] x);
@@ -140,8 +144,8 @@ module tb_cdr_picker;
     integer q; for (q = 0; q < 8; q = q + 1) dec16[q] = x[2*q];   // 01 -> 1 (low chip of the pair is 1)
   endfunction
   task automatic push(input c);
-    win = {win[14:0], c};
-    if (valid16(win)) begin rxw[nw_rx] = dec16(win); nw_rx = nw_rx + 1; end
+    win = {win[16:0], c};
+    if (!win[17] && win[16] && valid16(win[15:0])) begin rxw[nw_rx] = dec16(win[15:0]); nw_rx = nw_rx + 1; end
   endtask
   always @(posedge clk) if (rst_n) begin
     if (nbits >= 1) push(bit0);

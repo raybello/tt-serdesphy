@@ -7,7 +7,7 @@
 //   check:  the first header in the RXD nibble stream, then the payload compared nibble for nibble
 //
 // Plusargs:
-//   +SPECIAL=1   payload includes 0x00 / 0xFF runs (the all-equal Manchester patterns; otherwise excluded)
+//   +SPECIAL=1   payload half made of 0x00 / 0xFF runs (the all-equal Manchester patterns)
 //   +GAP_US=N    bursty: an idle line gap of N us after every 8 payload bytes (the CDR loses lock in a gap
 //                longer than its 256-cycle window; the data after the gap must still arrive)
 //   +NPAYLOAD=N  payload length (default 96)
@@ -68,7 +68,7 @@ class fifo_stream_test extends uvm_test;
       bit [7:0] b;
       if (special && (i % 6) < 3) b = (i % 12) < 6 ? 8'h00 : 8'hFF;   // runs of 0x00 and 0xFF
       else begin
-        do b = 8'($urandom); while (b == 8'h00 || b == 8'hFF);
+        b = 8'($urandom);
       end
       payload.push_back(b);
     end

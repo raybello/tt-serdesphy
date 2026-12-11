@@ -99,8 +99,15 @@ module serdesphy_cdr_picker (
     wire       r_m     = |(mag_m & k_mask);
     wire       r_0     = |(acc_mag & k_mask);
     // vote up: grows a positive (or zero) accumulator, shrinks a negative one; vote down the mirror image
-    wire       move_up = vote_up ? ((~acc_neg | mag_z) & r_p) : vote_dn ? (~acc_neg & ~mag_z & r_m) : (~acc_neg & r_0);
-    wire       move_dn = vote_dn ? (( acc_neg | mag_z) & r_p) : vote_up ? ( acc_neg & ~mag_z & r_m) : ( acc_neg & r_0);
+    // fresh: the first edge after an idle gap (>= 16 cycles without one). The accumulator still holds votes
+    // from before the gap, which the phase drift has made meaningless; with re-acquire's K = 1 they would
+    // move the phase in their stale direction (it duplicated / dropped a chip mid-word). A fresh edge
+    // discards them and moves one step in its own vote's direction.
+    reg        fresh;
+    wire       move_up_a = vote_up ? ((~acc_neg | mag_z) & r_p) : vote_dn ? (~acc_neg & ~mag_z & r_m) : (~acc_neg & r_0);
+    wire       move_dn_a = vote_dn ? (( acc_neg | mag_z) & r_p) : vote_up ? ( acc_neg & ~mag_z & r_m) : ( acc_neg & r_0);
+    wire       move_up = fresh ? vote_up : move_up_a;
+    wire       move_dn = fresh ? vote_dn : move_dn_a;
     wire       grow    = (vote_up & (~acc_neg | mag_z)) | (vote_dn & (acc_neg | mag_z));
     wire [4:0] mag_nx  = grow ? mag_p : (vote_up | vote_dn) ? mag_m : acc_mag;
     wire       neg_nx  = grow ? vote_dn : acc_neg;
@@ -138,7 +145,7 @@ module serdesphy_cdr_picker (
             snap_q2 <= 10'd0; prev9_q2 <= 1'b0;
 `endif
             moved <= 1'b0; pick <= 4'd0; acc_neg <= 1'b0; acc_mag <= 5'd0; k_mask <= 5'b11110;
-            idle_cnt <= 5'd0; reacq <= 4'd0;
+            idle_cnt <= 5'd0; reacq <= 4'd0; fresh <= 1'b0;
             he_r <= 1'b0; good_r <= 1'b0; win_cnt <= 8'd0; sa <= 10'sd0; sb <= 10'sd0; win_e <= 5'd0;
             judge <= 2'b00; lock_ok <= 1'b0; lock_bad <= 1'b0; lock_noisy <= 1'b0; data_ok <= 1'b0;
             cdr_lock <= 1'b0; locked_once <= 1'b0; step_toggle <= 1'b0;
@@ -165,6 +172,8 @@ module serdesphy_cdr_picker (
             good_r     <= good_q;
             k_mask     <= (reacq != 4'd0) ? 5'b11111 : k_mask_norm;
 
+            // registered: he_q becomes he_q2 next cycle, after idle_cnt reached 16 (or saturated)
+            fresh <= he_q && !he_q2 && (idle_cnt >= 5'd15);
             if (he_q2) begin
                 idle_cnt <= 5'd0;
                 if (idle_cnt >= 5'd16)  reacq <= 4'd8;
@@ -194,6 +203,8 @@ module serdesphy_cdr_picker (
                 end else begin
                     bit0  <= b_dn;
                 end
+            end else if (fresh) begin
+                acc_neg <= 1'b0; acc_mag <= 5'd0;
             end else begin
                 acc_neg <= neg_nx; acc_mag <= mag_nx;
             end

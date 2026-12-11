@@ -21,5 +21,10 @@ for p in 0 2000 -2000 5000 -5000; do run "continuous ${p}ppm jitter60" "-DPPM=$p
 for p in 0 2000 -2000; do run "bursty gaps<=120 ${p}ppm jitter60" "-DBURST -DPPM=$p -DJIT_PS=60"; done
 run "bursty gaps<=40 5000ppm jitter60" "-DBURST -DPPM=5000 -DJIT_PS=60 -DGAP_MAX=40"
 run "bursty gaps<=40 -5000ppm jitter60" "-DBURST -DPPM=-5000 -DJIT_PS=60 -DGAP_MAX=40"
+# seed sweep (gap lengths and jitter): bursty re-acquisition across the phase wrap is data-dependent
+for sd in 11 12 13 14 15; do
+  for p in 2000 -2000; do run "bursty gaps<=120 ${p}ppm seed$sd" "-DBURST -DPPM=$p -DJIT_PS=60 -DSEED=$sd"; done
+  for p in 5000 -5000; do run "bursty gaps<=40 ${p}ppm seed$sd" "-DBURST -DPPM=$p -DJIT_PS=60 -DGAP_MAX=40 -DSEED=$sd"; done
+done
 [ $fail = 0 ] && echo "CDR UNIT: ALL PASS" || echo "CDR UNIT: FAILED"
 exit $fail
