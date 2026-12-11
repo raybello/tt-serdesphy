@@ -165,6 +165,7 @@ module serdesphy_top (
 	wire deserializer_active;
 	wire deserializer_status;
 	wire cdr_lock_24m;          // CDR lock through deserializer_if's 2-FF synchroniser (24 MHz domain)
+	wire cdr_data_ok;           // CDR picker tracking (240 MHz RX domain): qualifies the RX bits
 	
 	// Analog interface signals (simplified models)
 	wire pll_lock_raw;
@@ -240,6 +241,8 @@ module serdesphy_top (
 		.deserializer_ready  (deserializer_ready),
 		.deserializer_lock   (deserializer_lock),
 		.deserializer_error  (deserializer_error),
+		.deserializer_data_ok(cdr_data_ok),
+		.tx_bit              (tx_serial_data),
 		.rx_serial_data      (rx_serial_data),
 		.rx_serial_valid     (rx_serial_valid),
 		.rx_serial_data2     (rx_serial_data2),
@@ -484,7 +487,8 @@ module serdesphy_top (
 		.step_toggle   (cdr_step),
 		.pick          (cdr_pick),
 		.vote_early    (cdr_vote_early),
-		.vote_late     (cdr_vote_late)
+		.vote_late     (cdr_vote_late),
+		.data_ok       (cdr_data_ok)
 	);
 	assign deserializer_ready  = deserializer_enable && analog_en;
 	assign deserializer_lock   = cdr_lock_int;

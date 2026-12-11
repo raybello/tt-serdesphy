@@ -2,3 +2,4 @@
 1,status_sticky_test,-s 1,status_sticky_test
 1,pll_clock_loss_test,-s 1,pll_clock_loss_test
 1,fifo_stream_test,-s 1,fifo_stream_test
+1,fifo_stream_test,-s 3 -o +GAP_US=3,fifo_stream_bursty

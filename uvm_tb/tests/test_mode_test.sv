@@ -1,19 +1,11 @@
-// TEST_MODE pin propagation (TEST_CHECKLIST.md category 8, TM_001/003).
+// TEST_MODE (ui_in[7]): digital loopback (directed, pin-level: runs on the RTL and the gate-level netlist).
 //
-// TM_002 (serializer bypass in test mode) is not covered here: per
-// docs/implementation/01-spec-vs-implementation.md, serdesphy_pma.v's
-// serializer_bypass input is never connected to anything in the TX
-// path (a dead port) - TEST_MODE currently has no effect on TX
-// behavior at all, only on RX (via serdesphy_deserializer_if.v's
-// deserializer_bypass). That gap is tracked in the audit doc, not
-// re-litigated here.
+// With TEST_MODE=1 the RX datapath takes the TX serializer's chips directly (no RX amplifier, samplers
+// or CDR), so FIFO traffic loops back with the analog receiver off.
 //
-// Verified via a white-box hierarchical reference into
-// serdesphy_deserializer_if (the only place TEST_MODE's effect is
-// actually implemented) rather than through vif, since system_if does
-// not expose internal PMA-interface signals - this is a Verilator/UVM
-// hierarchical dotted-path probe of a real DUT signal, not a
-// duplicate/parallel model of it.
+//   TM_001  TEST_MODE=1 turns the analog RX enable (the macro's rx_en pin) off and CDR_LOCK stays low
+//   TM_002  a byte stream through TX FIFO -> serializer -> RX framer -> RX FIFO arrives exactly
+//   TM_003  TEST_MODE=0 gives the receiver back to the analog path (rx_en pin high again)
 
 class test_mode_test extends uvm_test;
 
@@ -33,47 +25,93 @@ class test_mode_test extends uvm_test;
       `uvm_fatal("NOVIF", "test_mode_test: virtual interface not set via uvm_config_db")
   endfunction
 
+  task automatic set_pins(input bit tm, input bit lpbk);
+    phy_set_config_seq cfg = phy_set_config_seq::type_id::create("cfg");
+    cfg.lpbk_en   = lpbk;
+    cfg.test_mode = tm;
+    cfg.start(env.vseqr.phy_io_sqr);
+  endtask
+
+  task automatic send(input bit [7:0] b);
+    phy_send_byte_seq seq = phy_send_byte_seq::type_id::create("b");
+    seq.byte_val   = b;
+    seq.gap_cycles = 0;
+    seq.start(env.vseqr.phy_io_sqr);
+  endtask
+
   task run_phase(uvm_phase phase);
     system_init_vseq init_seq;
-    phy_set_config_seq cfg_seq;
+    bit [7:0]        payload[$];
+    bit [3:0]        rx[$];
+    bit [3:0]        hdr[8] = '{4'h5, 4'hA, 4'hA, 4'h5, 4'h3, 4'hC, 4'hC, 4'h3};
+    int              start, nerr;
+    bit              collecting;
 
     phase.raise_objection(this);
 
     init_seq = system_init_vseq::type_id::create("init_seq");
     init_seq.start(env.vseqr);
+    env.regmodel.set_pll_reset(1'b0, null);
+    #(20us);
+    if (!vif.pll_lock) `uvm_error("TEST_MODE", "PLL_LOCK did not assert")
 
-    env.regmodel.write_reg_by_addr(system_pkg::REG_RX_CONFIG, 8'h03, null);  // RX_EN=1, RX_FIFO_EN=1
-
-    // TM_001: TEST_MODE (ui_in[7]) reaches serdesphy_deserializer_if's
-    // deserializer_bypass input as-is.
-    cfg_seq          = phy_set_config_seq::type_id::create("test_mode_off");
-    cfg_seq.lpbk_en   = 1'b1;
-    cfg_seq.test_mode = 1'b0;
-    cfg_seq.start(env.vseqr.phy_io_sqr);
+    env.regmodel.write_reg_by_addr(system_pkg::REG_DATA_SELECT, 8'h01, null);
+    env.regmodel.write_reg_by_addr(system_pkg::REG_RX_CONFIG, 8'h03, null);
+    env.regmodel.write_reg_by_addr(system_pkg::REG_TX_CONFIG, 8'h03, null);
+    set_pins(1'b1, 1'b0);       // TEST_MODE on, analog loopback off
     #(1us);
-    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.deserializer_bypass !== 1'b0)
-      `uvm_error("TEST_MODE", "TM_001: deserializer_bypass should be 0 when TEST_MODE=0")
-    else
-      `uvm_info("TEST_MODE", "TM_001: TEST_MODE=0 -> deserializer_bypass=0 - OK", UVM_LOW)
 
-    cfg_seq           = phy_set_config_seq::type_id::create("test_mode_on");
-    cfg_seq.lpbk_en   = 1'b1;
-    cfg_seq.test_mode = 1'b1;
-    cfg_seq.start(env.vseqr.phy_io_sqr);
+    if (tb_top.u_system.dut.rx_en !== 1'b0)
+      `uvm_error("TEST_MODE", "TM_001: analog RX enable still on with TEST_MODE=1")
+    else
+      `uvm_info("TEST_MODE", "TM_001: TEST_MODE=1 turns the analog RX amplifier off - OK", UVM_LOW)
+
+    for (int i = 0; i < 48; i++) begin
+      bit [7:0] b;
+      do b = 8'($urandom); while (b == 8'h00 || b == 8'hFF);
+      payload.push_back(b);
+    end
+    collecting = 1'b1;
+    fork
+      forever begin
+        @(posedge vif.clk_ref_24m);
+        if (!collecting) break;
+        if (vif.rx_valid) rx.push_back(vif.rx_data);
+      end
+    join_none
+    send(8'hA5); send(8'h5A); send(8'hC3); send(8'h3C);
+    foreach (payload[i]) send(payload[i]);
+    #(5us);
+    collecting = 1'b0;
+
+    if (vif.cdr_lock !== 1'b0)
+      `uvm_error("TEST_MODE", "TM_001: CDR_LOCK high in TEST_MODE (the picker should be held off)")
+
+    start = -1;
+    for (int i = 0; i + 8 <= rx.size() && start < 0; i++) begin
+      bit m = 1'b1;
+      for (int j = 0; j < 8; j++) if (rx[i + j] !== hdr[j]) m = 1'b0;
+      if (m) start = i + 8;
+    end
+    nerr = 0;
+    if (start < 0) nerr = payload.size();
+    else foreach (payload[i]) begin
+      bit [3:0] lo = (start + 2*i     < rx.size()) ? rx[start + 2*i]     : 4'hx;
+      bit [3:0] hi = (start + 2*i + 1 < rx.size()) ? rx[start + 2*i + 1] : 4'hx;
+      if ({hi, lo} !== payload[i]) nerr++;
+    end
+    if (nerr == 0)
+      `uvm_info("TEST_MODE", $sformatf("TM_002: %0d bytes looped back digitally, exact - OK", payload.size()), UVM_LOW)
+    else
+      `uvm_error("TEST_MODE", $sformatf("TM_002: %0d of %0d bytes wrong or missing (header at nibble %0d of %0d)",
+                                        nerr, payload.size(), start, rx.size()))
+
+    set_pins(1'b0, 1'b1);
     #(1us);
-    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.deserializer_bypass !== 1'b1)
-      `uvm_error("TEST_MODE", "TM_001: deserializer_bypass should be 1 when TEST_MODE=1")
+    if (tb_top.u_system.dut.rx_en !== 1'b1)
+      `uvm_error("TEST_MODE", "TM_003: analog RX enable not restored with TEST_MODE=0")
     else
-      `uvm_info("TEST_MODE", "TM_001: TEST_MODE=1 -> deserializer_bypass=1 - OK", UVM_LOW)
-
-    // TM_003: in bypass, rx_serial_valid is forced to a constant 1
-    // (docs/implementation Finding 2.2's deserializer_if fix) instead of
-    // depending on the interface's own enable/lock sequencing FSM -
-    // verified directly against the RTL's documented bypass expression.
-    if (tb_top.u_system.dut.u_dig.u_top.u_deserializer_if.rx_serial_valid !== 1'b1)
-      `uvm_error("TEST_MODE", "TM_003: rx_serial_valid should be forced to 1 in deserializer bypass mode")
-    else
-      `uvm_info("TEST_MODE", "TM_003: deserializer bypass forces rx_serial_valid=1 - OK", UVM_LOW)
+      `uvm_info("TEST_MODE", "TM_003: TEST_MODE=0 restores the analog receiver - OK", UVM_LOW)
 
     phase.drop_objection(this);
   endtask : run_phase

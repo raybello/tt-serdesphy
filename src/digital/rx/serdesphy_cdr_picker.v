@@ -32,7 +32,8 @@ module serdesphy_cdr_picker (
     output reg        step_toggle,
     output reg  [3:0] pick,
     output reg        vote_early,
-    output reg        vote_late
+    output reg        vote_late,
+    output reg        data_ok       // tracking: set by the first lock, cleared only by a window of bad edges
 );
     // ---- stage 1: edge position (first transition in the snapshot)
     reg        prev9;
@@ -120,7 +121,7 @@ module serdesphy_cdr_picker (
     wire signed [9:0] sb_end = sb_fl ? sb : sb + (good_r ? 10'sd1 : he_r ? -10'sd3 : 10'sd0);
     wire [4:0] e_end = win_e[4] ? win_e : win_e + {4'd0, he_r};
     reg  [1:0] judge;
-    reg        lock_ok, lock_bad;
+    reg        lock_ok, lock_bad, lock_noisy;
 
     wire       arst_n = rst_n & ~cdr_rst & enable;
     reg  [1:0] rsync;
@@ -139,7 +140,7 @@ module serdesphy_cdr_picker (
             moved <= 1'b0; pick <= 4'd0; acc_neg <= 1'b0; acc_mag <= 5'd0; k_mask <= 5'b11110;
             idle_cnt <= 5'd0; reacq <= 4'd0;
             he_r <= 1'b0; good_r <= 1'b0; win_cnt <= 8'd0; sa <= 10'sd0; sb <= 10'sd0; win_e <= 5'd0;
-            judge <= 2'b00; lock_ok <= 1'b0; lock_bad <= 1'b0;
+            judge <= 2'b00; lock_ok <= 1'b0; lock_bad <= 1'b0; lock_noisy <= 1'b0; data_ok <= 1'b0;
             cdr_lock <= 1'b0; locked_once <= 1'b0; step_toggle <= 1'b0;
             nbits <= 2'd0; bit0 <= 1'b0; bit1 <= 1'b0; vote_early <= 1'b0; vote_late <= 1'b0;
         end else begin
@@ -204,6 +205,7 @@ module serdesphy_cdr_picker (
                 sa <= 10'sd0; sb <= 10'sd0; win_e <= 5'd0;
                 lock_ok  <= !e_end[4] ? 1'b0 : (sa_end >= 0);     // >= 16 edges and 8g >= 7e
                 lock_bad <= (e_end < 5'd4) || (sb_end < 0);        // < 4 edges or 4g < 3e
+                lock_noisy <= (e_end >= 5'd4) && (sb_end < 0);     // edges present but badly placed
                 judge[0] <= 1'b1;
             end else begin
                 win_cnt <= win_cnt + 8'd1;
@@ -212,6 +214,10 @@ module serdesphy_cdr_picker (
             if (judge[1]) begin
                 if (lock_bad)     cdr_lock <= 1'b0;
                 else if (lock_ok) begin cdr_lock <= 1'b1; locked_once <= 1'b1; end
+                // data_ok holds through idle gaps (no edges is not evidence of a wrong phase), so a burst
+                // after a gap is received while CDR_LOCK re-acquires; noise or a wrong phase clears it
+                if (lock_noisy)   data_ok <= 1'b0;
+                else if (lock_ok) data_ok <= 1'b1;
             end
         end
     end
