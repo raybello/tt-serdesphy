@@ -964,35 +964,35 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pll_loop/pll_inlock.png) |
 
-**Extracted layout (PEX): PASS**: 15 specifications met, 0 failed (simulated 2026-12-11 09:53; blocks simulated from their R + C extraction: `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_loop.md](modules/pex/pll_loop.md).
+**Extracted layout (PEX): PASS**: 15 specifications met, 0 failed (simulated 2026-12-11 23:54; blocks simulated from their R + C extraction: `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_loop.md](modules/pex/pll_loop.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
 | lock time (±0.1 %) after reset, tt | 1.08 µs | 1.09 µs | +1.1 % | ≤ 10.00 | pass |
-| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +23.2 % | -100.0 … 100.0 | pass |
-| vctrl in lock, tt | 0.871 V | 0.839 V | -3.6 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, tt | 4.40 mV | 9.48 mV | +115.7 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, tt | 0.17 ps | 0.21 ps | +26.9 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, tt | -89 ps | -360 ps | -305.7 % |  |  |
-| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.58 µs | -23.8 % | ≤ 10.00 | pass |
-| frequency error in lock, ss | -1.0 ppm | -0.9 ppm | +8.4 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ss | 0.928 V | 0.822 V | -11.4 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ss | 6.26 mV | 13.34 mV | +113.1 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ss | 0.11 ps | 0.44 ps | +304.8 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ss | -146 ps | -628 ps | -331.0 % |  |  |
-| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.20 µs | -1.4 % | ≤ 10.00 | pass |
-| frequency error in lock, ff | -0.9 ppm | -0.9 ppm | +3.3 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ff | 0.906 V | 0.776 V | -14.4 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ff | 3.28 mV | 7.31 mV | +122.4 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ff | 0.14 ps | 0.17 ps | +28.1 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ff | -51 ps | -214 ps | -316.7 % |  |  |
+| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +22.7 % | -100.0 … 100.0 | pass |
+| vctrl in lock, tt | 0.871 V | 0.851 V | -2.2 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, tt | 4.40 mV | 9.35 mV | +112.6 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, tt | 0.17 ps | 0.19 ps | +15.6 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, tt | -89 ps | -328 ps | -269.7 % |  |  |
+| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.63 µs | -21.6 % | ≤ 10.00 | pass |
+| frequency error in lock, ss | -1.0 ppm | -0.8 ppm | +13.5 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ss | 0.928 V | 0.834 V | -10.2 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ss | 6.26 mV | 13.38 mV | +113.7 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ss | 0.11 ps | 0.40 ps | +271.2 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ss | -146 ps | -570 ps | -291.3 % |  |  |
+| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.21 µs | -1.1 % | ≤ 10.00 | pass |
+| frequency error in lock, ff | -0.9 ppm | -0.8 ppm | +16.4 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ff | 0.906 V | 0.784 V | -13.5 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ff | 3.28 mV | 6.85 mV | +108.6 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ff | 0.14 ps | 0.17 ps | +24.7 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ff | -51 ps | -190 ps | -270.0 % |  |  |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
 
-**Layout quality (pll, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 1.63 fF; worst differential ΔC 14 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 13.3 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `30c2b0b`)**: worst clock-to-high-Z coupling 1.63 fF; worst differential ΔC 14 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 13.3 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|

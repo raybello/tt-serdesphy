@@ -15,7 +15,8 @@
   "481e088+wt",
   "52f1e40+wt",
   "8a44dfa+wt",
-  "90cbfa9+wt"
+  "90cbfa9+wt",
+  "30c2b0b"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -33,7 +34,8 @@
   "481e088+wt",
   "52f1e40+wt",
   "8a44dfa+wt",
-  "90cbfa9+wt"
+  "90cbfa9+wt",
+  "30c2b0b"
  ],
  "data": {
   "eec5be2": {
@@ -1359,6 +1361,38 @@
     "worst extracted spec margin": 4.479251333260663,
     "headline degradation": 17.019020114418183,
     "supply current at lock (incl. iref) (extracted)": 286.562246000218
+   }
+  },
+  "30c2b0b": {
+   "pll": {
+    "area": 17546.754875000002,
+    "device-area utilisation": 23.008443890397707,
+    "wirelength met1\u2013met4 (half perimeter)": 11410.575,
+    "via1\u2013via3 cuts": 12777,
+    "weighted placement cost (HPWL)": 2694.405,
+    "critical-net HPWL sum": 512.705,
+    "worst critical-net C": 138.22936999999996,
+    "critical-net C, weighted sum": 1038.3484199999998,
+    "worst clock-to-high-Z coupling": 1.63275,
+    "worst differential \u0394C": 13.989723716534307,
+    "clock-to-victim proximity area": 6.51125,
+    "worst clock-net Elmore delay": 2.1199773923249308,
+    "worst gradient-induced mismatch": 0.5609999999999999,
+    "worst centroid offset": 28.726045672873244,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 8.837,
+    "groups with matched orientation": 9,
+    "worst pair asymmetry (mirror XOR)": 86.61059104473225,
+    "worst differential \u0394L": 13.340000000000003,
+    "m1 window density max": 44.22305000000001,
+    "m2 window density max": 41.470949999999995,
+    "m3 window density max": 54.803999999999995,
+    "m4 window density max": 25.588449999999995,
+    "worst latch-up distance": 6.75,
+    "worst antenna ratio / limit": 0.5660000000000001,
+    "min victim-net to clock-net distance": 0.25,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 33.11539999999992
    }
   }
  }

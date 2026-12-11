@@ -19,7 +19,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 |
 | [pll_pfd](layout/pll_pfd.md) | `d0d0d5c+wt` | 5.62 | – | 42 | – | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
-| [pll](layout/pll.md) | `90cbfa9+wt` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
+| [pll](layout/pll.md) | `30c2b0b` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
 | [rx_samplers](layout/rx_samplers.md) | `d0d0d5c+wt` | 2.36 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
@@ -27,33 +27,13 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `90cbfa9+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `30c2b0b` |
 |:--|:--|--:|--:|
-| pll_vco | area | 6726 | 3395 |
-| pll_vco | weighted placement cost (HPWL) | 2776 | 2334 |
-| pll_vco | worst critical-net C | 51.9 | 44.89 |
-| pll_vco | worst clock-to-high-Z coupling | 2.183 | 1.196 |
-| pll_vco | worst J / J_max | 0.05503 | 0.05449 |
-| pll_vco | worst J / J_max | 0.05503 | 0.05449 |
-| pll_vco | C spread n0..n4 | 20.7 | 18.42 |
-| pll_vco | worst extracted spec margin | 4.253 | 4.479 |
-| tx_cml | area | 7410 | 4106 |
-| tx_cml | weighted placement cost (HPWL) | 1794 | 1306 |
-| tx_cml | worst critical-net C | 60.5 | 87.23 |
-| tx_cml | worst clock-to-high-Z coupling | 4.356 | 0.5325 |
-| tx_cml | worst gradient-induced mismatch | 0.18 | 0.1485 |
-| tx_cml | worst J / J_max | 1.859 | 0.7213 |
-| tx_cml | worst J / J_max | 1.859 | 0.7213 |
-| tx_cml | worst centroid offset | 19.16 | 15.66 |
-| tx_cml | worst differential ΔC | 19.27 | 13.85 |
-| tx_cml | worst extracted spec margin | 18.55 | 14.45 |
 | pll | area | 2.489e+04 | 1.755e+04 |
 | pll | weighted placement cost (HPWL) | 3011 | 2694 |
 | pll | worst critical-net C | 142.8 | 138.2 |
 | pll | worst clock-to-high-Z coupling | 3.784 | 1.633 |
 | pll | worst differential ΔC | 92.73 | 13.99 |
-| tile | weighted placement cost (HPWL) | 1.234e+04 | 7060 |
-| tile | min victim–aggressor distance | 3.6 | 8 |
 
 ## What was tried
 

@@ -1,8 +1,8 @@
 {
  "block": "pll",
- "rev": "90cbfa9+wt",
- "run": "2026-12-11 15:46",
- "elapsed_s": 14.4,
+ "rev": "30c2b0b",
+ "run": "2026-12-11 23:55",
+ "elapsed_s": 18.0,
  "metrics": [
   {
    "name": "bounding box",
@@ -337,12 +337,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "15 of 15; docs/modules/pex/pll_loop.md, run 2026-12-11 09:53",
+   "note": "15 of 15; docs/modules/pex/pll_loop.md, run 2026-12-11 23:54",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 33.311910000000026,
+   "value": 33.11539999999992,
    "unit": "%",
    "lo": 10,
    "hi": null,
