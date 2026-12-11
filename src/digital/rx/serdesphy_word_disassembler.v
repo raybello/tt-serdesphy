@@ -77,6 +77,7 @@ module serdesphy_word_disassembler (
     // Output assignments
     assign rx_data_nibble = output_nibble;
     assign rx_valid = valid_reg;
-    assign rx_word_ready = (disassembly_state == STATE_WAIT_WORD);
+    // pop request only when a word is actually taken (never a read of an empty FIFO)
+    assign rx_word_ready = (disassembly_state == STATE_WAIT_WORD) && rx_word_valid;
 
 endmodule

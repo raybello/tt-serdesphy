@@ -210,12 +210,12 @@ module serdesphy_tx_top (
         if (!rst_n_24m) begin
             overflow_sticky  <= 1'b0;
             underflow_sticky <= 1'b0;
-        end else if (status_read_clear) begin
-            overflow_sticky  <= 1'b0;
-            underflow_sticky <= 1'b0;
         end else begin
-            if (tx_fifo_overflow_wire)  overflow_sticky  <= 1'b1;
-            if (tx_fifo_underflow_wire) underflow_sticky <= 1'b1;
+            // a new event wins over the clear-on-read of the same cycle
+            if (tx_fifo_overflow_wire)       overflow_sticky  <= 1'b1;
+            else if (status_read_clear)      overflow_sticky  <= 1'b0;
+            if (tx_fifo_underflow_wire)      underflow_sticky <= 1'b1;
+            else if (status_read_clear)      underflow_sticky <= 1'b0;
         end
     end
 

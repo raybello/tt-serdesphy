@@ -75,6 +75,7 @@ module serdesphy_rx_top (
     wire       rx_fifo_overflow_wire;
     wire       rx_fifo_underflow_wire;
     wire       rx_fifo_rd_valid;
+    wire       rx_fifo_rd_full;
 
     wire [3:0] word_disassembler_out;
     wire       word_disassembler_valid;
@@ -82,7 +83,7 @@ module serdesphy_rx_top (
 
     wire       prbs_error_wire;
     wire [7:0] prbs_error_count;
-    wire       prbs_checker_busy;
+    wire       prbs_synced;
 
     reg        overflow_sticky;
     reg        underflow_sticky;
@@ -112,6 +113,7 @@ module serdesphy_rx_top (
         .rd_valid        (rx_fifo_rd_valid),
         .rd_read_enable  (word_disassembler_ready),
         .full            (rx_fifo_full_wire),
+        .rd_full         (rx_fifo_rd_full),
         .empty           (rx_fifo_empty_wire),
         .overflow        (rx_fifo_overflow_wire),
         .underflow       (rx_fifo_underflow_wire)
@@ -130,6 +132,8 @@ module serdesphy_rx_top (
     serdesphy_prbs_checker u_prbs_checker (
         .clk             (clk_240m_rx),
         .rst_n           (rst_n_240m_rx),
+        .clk_24m         (clk_24m),
+        .rst_n_24m       (rst_n_24m),
         .enable          (rx_en && rx_prbs_chk_en),
         .reset_counter   (rx_align_rst),
         .reset_alignment (rx_align_rst),
@@ -138,7 +142,7 @@ module serdesphy_rx_top (
         .data_valid      (manchester_decoder_valid),
         .prbs_error      (prbs_error_wire),
         .error_count     (prbs_error_count),
-        .checker_busy    (prbs_checker_busy)
+        .synced          (prbs_synced)
     );
 
     // Stage 0: register CDR bit(s) and count
@@ -316,20 +320,23 @@ module serdesphy_rx_top (
             underflow_sticky        <= 1'b0;
             manchester_error_sticky <= 1'b0;
             serial_error_sticky     <= 1'b0;
-        end else if (status_read_clear) begin
-            overflow_sticky  <= 1'b0;
-            underflow_sticky <= 1'b0;
         end else begin
-            if (rx_fifo_overflow_wire)    overflow_sticky         <= 1'b1;
-            if (rx_fifo_underflow_wire)   underflow_sticky        <= 1'b1;
+            // a new event wins over the clear-on-read of the same cycle
+            if (rx_fifo_overflow_wire)       overflow_sticky  <= 1'b1;
+            else if (status_read_clear)      overflow_sticky  <= 1'b0;
+            if (rx_fifo_underflow_wire)      underflow_sticky <= 1'b1;
+            else if (status_read_clear)      underflow_sticky <= 1'b0;
             if (manchester_decoder_error) manchester_error_sticky <= 1'b1;
             if (rx_serial_error)          serial_error_sticky     <= 1'b1;
         end
     end
 
-    assign rx_data       = rx_data_sel ? prbs_error_count[3:0] : word_disassembler_out;
-    assign rx_valid      = rx_data_sel ? manchester_decoder_valid : word_disassembler_valid;
-    assign rx_fifo_full  = rx_fifo_full_wire;
+    // RX_DATA_SEL=1: RXD shows the PRBS error count (24 MHz domain), saturated at 0xF, and RX_VALID is
+    // high while the checker is enabled and seeded
+    assign rx_data       = rx_data_sel ? ((prbs_error_count[7:4] != 4'h0) ? 4'hF : prbs_error_count[3:0])
+                                       : word_disassembler_out;
+    assign rx_valid      = rx_data_sel ? prbs_synced : word_disassembler_valid;
+    assign rx_fifo_full  = rx_fifo_rd_full;
     assign rx_fifo_empty = rx_fifo_empty_wire;
     assign rx_overflow   = overflow_sticky;
     assign rx_underflow  = underflow_sticky;

@@ -7,7 +7,7 @@
 # below ~0.25 UI (120 chips at 2000 ppm, 40 at 5000 ppm).
 set -u
 cd "$(dirname "$0")/../.."
-SRC="src/analog/ana_rx/serdesphy_ana_cdr_samplers.v src/digital/rx/serdesphy_cdr_picker.v"
+SRC="src/analog/ana_rx/serdesphy_ana_cdr_samplers.v src/digital/rx/serdesphy_snap_retime.v src/digital/rx/serdesphy_cdr_picker.v"
 mkdir -p build/unit
 fail=0
 run() {   # name, defines

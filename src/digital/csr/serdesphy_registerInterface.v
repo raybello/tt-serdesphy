@@ -27,16 +27,16 @@ module serdesphy_registerInterface (
     output reg  [7:0]  reg_write_addr
 );
     always @(*) begin
-        case (addr[3:0])
-            4'h0: dataOut = reg_phy_enable;
-            4'h1: dataOut = reg_tx_config;
-            4'h2: dataOut = reg_rx_config;
-            4'h3: dataOut = reg_data_select;
-            4'h4: dataOut = reg_pll_config;
-            4'h5: dataOut = reg_cdr_config;
-            4'h6: dataOut = reg_status;
-            4'h7: dataOut = reg_debug_enable;
-            4'h8: dataOut = reg_ana_config;
+        case (addr[4:0])                     // addr[4]: out of range (>= 0x10), reads 0
+            5'h00: dataOut = reg_phy_enable;
+            5'h01: dataOut = reg_tx_config;
+            5'h02: dataOut = reg_rx_config;
+            5'h03: dataOut = reg_data_select;
+            5'h04: dataOut = reg_pll_config;
+            5'h05: dataOut = reg_cdr_config;
+            5'h06: dataOut = reg_status;
+            5'h07: dataOut = reg_debug_enable;
+            5'h08: dataOut = reg_ana_config;
             default: dataOut = 8'h00;
         endcase
     end
@@ -55,18 +55,19 @@ module serdesphy_registerInterface (
             reg_write_addr   <= 8'h00;
         end else begin
             reg_write_strobe <= 1'b0;
+            reg_rx_config[3] <= 1'b0;            // RX_ALIGN_RST: self-clearing (a one-cycle pulse per write of 1)
             if (writeEn) begin
                 reg_write_strobe <= 1'b1;
                 reg_write_addr   <= addr;
-                case (addr[3:0])
-                    4'h0: reg_phy_enable   <= {6'h00, dataIn[1:0]};
-                    4'h1: reg_tx_config    <= {4'h0,  dataIn[3:0]};
-                    4'h2: reg_rx_config    <= {4'h0,  dataIn[3:0]};
-                    4'h3: reg_data_select  <= {6'h00, dataIn[1:0]};
-                    4'h4: reg_pll_config   <= dataIn;
-                    4'h5: reg_cdr_config   <= {3'h0,  dataIn[4:0]};
-                    4'h7: reg_debug_enable <= {5'h00, dataIn[2:0]};
-                    4'h8: reg_ana_config   <= {1'b0,  dataIn[6:0]};
+                case (addr[4:0])
+                    5'h00: reg_phy_enable   <= {6'h00, dataIn[1:0]};
+                    5'h01: reg_tx_config    <= {4'h0,  dataIn[3:0]};
+                    5'h02: reg_rx_config    <= {4'h0,  dataIn[3:0]};
+                    5'h03: reg_data_select  <= {6'h00, dataIn[1:0]};
+                    5'h04: reg_pll_config   <= dataIn;
+                    5'h05: reg_cdr_config   <= {3'h0,  dataIn[4:0]};
+                    5'h07: reg_debug_enable <= {5'h00, dataIn[2:0]};
+                    5'h08: reg_ana_config   <= {1'b0,  dataIn[6:0]};
                     default: ;
                 endcase
             end

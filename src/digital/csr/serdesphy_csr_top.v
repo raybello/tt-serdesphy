@@ -101,7 +101,7 @@ module serdesphy_csr_top (
     // STATUS register address (0x06), regardless of ACK/NAK on that byte -
     // "reading" is defined as the byte having been shifted out, matching
     // real-hardware clear-on-read semantics.
-    assign status_read_pulse = reg_read_strobe && (reg_read_addr[2:0] == 3'h6);
+    assign status_read_pulse = reg_read_strobe && (reg_read_addr == 8'h06);
 
     //========================================
     // Status Register Building (0x06 - Read Only)

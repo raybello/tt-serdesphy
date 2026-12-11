@@ -103,6 +103,8 @@ package serdesphy_pkg;
   `include "tests/test_mode_test.sv"
   `include "tests/prbs_generator_test.sv"
   `include "tests/prbs_checker_test.sv"
+  `include "tests/status_sticky_test.sv"
+  `include "tests/pll_clock_loss_test.sv"
 `endif
 
 endpackage : serdesphy_pkg

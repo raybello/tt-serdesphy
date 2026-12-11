@@ -11,7 +11,8 @@
 
 module serdesphy_serialInterface (
     input  wire       clk,
-    input  wire       rst,
+    input  wire       rst,       // por reset | START: returns the FSM to idle
+    input  wire       rstPor,    // por reset only: the register pointer survives a (repeated) START
     input  wire [7:0] dataIn,
     output wire [7:0] dataOut,
     output wire [7:0] regAddr,
@@ -42,12 +43,15 @@ module serdesphy_serialInterface (
     reg [1:0] rx_phase;
     reg [2:0] bit_cnt;
     reg [7:0] shreg;
-    reg [3:0] addr_reg;
+    reg [4:0] addr_reg;      // [4]: out of range (register address >= 0x10, or auto-increment past 0x0F)
+    reg [4:0] rd_addr_q;     // address of the byte just loaded for a read (the clear-on-read qualifier)
     reg       scl_prev;
     reg       clr_ss;
 
     wire scl_rise =  scl && !scl_prev;
     wire scl_fall = !scl &&  scl_prev;
+    // auto-increment: 0x0F -> out of range (sticky until the next register-address byte)
+    wire [4:0] addr_inc = addr_reg[4] ? addr_reg : (addr_reg[3:0] == 4'hF) ? 5'h10 : addr_reg + 5'd1;
     wire saw_start = (startStopDetState == `START_DET);
     wire saw_stop  = (startStopDetState == `STOP_DET);
 
@@ -59,6 +63,10 @@ module serdesphy_serialInterface (
         readEn   <= 1'b0;
         clr_ss   <= 1'b0;
 
+        if (rstPor) begin
+            addr_reg  <= 5'h00;
+            rd_addr_q <= 5'h00;
+        end
         if (rst) begin
             state    <= S_IDLE;
             rx_phase <= PH_DEV_ADDR;
@@ -99,7 +107,7 @@ module serdesphy_serialInterface (
                                     end
                                 end
                                 PH_REG_ADDR: begin
-                                    addr_reg <= shreg[3:0];
+                                    addr_reg <= {|shreg[7:4], shreg[3:0]};
                                     sdaOut   <= `I2C_ACK;
                                     state    <= S_RX_ACK;
                                 end
@@ -120,12 +128,13 @@ module serdesphy_serialInterface (
                     if (scl_fall) begin
                         if (rx_phase == PH_DEV_ADDR && shreg[0] == 1'b1) begin
                             // Read transaction: load first byte and assert readEn
-                            shreg    <= {dataIn[6:0], 1'b0};
-                            sdaOut   <= dataIn[7];
-                            readEn   <= 1'b1;
-                            addr_reg <= addr_reg + 4'd1;
-                            bit_cnt  <= 3'd0;
-                            state    <= S_TX_BYTE;
+                            shreg     <= {dataIn[6:0], 1'b0};
+                            sdaOut    <= dataIn[7];
+                            readEn    <= 1'b1;
+                            rd_addr_q <= addr_reg;
+                            addr_reg  <= addr_inc;
+                            bit_cnt   <= 3'd0;
+                            state     <= S_TX_BYTE;
                         end else begin
                             sdaOut <= 1'b1;
                             state  <= S_RX_BYTE;
@@ -134,7 +143,7 @@ module serdesphy_serialInterface (
                             else if (rx_phase == PH_REG_ADDR)
                                 rx_phase <= PH_WR_DATA;
                             else if (rx_phase == PH_WR_DATA)
-                                addr_reg <= addr_reg + 4'd1;
+                                addr_reg <= addr_inc;
                         end
                     end
                 end
@@ -159,12 +168,13 @@ module serdesphy_serialInterface (
                             state <= S_IGNORE;
                     end else if (scl_fall) begin
                         // Host ACKed: load next byte
-                        shreg    <= {dataIn[6:0], 1'b0};
-                        sdaOut   <= dataIn[7];
-                        readEn   <= 1'b1;
-                        addr_reg <= addr_reg + 4'd1;
-                        bit_cnt  <= 3'd0;
-                        state    <= S_TX_BYTE;
+                        shreg     <= {dataIn[6:0], 1'b0};
+                        sdaOut    <= dataIn[7];
+                        readEn    <= 1'b1;
+                        rd_addr_q <= addr_reg;
+                        addr_reg  <= addr_inc;
+                        bit_cnt   <= 3'd0;
+                        state     <= S_TX_BYTE;
                     end
                 end
 
@@ -176,8 +186,8 @@ module serdesphy_serialInterface (
     end
 
     assign dataOut           = shreg;
-    assign regAddr           = {4'h0, addr_reg};
-    assign readAddr          = {4'h0, addr_reg};
+    assign regAddr           = {3'h0, addr_reg};
+    assign readAddr          = {3'h0, rd_addr_q};   // valid with readEn: the address that byte was read from
     assign clearStartStopDet = clr_ss;
 
 endmodule

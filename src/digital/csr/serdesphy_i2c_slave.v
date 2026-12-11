@@ -121,6 +121,7 @@ module serdesphy_i2c_slave (
     serdesphy_serialInterface u_serialInterface (
         .clk               (clk),
         .rst               (rstSyncToClk | startEdgeDet),
+        .rstPor            (rstSyncToClk),
         .dataIn            (dataFromRegIF),
         .dataOut           (dataToRegIF),
         .writeEn           (writeEn),

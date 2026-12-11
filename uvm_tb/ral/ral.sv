@@ -84,7 +84,7 @@ class rx_config_reg extends uvm_reg;
     rx_en.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
     rx_fifo_en.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
     rx_prbs_chk_en.configure(this, 1, 2, "RW", 0, 1'b0, 1, 1, 0);
-    rx_align_rst.configure(this, 1, 3, "RW", 0, 1'b0, 1, 1, 0);
+    rx_align_rst.configure(this, 1, 3, "RW", 1, 1'b0, 1, 1, 0);   // volatile: self-clearing pulse
     rsvd.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
   endfunction
 endclass : rx_config_reg

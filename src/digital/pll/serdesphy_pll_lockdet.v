@@ -60,15 +60,23 @@ module serdesphy_pll_lockdet (
     reg [2:0] dt_sync;
     reg       first;                       // the first window after enable is partial: skip it
     reg [1:0] good, bad;
-    wire in_win = !slow && !fast;
+    reg [1:0] miss;                        // reference windows ended since the 240 MHz side last answered
+    wire in_win  = !slow && !fast;
+    wire win_end = enable && (ref_cnt == FREQ_WINDOW - 1);
+    wire answer  = dt_sync[2] != dt_sync[1];
     always @(posedge clk_ref_24m or negedge rst_n)
         if (!rst_n) begin
-            dt_sync <= 3'd0; first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0;
+            dt_sync <= 3'd0; first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
         end else begin
             dt_sync <= {dt_sync[1:0], done_tog};
             if (!enable) begin
-                first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0;
-            end else if (dt_sync[2] != dt_sync[1]) begin
+                first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
+            end else if (miss == 2'd2) begin
+                // watchdog: a whole window passed without the 240 MHz side answering (its clock stopped
+                // or is far too slow): unlock, and treat the next answer's window as partial
+                first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
+            end else if (answer) begin
+                miss <= win_end ? 2'd1 : 2'd0;
                 if (first)
                     first <= 1'b0;
                 else if (in_win) begin
@@ -80,6 +88,8 @@ module serdesphy_pll_lockdet (
                     if (bad < LOCK_WINDOWS) bad <= bad + 2'd1;
                     if (bad >= LOCK_WINDOWS - 1) pll_lock <= 1'b0;
                 end
+            end else if (win_end) begin
+                miss <= miss + 2'd1;
             end
         end
 endmodule

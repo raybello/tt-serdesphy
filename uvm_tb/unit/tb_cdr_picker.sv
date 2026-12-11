@@ -28,7 +28,9 @@ module tb_cdr_picker;
   wire [3:0] pick;
   wire ve, vl;
 
-  serdesphy_ana_cdr_samplers u_s (.clk(clk), .rst_n(rst_n), .enable(1'b1), .data(data), .snap(snap));
+  wire [9:0] sraw;
+  serdesphy_ana_cdr_samplers u_s (.clk(clk), .data(data), .s(sraw));
+  serdesphy_snap_retime u_r (.clk(clk), .rst_n(rst_n), .s(sraw), .snap(snap));
   serdesphy_cdr_picker u_p (.clk(clk), .rst_n(rst_n), .cdr_rst(1'b0), .enable(1'b1), .cdr_gain(3'd4),
                             .cdr_fast_lock(1'b0), .snap(snap), .nbits(nbits), .bit0(bit0), .bit1(bit1),
                             .cdr_lock(lock), .step_toggle(step), .pick(pick), .vote_early(ve), .vote_late(vl));

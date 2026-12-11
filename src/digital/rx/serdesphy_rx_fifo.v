@@ -20,10 +20,11 @@ module serdesphy_rx_fifo #(
     output wire       rd_valid,
     input  wire       rd_read_enable,
 
-    output wire       full,
-    output wire       empty,
-    output wire       overflow,
-    output wire       underflow
+    output wire       full,       // write domain
+    output wire       rd_full,    // read domain (conservative: from the synchronised write pointer)
+    output wire       empty,      // read domain
+    output wire       overflow,   // read domain: one-cycle pulse per refused write (synchronised)
+    output wire       underflow   // read domain: one-cycle pulse per read of an empty FIFO
 );
     reg [ADDR_WIDTH:0] wr_ptr_binary, wr_ptr_gray;
     reg [ADDR_WIDTH:0] rd_ptr_binary, rd_ptr_gray;
@@ -31,7 +32,9 @@ module serdesphy_rx_fifo #(
     reg [ADDR_WIDTH:0] rd_ptr_gray_sync1, rd_ptr_gray_sync2;
     reg [7:0]          fifo_mem [0:FIFO_DEPTH-1];
     reg                full_flag, empty_flag;
-    reg                overflow_flag, underflow_flag;
+    reg                ovf_tog;               // write domain: toggles on every refused write
+    reg  [2:0]         ovf_sync;              // read domain: 2-FF synchroniser + edge detect
+    reg                underflow_ev;
 
     wire wr_fire = wr_enable && wr_valid && !full_flag;
     wire rd_fire = rd_enable && rd_read_enable && !empty_flag;
@@ -51,7 +54,7 @@ module serdesphy_rx_fifo #(
             rd_ptr_gray_sync1 <= {(ADDR_WIDTH+1){1'b0}};
             rd_ptr_gray_sync2 <= {(ADDR_WIDTH+1){1'b0}};
             full_flag         <= 1'b0;
-            overflow_flag     <= 1'b0;
+            ovf_tog           <= 1'b0;
         end else begin
             rd_ptr_gray_sync1 <= rd_ptr_gray;
             rd_ptr_gray_sync2 <= rd_ptr_gray_sync1;
@@ -61,8 +64,8 @@ module serdesphy_rx_fifo #(
             end
             full_flag <= (wr_gray_cmp == {~rd_ptr_gray_sync2[ADDR_WIDTH:ADDR_WIDTH-1],
                                            rd_ptr_gray_sync2[ADDR_WIDTH-2:0]});
-            if (wr_valid && full_flag)
-                overflow_flag <= 1'b1;
+            if (wr_enable && wr_valid && full_flag)
+                ovf_tog <= ~ovf_tog;
         end
     end
 
@@ -78,7 +81,8 @@ module serdesphy_rx_fifo #(
             wr_ptr_gray_sync1 <= {(ADDR_WIDTH+1){1'b0}};
             wr_ptr_gray_sync2 <= {(ADDR_WIDTH+1){1'b0}};
             empty_flag        <= 1'b1;
-            underflow_flag    <= 1'b0;
+            ovf_sync          <= 3'b000;
+            underflow_ev      <= 1'b0;
         end else begin
             wr_ptr_gray_sync1 <= wr_ptr_gray;
             wr_ptr_gray_sync2 <= wr_ptr_gray_sync1;
@@ -86,17 +90,19 @@ module serdesphy_rx_fifo #(
                 rd_ptr_binary <= rd_bin_next;
                 rd_ptr_gray   <= rd_gray_next;
             end
-            empty_flag <= (rd_gray_cmp == wr_ptr_gray_sync2);
-            if (rd_read_enable && empty_flag)
-                underflow_flag <= 1'b1;
+            empty_flag   <= (rd_gray_cmp == wr_ptr_gray_sync2);
+            ovf_sync     <= {ovf_sync[1:0], ovf_tog};
+            underflow_ev <= rd_enable && rd_read_enable && empty_flag;
         end
     end
 
     assign rd_data   = fifo_mem[rd_ptr_binary[ADDR_WIDTH-1:0]];
     assign rd_valid  = rd_enable && !empty_flag;
     assign full      = full_flag;
+    assign rd_full   = (rd_ptr_gray == {~wr_ptr_gray_sync2[ADDR_WIDTH:ADDR_WIDTH-1],
+                                         wr_ptr_gray_sync2[ADDR_WIDTH-2:0]});
     assign empty     = empty_flag;
-    assign overflow  = overflow_flag;
-    assign underflow = underflow_flag;
+    assign overflow  = ovf_sync[2] ^ ovf_sync[1];
+    assign underflow = underflow_ev;
 
 endmodule
