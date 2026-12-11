@@ -14,3 +14,6 @@
 1,fifo_stream_test,-s 1,fifo_stream_test
 1,fifo_stream_test,-s 3 -o +GAP_US=3,fifo_stream_bursty
 1,fifo_stream_test,-s 4 -o +SPECIAL=1,fifo_stream_special
+1,pll_autotrim_freq_test,-s 1 -o +VCO_TRIM_STEP_MHZ=8.5,pll_autotrim_freq_test
+1,pll_autotrim_freq_test,-s 1 -o +VCO_TRIM_STEP_MHZ=8.5 -o +VCO_OFFSET_MHZ=-60,pll_autotrim_slow_corner
+1,pll_autotrim_freq_test,-s 1 -o +VCO_TRIM_STEP_MHZ=8.5 -o +VCO_OFFSET_MHZ=60,pll_autotrim_fast_corner

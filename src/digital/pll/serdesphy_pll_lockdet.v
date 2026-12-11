@@ -1,8 +1,4 @@
 /*
- * STUDY COPY (analog/build/dsyn_study): the window is judged in the 240 MHz domain at the window boundary
- * (two flags, slow / fast, instead of the 10-bit count held for the reference domain and subtracted there).
- * Same lock decisions.
- *
  * SerDes PHY PLL lock detector (synthesizable; part of the digital macro)
  *
  * A frequency window on the PLL output, the metric the behavioral PLL model used: the 240 MHz edges are
@@ -10,9 +6,14 @@
  * row locks, 2 bad windows in a row unlock.
  *
  * Clock crossing: the reference domain toggles window_tog every 32 cycles; the 240 MHz domain
- * synchronises it, and on each toggle stores the count of the window just ended (hold) and toggles
- * done_tog. The reference domain synchronises done_tog and reads hold, which then has been stable for a
- * whole window.
+ * synchronises it, and on each toggle judges the window just ended (slow: count < 314, fast: count > 326)
+ * and toggles done_tog. The reference domain synchronises done_tog and reads slow / fast, which then have
+ * been stable for a whole window.
+ *
+ * freq_slow / freq_fast (reference domain) hold the verdict of the last judged window for the VCO_TRIM
+ * calibration (serdesphy_pll_ctrl), which on silicon has no loop-filter window comparator and steers the
+ * trim search from these alone. The watchdog (no answer from the 240 MHz side for a whole window: clock
+ * stopped or far too slow) reports slow; both clear while the detector is disabled.
  */
 `default_nettype none
 
@@ -21,7 +22,9 @@ module serdesphy_pll_lockdet (
     input  wire clk_240m,
     input  wire rst_n,
     input  wire enable,          // PLL enabled and not bypassed
-    output reg  pll_lock
+    output reg  pll_lock,
+    output reg  freq_slow,       // last judged window: VCO below 240 MHz - 1.875 % (or not running)
+    output reg  freq_fast        // last judged window: VCO above 240 MHz + 1.875 %
 );
     localparam integer FREQ_WINDOW         = 32;
     localparam integer FREQ_EXPECTED       = 320;
@@ -69,16 +72,23 @@ module serdesphy_pll_lockdet (
     always @(posedge clk_ref_24m or negedge rst_n)
         if (!rst_n) begin
             dt_sync <= 3'd0; first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
+            freq_slow <= 1'b0; freq_fast <= 1'b0;
         end else begin
             dt_sync <= {dt_sync[1:0], done_tog};
             if (!enable) begin
                 first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
+                freq_slow <= 1'b0; freq_fast <= 1'b0;
             end else if (miss == 2'd2) begin
                 // watchdog: a whole window passed without the 240 MHz side answering (its clock stopped
-                // or is far too slow): unlock, and treat the next answer's window as partial
+                // or is far too slow): unlock, report slow, and treat the next answer's window as partial
                 first <= 1'b1; good <= 2'd0; bad <= 2'd0; pll_lock <= 1'b0; miss <= 2'd0;
+                freq_slow <= 1'b1; freq_fast <= 1'b0;
             end else if (answer) begin
                 miss <= win_end ? 2'd1 : 2'd0;
+                if (!first) begin
+                    freq_slow <= slow;
+                    freq_fast <= fast;
+                end
                 if (first)
                     first <= 1'b0;
                 else if (in_win) begin

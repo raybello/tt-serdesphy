@@ -169,6 +169,7 @@ module serdesphy_top (
 	
 	// Analog interface signals (simplified models)
 	wire pll_lock_raw;
+	wire pll_freq_slow, pll_freq_fast;  // lock detector's last window: slow / fast (VCO_TRIM calibration)
 	wire pll_vco_ok;
 	wire pll_cp_ok;
 	wire [7:0] pll_vco_control;
@@ -347,6 +348,8 @@ module serdesphy_top (
 
 		// Analog PLL raw status (for PLL lock qualification)
 		.pll_lock_raw       (pll_lock_raw),
+		.pll_freq_slow      (pll_freq_slow),
+		.pll_freq_fast      (pll_freq_fast),
 		.pll_vco_ok         (pll_vco_ok),
 		.pll_cp_ok          (pll_cp_ok),
 		.pll_vco_control    (pll_vco_control),
@@ -415,12 +418,14 @@ module serdesphy_top (
 		.clk_240m    (ana_clk_240m_tx),
 		.rst_n       (rst_n),
 		.enable      (pll_enable && analog_iso_n && analog_reset_n && !pll_bypass_en),
-		.pll_lock    (pll_lock_raw)
+		.pll_lock    (pll_lock_raw),
+		.freq_slow   (pll_freq_slow),
+		.freq_fast   (pll_freq_fast)
 	);
 	assign pll_vco_ok = pll_lock_raw;
 	assign pll_cp_ok  = pll_enable && analog_iso_n && analog_reset_n;
 	// no ADC on the loop filter: a window comparator's high / low flags (tied low on silicon: the
-	// calibration then keeps the VCO_TRIM it starts from)
+	// calibration then steers VCO_TRIM from the lock detector's slow / fast flags alone)
 	assign pll_vco_control = ana_vctrl_hi ? 8'd255 : ana_vctrl_lo ? 8'd0 : 8'd128;
 
 	// PLL controls (analog/xschem/pll.sch): enable, divider / PFD reset, CP current (thermometer),

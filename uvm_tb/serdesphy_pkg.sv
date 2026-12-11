@@ -95,6 +95,7 @@ package serdesphy_pkg;
   `include "tests/tx_fifo_test.sv"
   `include "tests/pll_lock_test.sv"
   `include "tests/pll_calibration_test.sv"
+  `include "tests/pll_autotrim_freq_test.sv"
   `include "tests/corner_case_test.sv"
   `include "tests/fifo_loopback_test.sv"
   `include "tests/cdr_freq_offset_test.sv"

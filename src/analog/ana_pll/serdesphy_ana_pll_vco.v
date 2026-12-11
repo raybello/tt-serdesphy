@@ -7,8 +7,11 @@
  *   - vco_control: 8-bit fine control from the loop filter (0-255, nominal 128)
  *   - vco_trim:    4-bit coarse control (0-15, nominal 8)
  *   - Fine step:   312.5 kHz per vco_control step (+/-40 MHz total)
- *   - Coarse step: 5 MHz per vco_trim step (+/-40 MHz total)
- *   - Nominal:     240 MHz at vco_control=128, vco_trim=8
+ *   - Coarse step: 5 MHz per vco_trim step (+/-40 MHz total); +VCO_TRIM_STEP_MHZ=<real> overrides it
+ *                  (the transistor-level VCO steps 7.5-9.5 MHz: then the fine range no longer reaches
+ *                  240 MHz from the end codes, as on silicon)
+ *   - Nominal:     240 MHz at vco_control=128, vco_trim=8; +VCO_OFFSET_MHZ=<real> shifts every code
+ *                  (a process corner: the calibration then has to find another code)
  *   - Range:       ~160 MHz to ~315 MHz (trim 0/control 0 .. trim 15/control 255)
  *
  * The oscillator is a continuous phase accumulator: the current control word is
@@ -30,6 +33,15 @@ module serdesphy_ana_pll_vco (
 
 `ifndef SYNTHESIS
     real half_period_ns;
+    real trim_step_mhz = 5.0;
+    real offset_mhz    = 0.0;
+
+    initial begin
+        if ($value$plusargs("VCO_TRIM_STEP_MHZ=%f", trim_step_mhz))
+            $display("serdesphy_ana_pll_vco: VCO_TRIM step %0.2f MHz", trim_step_mhz);
+        if ($value$plusargs("VCO_OFFSET_MHZ=%f", offset_mhz))
+            $display("serdesphy_ana_pll_vco: frequency offset %0.2f MHz", offset_mhz);
+    end
 
     function real calc_frequency_mhz;
         input [7:0] ctrl;
@@ -39,8 +51,8 @@ module serdesphy_ana_pll_vco (
         begin
             ctrl_int = ctrl;
             trim_int = trim;
-            calc_frequency_mhz = 240.0
-                               + (trim_int - 8) * 5.0
+            calc_frequency_mhz = 240.0 + offset_mhz
+                               + (trim_int - 8) * trim_step_mhz
                                + (ctrl_int - 128) * 0.3125;
         end
     endfunction

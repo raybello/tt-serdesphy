@@ -122,6 +122,8 @@ descrambling etc.
     // qualification - independent of TX/RX enable state (see
     // docs/implementation/01-spec-vs-implementation.md Finding 2.1)
     input       pll_lock_raw,       // Raw PLL lock from analog
+    input       pll_freq_slow,      // Lock detector: last window slow (VCO_TRIM calibration)
+    input       pll_freq_fast,      // Lock detector: last window fast (VCO_TRIM calibration)
     input       pll_vco_ok,         // VCO operating range indicator
     input       pll_cp_ok,          // Charge pump OK indicator
     input [7:0] pll_vco_control,    // Loop filter output for calibration
@@ -243,6 +245,8 @@ descrambling etc.
 		.cal_enable      (vco_autotrim),   // ANA_CONFIG.VCO_AUTOTRIM (default on)
 		.loop_filter_out (pll_vco_control),
 		.pll_lock_raw    (pll_lock_raw),
+		.pll_freq_slow   (pll_freq_slow),
+		.pll_freq_fast   (pll_freq_fast),
 		.pll_vco_ok      (pll_vco_ok),
 		.pll_cp_ok       (pll_cp_ok),
 		.pll_lock        (pll_lock),

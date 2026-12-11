@@ -1,6 +1,27 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_pll_ctrl with sized counters and 4-bit SAR calibration.
- * Category (c): improves calibration (replaces 5-bit search_min/search_max binary search with 4-bit SAR,
- * removes 10 flops + 5-bit adder/comparators; same lock qualification and settle timing).
+/*
+ * SerDes PHY PLL controller (24 MHz reference domain): PLL_LOCK qualification and VCO_TRIM calibration.
+ *
+ * PLL_LOCK: the raw lock (serdesphy_pll_lockdet), VCO / charge-pump OK and, with auto-trim on, a finished
+ * calibration must hold for 5 reference cycles to set it; once set it survives 240 unhealthy cycles.
+ *
+ * VCO_TRIM calibration (ANA_CONFIG.VCO_AUTOTRIM): each trial code is applied, the loop gets CAL_SETTLE
+ * cycles (8 us) to settle, then CAL_CHECK cycles (2.7 us) in which "success" (raw lock and the loop-filter
+ * control inside its window) ends the calibration on that code. The trials:
+ *   1. the start code (PLL_CONFIG.VCO_TRIM), so a per-corner code set by software is kept when it locks;
+ *   2. otherwise a 4-bit SAR over the whole range, MSB first, from 4'b1000: a trial that does not succeed
+ *      decides its bit - VCO too fast (control below its window, or the lock detector's last window fast)
+ *      clears it; too slow (control above its window, or the last window slow / no PLL clock) or no
+ *      information keeps it - and the next lower bit is set for the next trial;
+ *   3. after the LSB decision, the final code is settled and checked once more.
+ * The calibration then finishes (cal_done) on the last code whether or not it locked; without lock
+ * PLL_LOCK stays low. Worst case: 6 trials x (CAL_SETTLE + CAL_CHECK) ~ 65 us.
+ *
+ * On silicon there is no loop-filter window comparator (vctrl_hi / vctrl_lo tied low, so the control
+ * always reads in-window): the frequency flags alone steer the search, which converges because the VCO
+ * frequency is monotonic in VCO_TRIM.
+ *
+ * A falling pll_cp_ok (PLL reset / disable), PHY_EN low or VCO_AUTOTRIM low restarts the calibration.
+ * With VCO_AUTOTRIM low the CSR code drives the VCO directly.
  */
 `default_nettype none
 `timescale 1ns / 1ps
@@ -16,6 +37,8 @@ module serdesphy_pll_ctrl (
     input  wire [7:0] loop_filter_out,
 
     input  wire       pll_lock_raw,
+    input  wire       pll_freq_slow,     // lock detector: last window slow (or no PLL clock)
+    input  wire       pll_freq_fast,     // lock detector: last window fast
     input  wire       pll_vco_ok,
     input  wire       pll_cp_ok,
 
@@ -106,7 +129,7 @@ module serdesphy_pll_ctrl (
     assign pll_error  = 1'b0;
     assign pll_status = {4'b0000, pll_cp_ok, pll_vco_ok, pll_lock_raw, phy_en};
 
-    // Closed-loop VCO trim calibration: 4-bit SAR (no search_min/search_max bounds)
+    // Closed-loop VCO trim calibration: the start code, then a 4-bit SAR over the whole range
     localparam [1:0]
         CAL_IDLE   = 2'b00,
         CAL_SETTLE = 2'b01,
@@ -121,10 +144,13 @@ module serdesphy_pll_ctrl (
     wire ctrl_too_high = (loop_filter_out > CTRL_HI);
     wire ctrl_too_low  = (loop_filter_out < CTRL_LO);
     wire ctrl_in_win   = !ctrl_too_high && !ctrl_too_low;
+    wire cal_success   = pll_lock_raw && ctrl_in_win;
+    wire vco_too_fast  = ctrl_too_low || pll_freq_fast;   // otherwise slow (or no information): keep the bit
 
     reg [1:0] cal_state;
     reg [3:0] vco_trim_cal;
-    reg [3:0] sar_mask;      // one-hot step: 4'b1000 -> 0100 -> 0010 -> 0001 -> 0000
+    reg       cal_start;     // the trial is the start code
+    reg [3:0] sar_mask;      // one-hot bit under test: 1000 -> 0100 -> 0010 -> 0001; 0000: final check
     reg [7:0] cal_timer;
     reg       pll_cp_ok_prev;
 
@@ -132,7 +158,8 @@ module serdesphy_pll_ctrl (
         if (!rst_n) begin
             cal_state      <= CAL_IDLE;
             vco_trim_cal   <= 4'h8;
-            sar_mask       <= 4'b0100;
+            cal_start      <= 1'b1;
+            sar_mask       <= 4'b1000;
             cal_timer      <= 8'd0;
             cal_done_reg   <= 1'b0;
             pll_cp_ok_prev <= 1'b0;
@@ -146,7 +173,8 @@ module serdesphy_pll_ctrl (
                     CAL_IDLE: begin
                         if (cal_enable && phy_en && !cal_done_reg && pll_cp_ok) begin
                             vco_trim_cal <= csr_vco_trim;
-                            sar_mask     <= 4'b0100;
+                            cal_start    <= 1'b1;
+                            sar_mask     <= 4'b1000;
                             cal_timer    <= 8'd0;
                             cal_state    <= CAL_SETTLE;
                         end
@@ -160,23 +188,28 @@ module serdesphy_pll_ctrl (
                         end
                     end
                     CAL_CHECK: begin
-                        if (ctrl_in_win && pll_lock_raw) begin
+                        if (cal_success) begin
                             cal_done_reg <= 1'b1;
                             cal_state    <= CAL_DONE;
                         end else if (cal_timer < CAL_CHECK_CYCLES) begin
                             cal_timer <= cal_timer + 8'd1;
                         end else begin
                             cal_timer <= 8'd0;
-                            if (sar_mask == 4'd0) begin
+                            if (cal_start) begin
+                                // the start code did not lock: SAR from the MSB
+                                cal_start    <= 1'b0;
+                                vco_trim_cal <= 4'b1000;
+                                cal_state    <= CAL_SETTLE;
+                            end else if (sar_mask == 4'd0) begin
+                                // the final code did not lock either: finish (PLL_LOCK stays low)
                                 cal_done_reg <= 1'b1;
                                 cal_state    <= CAL_DONE;
                             end else begin
-                                if (ctrl_too_high)
-                                    vco_trim_cal <= (vco_trim_cal + sar_mask > 5'd15) ? 4'hF : (vco_trim_cal + sar_mask);
-                                else if (ctrl_too_low)
-                                    vco_trim_cal <= (vco_trim_cal < sar_mask) ? 4'h0 : (vco_trim_cal - sar_mask);
-                                sar_mask  <= {1'b0, sar_mask[3:1]};
-                                cal_state <= CAL_SETTLE;
+                                // decide the bit under test, then try the next lower one
+                                vco_trim_cal <= (vco_too_fast ? (vco_trim_cal & ~sar_mask) : vco_trim_cal) |
+                                                {1'b0, sar_mask[3:1]};
+                                sar_mask     <= {1'b0, sar_mask[3:1]};
+                                cal_state    <= CAL_SETTLE;
                             end
                         end
                     end
