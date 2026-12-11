@@ -42,8 +42,10 @@ module serdesphy_pll_lockdet (
     reg [9:0]  cnt;
     reg        slow, fast;           // the window just ended: count < 314 / > 326
     reg        done_tog;
-    always @(posedge clk_240m or negedge rst_n)
-        if (!rst_n) begin
+    wire       rst_n_240;            // rst_n released synchronously to clk_240m
+    serdesphy_rst_sync u_rs (.clk(clk_240m), .arst_n(rst_n), .rst_n(rst_n_240));
+    always @(posedge clk_240m or negedge rst_n_240)
+        if (!rst_n_240) begin
             wt_sync <= 3'd0; cnt <= 10'd0; slow <= 1'b1; fast <= 1'b0; done_tog <= 1'b0;
         end else begin
             wt_sync <= {wt_sync[1:0], window_tog};

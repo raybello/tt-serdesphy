@@ -11,6 +11,7 @@ module serdesphy_manchester_encoder (
     input  wire        data_valid,
     output wire [15:0] manchester_data,
     output wire        manchester_valid,
+    output reg         manchester_tog,    // flips once per new word (CDC handshake to the 240 MHz serializer)
     input  wire        serializer_ready
 );
     reg [7:0] data_reg;
@@ -19,8 +20,9 @@ module serdesphy_manchester_encoder (
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            valid_reg <= 1'b0;
-            gap_cnt   <= 2'd0;
+            valid_reg      <= 1'b0;
+            gap_cnt        <= 2'd0;
+            manchester_tog <= 1'b0;
         end else if (valid_reg) begin
             if (serializer_ready) begin
                 valid_reg <= 1'b0;
@@ -29,7 +31,8 @@ module serdesphy_manchester_encoder (
         end else if (gap_cnt != 2'd0) begin
             gap_cnt <= gap_cnt - 2'd1;
         end else if (data_valid) begin
-            valid_reg <= 1'b1;
+            valid_reg      <= 1'b1;
+            manchester_tog <= ~manchester_tog;
         end
     end
 

@@ -164,6 +164,7 @@ module serdesphy_top (
 	wire deserializer_error;
 	wire deserializer_active;
 	wire deserializer_status;
+	wire cdr_lock_24m;          // CDR lock through deserializer_if's 2-FF synchroniser (24 MHz domain)
 	
 	// Analog interface signals (simplified models)
 	wire pll_lock_raw;
@@ -199,7 +200,7 @@ module serdesphy_top (
 	// Clock enables - active when respective clocks are stable
 	assign clk_24m_en = 1'b1;  // Reference clock always enabled
 	assign clk_240m_tx_en = pll_lock_raw;  // TX clock enabled when PLL locked
-	assign clk_240m_rx_en = deserializer_lock;  // RX clock enabled when CDR locked
+	assign clk_240m_rx_en = cdr_lock_24m;       // RX clock enabled when CDR locked (24 MHz-synchronised)
 
 	// =========================================================================
 
@@ -245,7 +246,7 @@ module serdesphy_top (
 		.rx_serial_nbits     (rx_serial_nbits),
 		.rx_serial_error     (rx_serial_error),
 		.deserializer_active (),
-		.deserializer_status (),
+		.deserializer_status (cdr_lock_24m),
 		.if_error            ()
 	);
 
@@ -384,7 +385,7 @@ module serdesphy_top (
 		
 		// Deserializer Interface Status (from PMA)
 		.deserializer_ready (deserializer_ready),
-		.deserializer_lock  (deserializer_lock),
+		.deserializer_lock  (cdr_lock_24m),
 		.deserializer_error (deserializer_error),
 		.deserializer_active(deserializer_active),
 		.deserializer_status(deserializer_status),
@@ -429,11 +430,16 @@ module serdesphy_top (
 	assign ana_bias_en   = analog_en;
 
 	// TX: the serial bit and its complement from flops on the 240 MHz clock to the CML driver
+	// (TX enable: a 24 MHz level, through a 2-FF synchroniser into the PLL domain)
 	reg tx_d_q, tx_db_q;
+	reg [1:0] tx_on_s;
 	always @(posedge clk_240m_tx or negedge serializer_reset_n)
-		if (!serializer_reset_n) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
-		else if (!(serializer_enable && analog_en)) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
-		else begin tx_d_q <= tx_serial_data; tx_db_q <= ~tx_serial_data; end
+		if (!serializer_reset_n) begin tx_on_s <= 2'b00; tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
+		else begin
+			tx_on_s <= {tx_on_s[0], serializer_enable && analog_en};
+			if (!tx_on_s[1]) begin tx_d_q <= 1'b0; tx_db_q <= 1'b1; end
+			else begin tx_d_q <= tx_serial_data; tx_db_q <= ~tx_serial_data; end
+		end
 	assign ana_tx_d   = tx_d_q;
 	assign ana_tx_db  = tx_db_q;
 	assign ana_tx_en  = serializer_enable && analog_en;
@@ -452,19 +458,25 @@ module serdesphy_top (
 	wire [9:0] cdr_snap;
 	serdesphy_snap_retime u_retime (
 		.clk   (clk_240m_rx),
-		.rst_n (rst_n && analog_reset_n),
+		.rst_n (1'b1),
 		.s     (ana_snap),
 		.snap  (cdr_snap)
 	);
+	// the picker runs while RX is enabled and CDR_RST is clear: one 24 MHz flop (no glitches from the
+	// AND of several signals reach the asynchronous reset); the picker releases it synchronously
+	reg cdr_run;
+	always @(posedge clk_ref_24m or negedge rst_n)
+		if (!rst_n) cdr_run <= 1'b0;
+		else        cdr_run <= analog_reset_n && !cdr_rst && deserializer_enable && analog_en;
 	wire cdr_lock_int;
 	serdesphy_cdr_picker u_cdr_picker (
 		.clk           (clk_240m_rx),
-		.rst_n         (rst_n && analog_reset_n),
-		.cdr_rst       (cdr_rst),
-		.enable        (deserializer_enable && analog_en),
+		.rst_n         (cdr_run),
+		.cdr_rst       (1'b0),
+		.enable        (1'b1),
 		.cdr_gain      (cdr_gain),
 		.cdr_fast_lock (cdr_fast_lock),
-		.snap          (deserializer_enable && analog_en ? cdr_snap : 10'd0),
+		.snap          (cdr_snap),
 		.nbits         (deserializer_nbits),
 		.bit0          (deserializer_data),
 		.bit1          (deserializer_data2),
@@ -488,17 +500,21 @@ module serdesphy_top (
 	// =========================================================================
 	// Bring-up debug outputs (docs/info.md section 3.1 and 8.2)
 	// =========================================================================
+	wire rst_n_pll_dbg, rst_n_rx_dbg;
+	serdesphy_rst_sync u_rs_pll (.clk(clk_240m_tx), .arst_n(rst_n), .rst_n(rst_n_pll_dbg));
+	serdesphy_rst_sync u_rs_rx  (.clk(clk_240m_rx), .arst_n(rst_n), .rst_n(rst_n_rx_dbg));
+
 	reg [3:0] pll_div_cnt;
-	always @(posedge clk_240m_tx or negedge rst_n)
-		if (!rst_n) pll_div_cnt <= 4'd0;
+	always @(posedge clk_240m_tx or negedge rst_n_pll_dbg)
+		if (!rst_n_pll_dbg) pll_div_cnt <= 4'd0;
 		else        pll_div_cnt <= pll_div_cnt + 4'd1;
 	assign pll_div16 = pll_div_cnt[3];
 
 	// model of the PLL's /10 feedback divider (on silicon: pll_div's output)
 	reg [2:0] fb_cnt;
 	reg       fb_q;
-	always @(posedge clk_240m_tx or negedge rst_n)
-		if (!rst_n) begin fb_cnt <= 3'd0; fb_q <= 1'b0; end
+	always @(posedge clk_240m_tx or negedge rst_n_pll_dbg)
+		if (!rst_n_pll_dbg) begin fb_cnt <= 3'd0; fb_q <= 1'b0; end
 		else if (fb_cnt == 3'd4) begin fb_cnt <= 3'd0; fb_q <= ~fb_q; end
 		else fb_cnt <= fb_cnt + 3'd1;
 	assign fb_div = fb_q;
@@ -506,9 +522,9 @@ module serdesphy_top (
 	// received bits / 16: counts what the CDR delivers, so it differs from PLL_DIV16 by the link's
 	// frequency offset
 	reg [3:0] rxbit_cnt;
-	always @(posedge clk_240m_rx or negedge rst_n)
-		if (!rst_n) rxbit_cnt <= 4'd0;
-		else if (rx_serial_valid) rxbit_cnt <= rxbit_cnt + {2'b00, rx_serial_nbits};
+	always @(posedge clk_240m_rx or negedge rst_n_rx_dbg)
+		if (!rst_n_rx_dbg) rxbit_cnt <= 4'd0;
+		else               rxbit_cnt <= rxbit_cnt + {2'b00, deserializer_nbits};   // the CDR's own count (0 in reset)
 	assign rxbit_div16 = rxbit_cnt[3];
 
 	// DEBUG_ENABLE: DBG_PD -> CDR late votes, DBG_FIFO -> any FIFO full

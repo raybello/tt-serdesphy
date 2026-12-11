@@ -76,6 +76,7 @@ module serdesphy_tx_top (
 
     wire [15:0] manchester_encoder_out;
     wire        manchester_encoder_valid;
+    wire        manchester_encoder_tog;
 
     reg         overflow_sticky;
     reg         underflow_sticky;
@@ -140,6 +141,7 @@ module serdesphy_tx_top (
         .data_valid      (tx_mux_data_valid),
         .manchester_data (manchester_encoder_out),
         .manchester_valid(manchester_encoder_valid),
+        .manchester_tog  (manchester_encoder_tog),
         .serializer_ready(1'b1)
     );
 
@@ -219,6 +221,28 @@ module serdesphy_tx_top (
         end
     end
 
+    // ---- 24 -> 240 MHz crossing. The encoder holds its word (data_reg) for >= 3 reference cycles and
+    // flips manchester_tog when it loads one; the toggle goes through a 2-FF synchroniser and its edge
+    // loads the serializer, by which time the word has been stable for >= 2 PLL cycles. TX_IDLE and the
+    // PLL-lock enable are quasi-static levels, synchronised the same way.
+    reg [2:0] wtog_s;
+    reg [1:0] idle_s, en_s;
+    wire      word_new  = wtog_s[2] ^ wtog_s[1];
+    wire      idle_240  = idle_s[1];
+    wire      run_240   = en_s[1];
+
+    always @(posedge clk_240m_tx or negedge rst_n_240m_tx) begin
+        if (!rst_n_240m_tx) begin
+            wtog_s <= 3'b000;
+            idle_s <= 2'b11;
+            en_s   <= 2'b00;
+        end else begin
+            wtog_s <= {wtog_s[1:0], manchester_encoder_tog};
+            idle_s <= {idle_s[0], tx_idle};
+            en_s   <= {en_s[0], clk_240m_tx_en};
+        end
+    end
+
     // 240 MHz serializer: registered serial_busy eliminates 5-bit comparator on shift-reg mux
     always @(posedge clk_240m_tx or negedge rst_n_240m_tx) begin
         if (!rst_n_240m_tx) begin
@@ -227,12 +251,12 @@ module serdesphy_tx_top (
             tx_serial_data_reg  <= 1'b0;
             tx_serial_valid_reg <= 1'b0;
             tx_idle_pattern_reg <= 1'b1;
-        end else if (clk_240m_tx_en) begin
-            if (tx_idle) begin
+        end else if (run_240) begin
+            if (idle_240) begin
                 tx_serial_data_reg  <= 1'b0;
                 tx_serial_valid_reg <= 1'b0;
                 tx_idle_pattern_reg <= 1'b1;
-            end else if (!serial_busy && manchester_encoder_valid) begin
+            end else if (!serial_busy && word_new) begin
                 serial_bit_count    <= 4'd14; // 15 remaining bits: counts 14 down to 0
                 serial_busy         <= 1'b1;
                 tx_serial_data_reg  <= manchester_encoder_out[15];
@@ -258,8 +282,8 @@ module serdesphy_tx_top (
 
     // Datapath shift register without async reset -> dfxtp_1
     always @(posedge clk_240m_tx) begin
-        if (clk_240m_tx_en && !tx_idle) begin
-            if (!serial_busy && manchester_encoder_valid)
+        if (run_240 && !idle_240) begin
+            if (!serial_busy && word_new)
                 serial_shift_reg <= manchester_encoder_out[14:0];
             else if (serial_busy)
                 serial_shift_reg <= {serial_shift_reg[13:0], 1'b0};

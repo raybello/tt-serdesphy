@@ -37,6 +37,7 @@ module serdesphy_i2c_slave (
     reg [1:0] rstPipe;
     wire rstSyncToClk = rstPipe[1];
 
+    reg [1:0] sdaSync, sclSync;     // 2-FF synchronisers: the pins are asynchronous to clk
     reg sdaDeb, sclDeb;
     reg [DEB_LEN-1:0] sdaPipe, sclPipe;
     reg [SCL_DEL-1:0] sclDelayed;
@@ -59,11 +60,14 @@ module serdesphy_i2c_slave (
 
     always @(posedge clk) begin
         if (rstSyncToClk) begin
+            sdaSync <= 2'b11; sclSync <= 2'b11;
             sdaPipe <= {DEB_LEN{1'b1}}; sdaDeb <= 1'b1;
             sclPipe <= {DEB_LEN{1'b1}}; sclDeb <= 1'b1;
         end else begin
-            sdaPipe <= {sdaPipe[DEB_LEN-2:0], sda_in};
-            sclPipe <= {sclPipe[DEB_LEN-2:0], scl};
+            sdaSync <= {sdaSync[0], sda_in};
+            sclSync <= {sclSync[0], scl};
+            sdaPipe <= {sdaPipe[DEB_LEN-2:0], sdaSync[1]};
+            sclPipe <= {sclPipe[DEB_LEN-2:0], sclSync[1]};
             if (&sclPipe)      sclDeb <= 1'b1;
             else if (~|sclPipe) sclDeb <= 1'b0;
             if (&sdaPipe)      sdaDeb <= 1'b1;

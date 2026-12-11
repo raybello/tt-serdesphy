@@ -105,3 +105,16 @@ module serdesphy_reset_synchronizer (
     assign cdr_rst_sync = cdr_rst_sync2;
 
 endmodule
+
+// Asynchronous-assert, synchronous-deassert reset for one clock domain (2 flops).
+module serdesphy_rst_sync (
+    input  wire clk,
+    input  wire arst_n,     // asynchronous, active low
+    output wire rst_n       // asserted with arst_n, released two clk edges after it
+);
+    reg [1:0] q;
+    always @(posedge clk or negedge arst_n)
+        if (!arst_n) q <= 2'b00;
+        else         q <= {q[0], 1'b1};
+    assign rst_n = q[1];
+endmodule
