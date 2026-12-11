@@ -1,4 +1,4 @@
-**Layout quality (pll, `7845ec6+wt`)**: worst clock-to-high-Z coupling 1.82 fF; worst differential ΔC 81.5 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; m3 window density max 55 %. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `481e088+wt`)**: worst clock-to-high-Z coupling 1.82 fF; worst differential ΔC 76.8 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; m3 window density max 55 %. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|

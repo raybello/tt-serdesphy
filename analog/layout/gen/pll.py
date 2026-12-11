@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lay import REPO, Block, box, write_ref    # noqa: E402
 from compose import Compose, GdsPart           # noqa: E402
 
-M = 4.0          # margin round the blocks
+M = 2.6          # margin round the blocks (even 0.2 um grid so cp's west tracks stay centred on grid)
 GAP = 8.0        # between PFD and CP (short up / dn + CP west-edge escapes)
-ROWGAP = 6.0     # between the three rows
+ROWGAP = 4.6     # between the three rows
 POWER = {'VDD': 'VDD', 'VSS': 'VSS'}
 PINS = {
     'pfd': dict(POWER, ref='ref', rst_n='rst_n', fb='fb', up='up', upb='upb', dn='dn', dnb='dnb'),
