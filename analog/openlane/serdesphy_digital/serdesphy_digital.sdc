@@ -17,7 +17,10 @@ set_false_path -hold -from [get_clocks {pll pll_rx}] -to [get_clocks ref]
 # Tiny Tapeout pins are asynchronous to the PLL clocks (synchronised inside)
 set_false_path -from [get_ports {ui_in[*] uio_in[*] ena}] -to [get_clocks {pll pll_rx}]
 set_false_path -from [get_clocks {pll pll_rx}] -to [get_ports {uo_out[*] uio_out[*] uio_oe[*]}]
-# PLL_BYPASS muxes the reference onto both 240 MHz trees (static, 24 MHz: not timed)
+# PLL_BYPASS muxes the reference onto both 240 MHz trees (static, 24 MHz: not timed). The case analysis
+# blocks the reference at the muxes for timing; OpenSTA's check_setup still lists the 240 MHz registers
+# under "multiple clocks" (a topological count) - every timed path to them is launched / captured by
+# pll / pll_rx only (sta_deep.tcl).
 set_case_analysis 0 [get_pins {u_top.u_clkmux_tx/S u_top.u_clkmux_rx/S}]
 
 # RX sampler outputs: sample k launched k*T/10 after phase 0 (+ clock-to-q and wire, 0.2 .. 0.6 ns)
