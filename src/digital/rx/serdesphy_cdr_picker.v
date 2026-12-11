@@ -24,6 +24,7 @@
  * Reset: asynchronous assert (rst_n, or cdr_rst / !enable), released synchronously (rsync).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_cdr_picker (
     input  wire       clk,

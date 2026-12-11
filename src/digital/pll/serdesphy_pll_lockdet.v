@@ -16,6 +16,7 @@
  * stopped or far too slow) reports slow; both clear while the detector is disabled.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_pll_lockdet (
     input  wire clk_ref_24m,
@@ -26,10 +27,10 @@ module serdesphy_pll_lockdet (
     output reg  freq_slow,       // last judged window: VCO below 240 MHz - 1.875 % (or not running)
     output reg  freq_fast        // last judged window: VCO above 240 MHz + 1.875 %
 );
-    localparam integer FREQ_WINDOW         = 32;
-    localparam integer FREQ_EXPECTED       = 320;
-    localparam integer FREQ_LOCK_TOLERANCE = 6;
-    localparam integer LOCK_WINDOWS        = 2;
+    localparam [4:0] WIN_LAST   = 5'd31;          // window: 32 reference cycles
+    localparam [9:0] CNT_SLOW   = 10'd314;        // 320 expected edges - 6 (-1.875 %)
+    localparam [9:0] CNT_FAST   = 10'd326;        // 320 + 6 (+1.875 %)
+    localparam [1:0] LOCK_WINS  = 2'd2;           // windows in a row to lock / unlock
 
     // ---- reference domain: the window
     reg [4:0] ref_cnt;
@@ -37,7 +38,7 @@ module serdesphy_pll_lockdet (
     always @(posedge clk_ref_24m or negedge rst_n)
         if (!rst_n)                          begin ref_cnt <= 5'd0; window_tog <= 1'b0; end
         else if (!enable)                    begin ref_cnt <= 5'd0; end
-        else if (ref_cnt == FREQ_WINDOW - 1) begin ref_cnt <= 5'd0; window_tog <= ~window_tog; end
+        else if (ref_cnt == WIN_LAST) begin ref_cnt <= 5'd0; window_tog <= ~window_tog; end
         else                                 ref_cnt <= ref_cnt + 5'd1;
 
     // ---- 240 MHz domain: count edges, store at each window boundary
@@ -53,8 +54,8 @@ module serdesphy_pll_lockdet (
         end else begin
             wt_sync <= {wt_sync[1:0], window_tog};
             if (wt_sync[2] != wt_sync[1]) begin
-                slow     <= cnt < FREQ_EXPECTED - FREQ_LOCK_TOLERANCE;
-                fast     <= cnt > FREQ_EXPECTED + FREQ_LOCK_TOLERANCE;
+                slow     <= cnt < CNT_SLOW;
+                fast     <= cnt > CNT_FAST;
                 cnt      <= 10'd1;
                 done_tog <= ~done_tog;
             end else if (cnt != 10'h3ff)
@@ -67,7 +68,7 @@ module serdesphy_pll_lockdet (
     reg [1:0] good, bad;
     reg [1:0] miss;                        // reference windows ended since the 240 MHz side last answered
     wire in_win  = !slow && !fast;
-    wire win_end = enable && (ref_cnt == FREQ_WINDOW - 1);
+    wire win_end = enable && (ref_cnt == WIN_LAST);
     wire answer  = dt_sync[2] != dt_sync[1];
     always @(posedge clk_ref_24m or negedge rst_n)
         if (!rst_n) begin
@@ -93,12 +94,12 @@ module serdesphy_pll_lockdet (
                     first <= 1'b0;
                 else if (in_win) begin
                     bad <= 2'd0;
-                    if (good < LOCK_WINDOWS) good <= good + 2'd1;
-                    if (good >= LOCK_WINDOWS - 1) pll_lock <= 1'b1;
+                    if (good < LOCK_WINS) good <= good + 2'd1;
+                    if (good >= LOCK_WINS - 2'd1) pll_lock <= 1'b1;
                 end else begin
                     good <= 2'd0;
-                    if (bad < LOCK_WINDOWS) bad <= bad + 2'd1;
-                    if (bad >= LOCK_WINDOWS - 1) pll_lock <= 1'b0;
+                    if (bad < LOCK_WINS) bad <= bad + 2'd1;
+                    if (bad >= LOCK_WINS - 2'd1) pll_lock <= 1'b0;
                 end
             end else if (win_end) begin
                 miss <= miss + 2'd1;
