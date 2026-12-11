@@ -7,7 +7,8 @@
   "66ede8b+wt",
   "6aad21e+wt",
   "3e8f742+wt",
-  "d0d0d5c+wt"
+  "d0d0d5c+wt",
+  "8e9e1a1+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -17,7 +18,8 @@
   "66ede8b+wt",
   "6aad21e+wt",
   "3e8f742+wt",
-  "d0d0d5c+wt"
+  "d0d0d5c+wt",
+  "8e9e1a1+wt"
  ],
  "data": {
   "eec5be2": {
@@ -930,6 +932,43 @@
     "worst antenna ratio / limit": 0.06819444444444443,
     "extracted specs met": 100.0,
     "worst extracted spec margin": 80.06399999999937
+   }
+  },
+  "8e9e1a1+wt": {
+   "pll_vco": {
+    "area": 3738.3875000000003,
+    "device-area utilisation": 8.606986300911823,
+    "wirelength met1\u2013met4 (half perimeter)": 3828.765,
+    "via1\u2013via3 cuts": 5287,
+    "weighted placement cost (HPWL)": 2333.7499999999995,
+    "critical-net HPWL sum": 1867.11,
+    "worst critical-net C": 44.88422,
+    "critical-net C, weighted sum": 947.5883500000001,
+    "worst clock-to-high-Z coupling": 1.1960500000000003,
+    "C spread n0..n4": 18.419493299447513,
+    "C spread ph0..ph4": 45.32095053832695,
+    "clock-to-victim proximity area": 6.1445,
+    "worst clock-net Elmore delay": 0.2675507313466959,
+    "worst gradient-induced mismatch": 0.561,
+    "worst centroid offset": 28.726045672873244,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 3.809000000000001,
+    "groups with matched orientation": 4,
+    "worst IR drop VDD": 6.8870000000000875,
+    "worst IR drop VSS": 6.37906,
+    "worst J / J_max": 0.054734427834387755,
+    "supply current at the analysis point": 0.414688,
+    "m1 window density max": 46.485499999999995,
+    "m2 window density max": 34.41604999999999,
+    "m3 window density max": 53.7485,
+    "m4 window density max": 4.0,
+    "worst latch-up distance": 5.0,
+    "worst antenna ratio / limit": 0.2640252897787144,
+    "min victim-net to clock-net distance": 0.5,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 4.465863961832952,
+    "headline degradation": 17.035420499761106,
+    "supply current at lock (incl. iref) (extracted)": 286.60240811450115
    }
   }
  }

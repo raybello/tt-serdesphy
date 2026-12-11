@@ -36,23 +36,23 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| f at trim 8, vctrl 0.9 V | 235 MHz | 236 MHz | +0.3 % | 215 … 265 | pass |
-| lock vctrl at trim 8 | 0.93 V | 0.93 V | -0.4 % | 0.60 … 1.20 | pass |
-| tuning range low (trim 0, min vctrl) | 109 MHz | 109 MHz | -0.3 % | ≤ 200 | pass |
-| tuning range high (trim 15, max vctrl) | 327 MHz | 328 MHz | +0.4 % | ≥ 300 | pass |
-| coarse step (min … max) | 7.5 … 9.5 MHz | 7.6 … 9.9 MHz |  |  |  |
+| f at trim 8, vctrl 0.9 V | 235 MHz | 233 MHz | -0.9 % | 215 … 265 | pass |
+| lock vctrl at trim 8 | 0.93 V | 0.95 V | +1.7 % | 0.60 … 1.20 | pass |
+| tuning range low (trim 0, min vctrl) | 109 MHz | 107 MHz | -2.5 % | ≤ 200 | pass |
+| tuning range high (trim 15, max vctrl) | 327 MHz | 325 MHz | -0.7 % | ≥ 300 | pass |
+| coarse step (min … max) | 7.5 … 9.5 MHz | 6.8 … 10.9 MHz |  |  |  |
 | coarse steps monotonic | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| fine range / largest coarse step | 9.58 × | 8.91 × | -7.0 % | ≥ 1.3 | pass |
-| Kvco at lock point | 154 MHz/V | 148 MHz/V | -4.2 % | 50 … 300 | pass |
-| worst-case lock margin over PVT | 0.13 V | 0.20 V | +53.7 % | ≥ 0.10 | pass |
+| fine range / largest coarse step | 9.58 × | 8.21 × | -14.3 % | ≥ 1.3 | pass |
+| Kvco at lock point | 154 MHz/V | 150 MHz/V | -3.1 % | 50 … 300 | pass |
+| worst-case lock margin over PVT | 0.13 V | 0.16 V | +22.2 % | ≥ 0.10 | pass |
 | corners lockable at 240 MHz | 47 of 7 | 7 of 7 | -85.1 % | ≥ 7 | pass |
-| phase position error (max \|·\|) | 0.029 UI | 0.022 UI | -25.8 % | ≤ 0.050 | pass |
-| phase spacing error (max \|·\|) | 121 ps | 86 ps | -28.9 % |  |  |
+| phase position error (max \|·\|) | 0.029 UI | 0.014 UI | -50.6 % | ≤ 0.050 | pass |
+| phase spacing error (max \|·\|) | 121 ps | 94 ps | -22.4 % |  |  |
 | ten phases in order | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| tap duty cycle (min) | 52.8 % | 50.2 % | -5.0 % | 45.0 … 55.0 | pass |
-| tap duty cycle (max) | 52.9 % | 51.3 % | -3.1 % | 45.0 … 55.0 | pass |
-| supply current at lock (incl. iref) | 245 µA | 286 µA | +16.7 % | ≤ 300 | pass |
-| normalised supply sensitivity | -0.17  | -0.30  | -80.4 % | -1.50 … 1.50 | pass |
+| tap duty cycle (min) | 52.8 % | 50.6 % | -4.3 % | 45.0 … 55.0 | pass |
+| tap duty cycle (max) | 52.9 % | 51.0 % | -3.6 % | 45.0 … 55.0 | pass |
+| supply current at lock (incl. iref) | 245 µA | 287 µA | +17.0 % | ≤ 300 | pass |
+| normalised supply sensitivity | -0.17  | -0.36  | -114.9 % | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +10.9 % | ≤ 1.00 | pass |
 

@@ -11,7 +11,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | Block | Revision | worst critical-net C | worst clock-to-high-Z coupling | worst differential ΔC | worst gradient-induced mismatch | worst centroid offset | worst IR drop VDD | worst IR drop VSS | worst J / J_max | worst latch-up distance | worst antenna ratio / limit |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `eec5be2` | 73.6 | 1.82 | 197 | 0.275 | 27.53 | 3.21 | 5.26 | 0.04 | 5.0 | 0.23 |
-| [pll_vco](layout/pll_vco.md) | `7845ec6+wt` | 51.4 | 1.43 | – | 0.561 | 28.73 | 6.92 | 6.41 | 0.06 | 5.0 | 0.38 |
+| [pll_vco](layout/pll_vco.md) | `8e9e1a1+wt` | 44.9 | 1.2 | – | 0.561 | 28.73 | 6.89 | 6.38 | 0.05 | 5.0 | 0.26 |
 | [rx_la](layout/rx_la.md) | `7845ec6+wt` | 40.8 | 0.00901 | 29.7 | 0.817 | 42.27 | 2.87 | 2.51 | 0.15 | 10.8 | 0.17 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | 6.5 | 0.00 |
 | [tx_cml](layout/tx_cml.md) | `66ede8b+wt` | 70.6 | 4.36 | 19.8 | 0.180 | 18.00 | 12.93 | 18.40 | 0.77 | 8.8 | 0.42 |
@@ -27,17 +27,16 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `d0d0d5c+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `8e9e1a1+wt` |
 |:--|:--|--:|--:|
-| pll_pfd | area | 960 | 224 |
-| pll_pfd | worst critical-net C | 7.928 | 5.617 |
-| pll_pfd | worst differential ΔC | 20.99 | 42.02 |
-| pll_pfd | worst extracted spec margin | 5.333 | 6.459 |
-| pll_div | area | 1080 | 408 |
-| pll_div | worst critical-net C | 12.18 | 17.61 |
-| pll_div | worst extracted spec margin | 49.53 | 49.77 |
-| rx_samplers | area | 2300 | 672 |
-| rx_samplers | worst critical-net C | 7.493 | 2.357 |
+| pll_vco | area | 6726 | 3738 |
+| pll_vco | weighted placement cost (HPWL) | 2776 | 2334 |
+| pll_vco | worst critical-net C | 51.9 | 44.88 |
+| pll_vco | worst clock-to-high-Z coupling | 2.183 | 1.196 |
+| pll_vco | worst J / J_max | 0.05503 | 0.05473 |
+| pll_vco | worst J / J_max | 0.05503 | 0.05473 |
+| pll_vco | C spread n0..n4 | 20.7 | 18.42 |
+| pll_vco | worst extracted spec margin | 4.253 | 4.466 |
 
 ## What was tried
 

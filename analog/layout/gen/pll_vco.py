@@ -35,7 +35,7 @@ from compose import Compose, rows_part, res_part       # noqa: E402
 NST = 5
 FOLD = [0, 4, 1, 3, 2]
 P_EXTRA = ['XMpd', 'XMpu', 'XMpm', 'xenb.XMp']
-N_EXTRA = ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv', 'XMt0', 'XMt1', 'XMt2', 'XMt3', 'XMb', 'XMr',
+N_EXTRA = ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv', 'XMt0', 'XMt1', 'XMt2', 'XMr', 'XMb', 'XMt3',
            'XMv', 'XMnd', 'XMpd0', 'xenb.XMn']
 WEST = ['iref', 'vctrl', 'en', 'trim0', 'trim1', 'trim2', 'trim3']
 RDEG = 43e3                 # as xschem/gen/pll_vco.py P['rdeg']
@@ -61,25 +61,25 @@ def n_stage(j):
     return [f'XMf{j}', f'XMin{j}'] + ([] if j % 2 else [f'XMk{j}']) + [f'xt{j}.XMn', f'xp{j}.XMn']
 
 
-def part(ly, name, devs, pn, nn, west=(), east=(), compact=False):
+def part(ly, name, devs, pn, nn, west=(), east=(), compact=False, nfmax=8.0, tight=False):
     blk = Block(name, ly)
-    P = [d for n in pn for d in make_devs(blk, devs[n], compact=compact)]
-    if not compact:
+    P = [d for n in pn for d in make_devs(blk, devs[n], nfmax=nfmax, compact=compact)]
+    if tight:
         for d in P:
             d.xmin = 0                  # the bias part: rows pack independently
     # (a stage: N device i under P device i, so the two rows' stubs line up instead of landing 0.1 apart)
-    N = [d for n in nn for d in make_devs(blk, devs[n], compact=compact)]
+    N = [d for n in nn for d in make_devs(blk, devs[n], nfmax=nfmax, compact=compact)]
     nets = {}
     for d in P + N:
         for r in [x for x in d.roles if x not in ('R', 'D', None)] + ([d.drain] if d.drain else []) + [g for g, _ in d.gates]:
             # a stage's nets that leave it (ring nodes, bias, enables) get 0.8 um tracks: router landings
-            out = compact and (r.startswith('n') and r[1:].isdigit() or r in ('isum', 'vbn', 'en', 'enb'))
+            out = not tight and (r.startswith('n') and r[1:].isdigit() or r in ('isum', 'vbn', 'en', 'enb'))
             nets.setdefault(r, Net(track=0.8) if out else Net())
     for n in west:
         nets[n] = Net(io='L')
     for n in east:
         nets[n] = Net(io='R')
-    return rows_part(blk, P, N, nets, tight=not compact)      # bias part: its 4 PMOS span only their own ring
+    return rows_part(blk, P, N, nets, tight=tight)      # bias part: its 4 PMOS span only their own ring
 
 
 def make():
@@ -89,7 +89,7 @@ def make():
     assert set(devs) == set(P_EXTRA) | set(N_EXTRA) | set(stages), sorted(set(devs) ^ (set(P_EXTRA) | set(N_EXTRA) | set(stages)))
     C = Compose('pll_vco')
     ly = C.ly
-    bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST)
+    bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST, compact=True, nfmax=6.0, tight=True)
     st = {j: part(ly, f'pll_vco_st{j}', devs, p_stage(j), n_stage(j), east=[f'ph{j}'], compact=True) for j in range(NST)}
     rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35', dev='XRdeg')
     # placement: bias west (tight rows), Rdeg in the freed PMOS-row space above bias's channel (short sdeg,
