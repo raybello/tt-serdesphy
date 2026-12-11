@@ -339,9 +339,11 @@ DIFF = {
     'pll_cp': [('up', 'dn'), ('upb', 'dnb'), ('pu', 'pdn')],
     'pll_pfd': [('up', 'dn'), ('upb', 'dnb')],
     'pll': [('up', 'dn'), ('upb', 'dnb')],
+    'tile': [('txp', 'txn'), ('rxp', 'rxn'), ('tx_d', 'tx_db')],
 }
 EQUAL = {'pll_vco': [[f'n{k}' for k in range(5)], [f'ph{k}' for k in range(5)]],
-         'rx_samplers': [[f'ph{k}' for k in range(5)]]}
+         'rx_samplers': [[f'ph{k}' for k in range(5)]],
+         'tile': [[f'ph{k}' for k in range(1, 5)]]}
 
 
 # ------------------------------------------------------------------ figures
@@ -381,6 +383,10 @@ def title(ax_or_fig, what, block, rev, width=95):
     fig = ax_or_fig if hasattr(ax_or_fig, 'suptitle') else ax_or_fig.figure
     t = textwrap.fill(f'{what}  [{block} @ {rev}]', width=width)
     fig.suptitle(t, fontsize=10.5, x=0.01, ha='left', color=INK)
+
+
+# backing for a value label drawn over layout shapes / grid lines, so the text stays legible
+LABEL_BOX = dict(boxstyle='round,pad=0.15', fc='white', ec='none', alpha=0.8)
 
 
 def outline(ax, lay, devices=True, parts=True, color=MUTED, lw=0.5, alpha=0.6, z=5):

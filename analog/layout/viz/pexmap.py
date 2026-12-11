@@ -6,6 +6,8 @@
     clock-to-high-Z couplings flagged), C-density map (signal nets, from geometry and the PDK's area / fringe C),
     coupling-site map (where clock-class shapes run next to victim nets), R / Elmore bars.
 """
+import json
+import os
 import re
 from collections import defaultdict
 
@@ -395,4 +397,99 @@ def analyse(block, lay, rev, outdir, nets=None):
         n, v = max(clk, key=lambda t: t[1])
         mets.append(C.metric('worst clock-net Elmore delay', v, 'ps', hi=10.0, area='Parasitics', note=n,
                              fmt='{:.2f}'))
+    return mets, figs, data
+
+
+def wire_lengths(block, lay, nets=None, route_report=None):
+    """Estimated or routed wirelength (um) per net. For tile with route.json / route_report.json, uses exact
+    routed len; otherwise estimates centerline length from metal perimeter / 2 on m1..m4."""
+    lens = {}
+    if route_report and os.path.exists(route_report):
+        rr = json.load(open(route_report))
+        if isinstance(rr, dict) and 'report' in rr:
+            rr = rr['report']
+        for n, r in rr.items():
+            if isinstance(r, dict) and r.get('ok') and 'len' in r:
+                lens[n] = float(r['len'])
+        if lens:
+            return lens
+    if nets is None:
+        return lens
+    for n, shapes in nets.items():
+        tot = 0.0
+        for L in ('m1', 'm2', 'm3', 'm4'):
+            if L in shapes:
+                for p in shapes[L].each():
+                    tot += 0.5 * p.perimeter() * lay.dbu
+        if tot > 0:
+            lens[n] = round(tot, 2)
+    return lens
+
+
+def fig_dl(block, dl, bus, rev):
+    """Bar chart of differential pair wirelength skew |ΔL| (um) and bus spread."""
+    items = [(f'{p} / {n}', abs(d), f'{lp:.1f} vs {ln:.1f} µm ({pct:+.1f}%)') for p, n, lp, ln, d, pct in dl]
+    items += [(f'{g[0]}..{g[-1]} spread', sp, f'{lo:.1f}…{hi:.1f} µm') for g, sp, lo, hi in bus]
+    if not items:
+        return None
+    plt = C.plt_setup()
+    fig, ax = plt.subplots(figsize=(9.5, 0.38 * len(items) + 1.6))
+    y = np.arange(len(items))[::-1]
+    vals = [t[1] for t in items]
+    cols = [C.STATUS['good'] if v <= 2.0 else (C.STATUS['warning'] if v <= 5.0 else C.STATUS['critical']) for v in vals]
+    ax.barh(y, vals, color=cols, height=0.6)
+    ax.axvline(2.0, color='#444', ls='--', lw=0.9, label='2 µm target')
+    ax.set_yticks(y)
+    ax.set_yticklabels([t[0] for t in items])
+    ax.set_xlabel('|ΔL| / wirelength spread (µm)')
+    ax.set_xlim(0, max(max(vals) * 1.35, 3.0))
+    for k, (_, v, note) in enumerate(items):
+        ax.text(v, y[k], f'  {v:.1f} µm  ({note})', va='center', fontsize=7.5, color=C.INK2)
+    ax.legend(loc='lower right', fontsize=7.5)
+    C.title(ax, 'Differential pair wirelength mismatch |ΔL| and bus spread', block, rev)
+    return fig
+
+
+def analyse_dl(block, lay, rev, outdir, nets=None):
+    """Differential pair wirelength matching |ΔL| (um and %) and bus length spread."""
+    mets, figs, data = [], [], {}
+    pairs = C.DIFF.get(block, [])
+    eqs = C.EQUAL.get(block, [])
+    if not pairs and not eqs:
+        return mets, figs, data
+    rr_path = None
+    if block == 'tile' and lay.rev is None:
+        for cand in (os.path.join(C.ANA, 'build', 'tile', 'route.json'),
+                     os.path.join(C.ROOT, 'build', 'top', 'route_report.json')):
+            if os.path.exists(cand):
+                rr_path = cand
+                break
+    lens = wire_lengths(block, lay, nets=nets, route_report=rr_path)
+    dl = []
+    for p, n in pairs:
+        if p in lens and n in lens:
+            lp, ln = lens[p], lens[n]
+            d = lp - ln
+            pct = 100.0 * d / max(lp, ln, 1e-6)
+            dl.append((p, n, lp, ln, d, pct))
+    bus = []
+    for g in eqs:
+        vs = [lens[n] for n in g if n in lens]
+        if len(vs) == len(g):
+            bus.append((g, max(vs) - min(vs), min(vs), max(vs)))
+    data['dl'] = dl
+    data['bus'] = bus
+    if dl:
+        w = max(dl, key=lambda t: abs(t[4]))
+        mets.append(C.metric('worst differential ΔL', abs(w[4]), 'µm', hi=2.0, area='Matching', fmt='{:.1f}',
+                             note=f'{w[0]} / {w[1]}: {w[2]:.1f} vs {w[3]:.1f} µm ({w[5]:+.1f}%)'))
+    for g, sp, lo, hi in bus:
+        if block == 'tile':
+            mets.append(C.metric(f'bus spread {g[0]}..{g[-1]}', sp, 'µm', hi=10.0, area='Matching', fmt='{:.1f}',
+                                 note=f'{lo:.1f} … {hi:.1f} µm'))
+    f = fig_dl(block, dl, bus, rev)
+    if f and outdir:
+        figs.append(('match_dl', C.save(f, f'{outdir}/match_dl.png'),
+                     'Routed / geometric wirelength mismatch |ΔL| for each differential pair (and spread for '
+                     'equal-length buses). Green ≤ 2 µm, amber ≤ 5 µm, red > 5 µm.'))
     return mets, figs, data

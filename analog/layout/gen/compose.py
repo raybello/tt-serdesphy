@@ -62,10 +62,11 @@ def cell_pins(cell):
 
 
 # ---------------------------------------------------------------- parts
-def rows_part(b, P, N, nets, rail_h=2.0, tight=False):
+def rows_part(b, P, N, nets, rail_h=2.0, tight=False, pairs=None):
     """b: the Block the devices were made in (Block(name, ly)). tight: rows.build tight (sparse rows span only
-    their devices; b.rows['free'] is the region freed over the channel)."""
-    build(b, P, N, nets, rail_h=rail_h, tight=tight)
+    their devices; b.rows['free'] is the region freed over the channel). pairs: [(net_a, net_b), ...] for
+    symmetric adjacent channel tracks."""
+    build(b, P, N, nets, rail_h=rail_h, tight=tight, pairs=pairs)
     b.dedupe_cuts()                      # two stubs of one net side by side: one via array is enough
     x0 = b.rows['vdd_x']
     b.label('m3', box(x0 + 1.0, b.rows['ytop'], x0 + 3.0, b.rows['ytop'] + rail_h), 'VDD')
@@ -260,7 +261,7 @@ class Compose:
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
 
     def route(self, nets, skip=(), w=None, layers=None, margin=12, avoid=None, avoid_dist=2.0, avoid_cost=3.0,
-              branch=(), zones=None):
+              branch=(), zones=None, follow=None, match=None, match_bus=None, with_terms=False):
         """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
         overrides {net: value}. avoid: {net: [other nets]}: the route of net pays avoid_cost (falling to 0 at
         avoid_dist um) next to those nets' pins and already-routed wires (route the victims first: a clock-class net
@@ -305,6 +306,13 @@ class Compose:
                 job['avoid'] = [(tags, avoid_dist, avoid_cost)]
             if zones and zones.get(n):
                 job['zones'] = zones[n]
+            if follow and follow.get(n):
+                ref = follow[n]
+                if isinstance(ref, str):
+                    ref_net, pitch = ref, round(wn + route.SPACE['m3'] + 0.3, 2)
+                else:
+                    ref_net, pitch = ref
+                job['follow'] = [(ref_net, pitch)]
             ok[n] = R.route(job)
             for t in small:
                 if not ok[n]:
@@ -319,7 +327,14 @@ class Compose:
                     wb = BRANCH_W       # a MIM plate: displacement current only, and a narrow wire fits its keep-out
                 ok[n] = R.route(dict(name=n, terms=[[t], anchor], own=own, w=wb,
                                      layers=['m2', 'm3', 'm4'], margin=margin, wide=wb > 1.0))
-        fill_notches(R, self.b, order, terms)
+        for m in (match or ()):
+            a, b = m[0], m[1]
+            tol = m[2] if len(m) > 2 else 1.0
+            R.match_length(a, b, tol=tol)
+        for mb in (match_bus or ()):
+            bus, tol = mb if isinstance(mb, tuple) else (mb, 4.0)
+            R.match_bus(bus, tol=tol)
+        fill_notches(R, self.b, order, terms, with_terms=with_terms)
         bad = [n for n in order if not ok[n]]
         print(f'{self.b.name}: routed {len(order) - len(bad)} / {len(order)}' + (f', FAILED {bad}' if bad else ''))
         self.report = R.report
@@ -387,38 +402,60 @@ def power_dev_part(ly, name, kind, W, L, nf, d, g, s, vt='', band=None, dev=None
     return blk
 
 
-def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pitch=3.0, bar=3.0, names=None):
-    """Parallel load resistors: groups = [(net, count), ...] left to right; every resistor R from its
-    group's net (a bar under the array) to top (a bar over it). One segment each; full-width via arrays
-    on the heads (mA). Bars met2 + met3, labelled."""
+def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pitch=3.0, bar=3.0, names=None,
+              pattern=None, top_bar=None, top_m4=False):
+    """Parallel load resistors: groups = [(net, count), ...] left to right (or `pattern` = [net, ...] for
+    interdigitated / common-centroid placement); every resistor R from its net's bottom bar to top (a bar over it).
+    When `pattern` is given, each unique net gets a full-span met3 bottom bar stacked below the resistors, with
+    resistor heads dropping down in met2 and landing on their net's met3 bar via via2. top_bar: optional width
+    override for the top supply bar; top_m4: add parallel met4 strap + via3 array on top bar for EM headroom."""
     blk = Block(name, ly)
     k, e = POLY_R[typ]
     L = max((R - e) / k, 0.5)
-    n = sum(c for _, c in groups)
+    nets = list(pattern) if pattern is not None else [net for net, c in groups for _ in range(c)]
+    n = len(nets)
     rs = []
     for i in range(n):
         r = PolyRes(blk, L, 1, typ=typ, w=1.41, pad_w=1.2)
         r.place(i * pitch, 0)
         rs.append(r)
-    nets = [net for net, c in groups for _ in range(c)]
     for i, r in enumerate(rs):
         r.meta.update(name=names[i] if names else f'{name}_{i}', nets=[nets[i], top], typ=typ)
     lo = min(h.bottom for r in rs for h in r.heads[0])
     hi = max(h.top for r in rs for h in r.heads[0])
-    i = 0
-    for net, c in groups:
-        sub = rs[i:i + c]
-        bb = box(sub[0].heads[0][0].left, lo - 0.4 - bar, sub[-1].heads[0][0].right, lo - 0.4)
-        for r in sub:
-            h = r.heads[0][0]
-            blk.rect('m2', box(h.left, bb.bottom, h.right, h.top))
-            blk.via('via1', h, enc=(0.055, 0.085))
-        blk.rect('m2', bb)
-        blk.via('via2', bb)
-        blk.rect('m3', bb)
-        blk.label('m3', bb, net)
-        i += c
-    tb = box(rs[0].heads[0][1].left, hi + 0.4, rs[-1].heads[0][1].right, hi + 0.4 + bar)
+    if pattern is not None:
+        uniq = list(dict.fromkeys(nets))
+        x0, x1 = rs[0].heads[0][0].left, rs[-1].heads[0][0].right
+        gap = 0.5
+        for bi, net in enumerate(uniq):
+            y1 = lo - 0.4 - bi * (bar + gap)
+            y0 = y1 - bar
+            bb = box(x0, y0, x1, y1)
+            blk.rect('m3', bb)
+            blk.label('m3', bb, net)
+            for r, rn in zip(rs, nets):
+                if rn != net:
+                    continue
+                h = r.heads[0][0]
+                blk.rect('m2', box(h.left, y0, h.right, h.top))
+                blk.via('via1', h, enc=(0.055, 0.085))
+                blk.via('via2', box(h.left, y0, h.right, y1))
+    else:
+        i = 0
+        for net, c in groups:
+            sub = rs[i:i + c]
+            bb = box(sub[0].heads[0][0].left, lo - 0.4 - bar, sub[-1].heads[0][0].right, lo - 0.4)
+            for r in sub:
+                h = r.heads[0][0]
+                blk.rect('m2', box(h.left, bb.bottom, h.right, h.top))
+                blk.via('via1', h, enc=(0.055, 0.085))
+            blk.rect('m2', bb)
+            blk.via('via2', bb)
+            blk.rect('m3', bb)
+            blk.label('m3', bb, net)
+            i += c
+    tbar = top_bar if top_bar is not None else bar
+    tb = box(rs[0].heads[0][1].left, hi + 0.4, rs[-1].heads[0][1].right, hi + 0.4 + tbar)
     for r in rs:
         h = r.heads[0][1]
         blk.rect('m2', box(h.left, h.bottom, h.right, tb.top))
@@ -426,5 +463,8 @@ def load_part(ly, name, groups, top, R, typ='sky130_fd_pr__res_high_po_1p41', pi
     blk.rect('m2', tb)
     blk.via('via2', tb)
     blk.rect('m3', tb)
+    if top_m4:
+        blk.via('via3', tb)
+        blk.rect('m4', tb)
     blk.label('m3', tb, top)
     return blk

@@ -32,15 +32,18 @@ POWER = {  # inst: (nf, column row) ; rows 0 = mirrors (bottom) ... 2 = pair
     'XSt0': (3, 1), 'XStb': (8, 1), 'XSt1': (5, 1),
     'XM1': (10, 2), 'XM2': (10, 2),
 }
-LOADS = ['XRn0', 'XRn1', 'XRn2', 'XRn3', 'XRn4', 'XRn5', 'XRp0', 'XRp1', 'XRp2', 'XRp3', 'XRp4', 'XRp5']
+# Common-centroid interdigitated load pattern: n,p,p,n,n,p,p,n,n,p,p,n (0.0 um centroid offset, 2nd-order gradient cancellation)
+LOAD_PAT = ['outn', 'outp', 'outp', 'outn', 'outn', 'outp', 'outp', 'outn', 'outn', 'outp', 'outp', 'outn']
+LOADS = ['XRn0', 'XRp0', 'XRp1', 'XRn1', 'XRn2', 'XRp2', 'XRp3', 'XRn3', 'XRn4', 'XRp4', 'XRp5', 'XRn5']
 GATES = [f'x{c}{k}' for c in 'ab' for k in (0, 1)] + ['xe0', 'xe1']
+# Interleave predriver stages (xa0/xa1 adjacent, xb0/xb1 adjacent) so d/db and gp/gn have matched x-spans
 P_ORDER = ['XMpx', 'XMpy'] + [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMpa', 'XMpb', 'XMpx')] + \
-          [f'{c}.XMp' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
+          [f'{c}.XMp' for c in ('xa0', 'xa1', 'xb0', 'xb1')]
 N_ORDER = ['XMr', 'XMx', 'XSx', 'XMnt'] + [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')] + \
-          [f'{c}.XMn' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
+          [f'{c}.XMn' for c in ('xa0', 'xa1', 'xb0', 'xb1')]
 WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
-WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
-GAP = 3.5
+WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 3.0, 'VSS': 3.0}
+GAP = 3.0
 COL_GAP = 6.0                      # rows to power column (wide enough for VDD/VSS/gp/gn/vbt)
 COUT = 1e-12                       # xschem/gen/serdes_tx.py P['cout'], split in two MIMs
 # matched groups (layout/viz/matching.py)
@@ -62,7 +65,8 @@ def make():
     ly = C.ly
     pw = {n: power_dev_part(ly, f'tx_cml_{n[1:]}', devs[n]['kind'], devs[n]['W'] * devs[n]['m'], devs[n]['L'],
                             nf, devs[n]['d'], devs[n]['g'], devs[n]['s'], dev=n) for n, (nf, _) in POWER.items()}
-    loads = load_part(ly, 'tx_cml_loads', [('outn', 6), ('outp', 6)], 'VDD', 1200.0, names=LOADS)
+    loads = load_part(ly, 'tx_cml_loads', None, 'VDD', 1200.0, bar=2.2, names=LOADS,
+                      pattern=LOAD_PAT, top_bar=4.0, top_m4=True)
     outside = {'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt'}
     rb = Block('tx_cml_rows', ly)
     P = [d for n in P_ORDER for d in make_devs(rb, devs[n], nfmax=6.0, compact=True)]
@@ -75,7 +79,7 @@ def make():
             nets.setdefault(r, Net(track=0.8) if r in outside else Net())
     for n in WEST:
         nets[n] = Net(io='L', track=0.8) if n in outside else Net(io='L')
-    rows = rows_part(rb, P, N, nets)
+    rows = rows_part(rb, P, N, nets, pairs=[('d', 'db'), ('gp', 'gn')])
     r0 = C.place('rows', rows, 2.0, 2.0)
     co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
     co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
@@ -103,13 +107,14 @@ def make():
     # Route bias (vbt) before fast predriver outputs (gp / gn), and keep gp / gn away from vbt / iref
     order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'vbt', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'VSS', 'VDD']
     C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE}, branch=('Co0', 'Co1'),
-            avoid={'gp': ['vbt', 'iref'], 'gn': ['vbt', 'iref']}, avoid_dist=2.0)
+            avoid={'gp': ['vbt', 'iref'], 'gn': ['vbt', 'iref']}, avoid_dist=2.0,
+            follow={'gn': 'gp'}, match=[('gp', 'gn', 1.0), ('outp', 'outn', 1.5)])
     for n in WEST:
         C.pin('rows', n)
     C.pin('loads', 'outp')
     C.pin('loads', 'outn')
     C.pin('loads', 'VDD')
-    C.pin('rows', 'VSS')
+    C.pin('XMtb', 'VSS')
     C.b.meta['groups'] = GROUPS
     bb = C.b.cell.dbbox()
     print(f'tx_cml: block {bb.width():.2f} x {bb.height():.2f} um')

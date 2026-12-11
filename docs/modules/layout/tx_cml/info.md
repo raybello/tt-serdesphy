@@ -1,4 +1,4 @@
-**Layout quality (tx_cml, `6b76f78+wt`)**: worst clock-to-high-Z coupling 0.533 fF; worst differential ΔC 23.6 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 18.00 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+**Layout quality (tx_cml, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 0.532 fF; worst differential ΔC 13.8 %; worst gradient-induced mismatch 0.149 %; worst centroid offset 15.66 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
 
 | Layout analysis | Result |
 |:----|:--------|

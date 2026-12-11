@@ -158,3 +158,17 @@ def test_em_width_rejects_contact_resistance(tmp_path):
     assert w[1] == 'm1'
     # 27 ohm over 0.36 um is a contact / diffusion resistance: not rated as metal
     assert W.width_at(lay, sh, 5, 0.15, True, length=0.36, r=27.0) is None
+
+
+# ---------------------------------------------------------------- differential ΔL
+def test_diff_dl_flagged(tmp_path):
+    # tx_cml pair outp (40 um) vs outn (20 um) -> |ΔL| ≈ 20 um flagged; matched 40 vs 40 -> passes
+    sh = [('m3', (0, 0, 40, 0.3)), ('m3', (0, 1.0, 20, 1.3))]
+    tx = [('m3', 'outp', 1, 0.15), ('m3', 'outn', 1, 1.15)]
+    lay = C.Lay('tx_cml', gds=gds(tmp_path, 'dl_bad', sh, tx))
+    mets, _, data = P.analyse_dl('tx_cml', lay, 'test', str(tmp_path), C.nets(lay))
+    assert any(m['name'] == 'worst differential ΔL' and not m['ok'] and m['value'] > 15.0 for m in mets)
+    sh2 = [('m3', (0, 0, 40, 0.3)), ('m3', (0, 1.0, 40, 1.3))]
+    lay2 = C.Lay('tx_cml', gds=gds(tmp_path, 'dl_ok', sh2, tx))
+    mets2, _, _ = P.analyse_dl('tx_cml', lay2, 'test', str(tmp_path), C.nets(lay2))
+    assert any(m['name'] == 'worst differential ΔL' and m['ok'] and m['value'] < 0.5 for m in mets2)

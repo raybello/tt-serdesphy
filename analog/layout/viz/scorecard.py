@@ -20,7 +20,8 @@ HEADLINE = {'pll_cp': 'static phase offset from CP (max |·|)', 'pll_vco': 'supp
             'dbg_tg': 'vctrl step on deselect (charge injection)'}
 # the rows every block gets in the cross-block table (where they apply)
 ROWS = ['area', 'device-area utilisation', 'weighted placement cost (HPWL)', 'worst critical-net C',
-        'worst clock-to-high-Z coupling', 'worst differential ΔC', 'worst gradient-induced mismatch',
+        'worst clock-to-high-Z coupling', 'worst differential ΔC', 'worst differential ΔL',
+        'worst gradient-induced mismatch',
         'worst centroid offset', 'worst IR drop VDD', 'worst IR drop VSS', 'worst J / J_max', 'worst latch-up distance',
         'worst antenna ratio / limit', 'm3 window density max', 'min victim-net to clock-net distance',
         'min victim–aggressor distance', 'extracted specs met', 'worst extracted spec margin', 'headline degradation']
@@ -111,7 +112,8 @@ def fig_table(block, mets, rev, before=None):
             if isinstance(bv, (int, float)) and isinstance(m['value'], (int, float)) and not isinstance(bv, bool):
                 d = f"{m['value'] - bv:+.3g}"
             row.append(d)
-        row.append((m.get('note') or '')[:46])
+        note = m.get('note') or ''                    # long notes end in an ellipsis, cut at a word, not mid-token
+        row.append(note if len(note) <= 56 else note[:55].rsplit(' ', 1)[0].rstrip(' :,;→') + ' …')
         cells.append(row)
         lv = level(m)
         colors.append(['#ffffff'] * (len(row) - 1) + ['#ffffff'])
@@ -190,8 +192,15 @@ def fig_trend(trend):
         return None
     blocks = [b for b in C.BLOCKS if any(b in trend['data'].get(r, {}) for r in revs)]
     rows = [r for r in TREND_ROWS if any(r in trend['data'].get(v, {}).get(b, {}) for v in revs for b in blocks)]
-    fig, axs = plt.subplots(1, len(rows), figsize=(13.2, 4.0), sharex=True, squeeze=False)
-    for ax, r in zip(axs[0], rows):
+    # panels wrap onto rows of three, so each is wide enough for the commit ticks and the end-of-line labels
+    ncol = min(3, len(rows))
+    nrow = -(-len(rows) // ncol)
+    fig, axs = plt.subplots(nrow, ncol, figsize=(13.2, 3.3 * nrow + 0.9), sharex=True, squeeze=False)
+    for ax in axs.flat[len(rows):]:
+        ax.set_visible(False)
+    n = len(revs)
+    gutter = n - 1 + 0.35                         # end-of-line labels sit right of the last commit, off the lines
+    for ax, r in zip(axs.flat, rows):
         is_abs = r in TREND_ABS
         ann = []
         for k, b in enumerate(blocks):
@@ -222,24 +231,35 @@ def fig_trend(trend):
         else:
             ax.axhline(100, color='#666666', ls=':', lw=0.8, alpha=0.7)
             ax.set_title(f'{r}\n(% of baseline)', fontsize=7.8, loc='left')
-        # Place non-overlapping right-edge annotations
+        # end-of-line labels in a gutter right of the last commit, stacked at least 11 pt apart (a leader line
+        # back to each series' last point), the y range grown to hold the stack
+        ymin, ymax = ax.get_ylim()
         if ann:
             ann.sort(key=lambda t: t[0])
-            ymin, ymax = ax.get_ylim()
             span = max(ymax - ymin, 1e-6)
-            last_y = -1e9
-            for yval, xval, tag, col in ann:
-                yplot = max(yval, last_y + 0.085 * span)
-                last_y = yplot
-                ax.annotate(tag, xy=(xval, yval), xytext=(xval + 0.08, yplot),
-                            fontsize=6.2, color=col, fontweight='bold', va='center',
-                            arrowprops=dict(arrowstyle='-', color=col, lw=0.5, alpha=0.5) if abs(yplot - yval) > 0.03 * span else None)
-            ax.set_xlim(-0.2, len(revs) - 0.15)
-        ax.set_xticks(range(len(revs)))
-        ax.set_xticklabels(trend.get('labels', revs), rotation=35, ha='right', fontsize=6.8)
-        ax.tick_params(labelsize=6.8)
+            h_pt = ax.get_window_extent().height * 72 / fig.dpi
+            sep = span * 11.0 / max(h_pt, 1.0)
+            ys, last_y = [], -1e18
+            for yval, _, _, _ in ann:
+                last_y = max(yval, last_y + sep)
+                ys.append(last_y)
+            over = ys[-1] - (ymax - 0.5 * sep)
+            if over > 0:                          # push the stack down into free space before growing the axis
+                ys = [max(y - over, lo) for y, lo in zip(ys, [ymin + 0.5 * sep + k * sep for k in range(len(ys))])]
+            ymax = max(ymax, ys[-1] + 0.6 * sep)
+            for (yval, xval, tag, col), yplot in zip(ann, ys):
+                ax.annotate(tag, xy=(xval, yval), xytext=(gutter, yplot), fontsize=6.4, color=col,
+                            fontweight='bold', va='center', ha='left', annotation_clip=False,
+                            arrowprops=dict(arrowstyle='-', color=col, lw=0.5, alpha=0.5, shrinkA=1, shrinkB=2))
+        ax.set_ylim(ymin, ymax)
+        ax.set_xlim(-0.3, n - 1 + 0.3 * n)
+        ax.set_xticks(range(n))
+        # short tick labels (the commit hash; '*' = working tree on top of it), every one readable at 60°
+        labs = [lb.replace('+wt', '*').replace(' (baseline)', '\n(base)') for lb in trend.get('labels', revs)]
+        ax.set_xticklabels(labs, rotation=60, ha='right', rotation_mode='anchor', fontsize=6.5)
+        ax.tick_params(axis='y', labelsize=6.8)
     h, lab = [], []
-    for ax in axs[0]:
+    for ax in axs.flat:
         for hh, ll in zip(*ax.get_legend_handles_labels()):
             if ll not in lab:
                 h.append(hh)
@@ -248,6 +268,7 @@ def fig_trend(trend):
         import matplotlib.pyplot as plt2
         plt2.close(fig)
         return None
-    fig.legend(h, lab, loc='outside lower center', ncol=min(8, len(lab)), fontsize=7.5)
+    fig.legend(h, lab, loc='outside lower center', ncol=min(7, len(lab)), fontsize=7.5,
+               title='commit ticks: * = working tree on top of that commit', title_fontsize=7)
     C.title(fig, 'Layout optimisation trend: key metrics per block over the commits', 'all blocks', revs[-1])
     return fig

@@ -193,6 +193,10 @@ def main():
             ok[net['name']] = ok.get(net['name'], True) and r0
             continue
         ok[net['name']] = ok.get(net['name'], True) and R.route(net)
+    # differential pair & 5-phase clock bus length matching (DRC-clean U-trombones on straight spans)
+    for a, b_n, tol in (('txp', 'txn', 2.0), ('rxp', 'rxn', 2.0), ('tx_d', 'tx_db', 2.0)):
+        R.match_length(a, b_n, tol=tol)
+    R.match_bus(['ph1', 'ph2', 'ph3', 'ph4'], tol=6.0)
     terms = {}
     for j in tile_nets.nets():
         terms.setdefault(j['name'], set()).update(t for tt in j['terms'] for t in tt)

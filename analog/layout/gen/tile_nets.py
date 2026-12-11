@@ -72,12 +72,18 @@ def nets():
     the rest. A supply job joins one terminal to whatever is already on that supply."""
     out = []
     wide = {'txp': 3.0, 'txn': 3.0, 'rxp': 1.0, 'rxn': 1.0}
+    follow = {'txn': ('txp', 3.6), 'rxn': ('rxp', 1.6), 'tx_db': ('tx_d', 0.9)}
+    clk_avoid = ['vctrl', 'iref_vco', 'iref_cp', 'iref_la', 'iref_tx']
     for net, terms in edges():
         if net in ('VDPWR', 'VGND'):
             continue
         kw = dict(w=wide.get(net, 0.3), margin=12)
         if net in wide:
             kw.update(layers=['m3', 'm4'], margin=20, wide=wide[net] > 1.0)
+        if net in follow:
+            kw['follow'] = [follow[net]]
+        if net.startswith('ph'):
+            kw['avoid'] = [(clk_avoid, 2.0, 3.0)]
         out.append((0 if net in wide or net in ('dbg_ana', 'vctrl_ext') else 2, N(net, *terms, **kw)))
     for net, terms in edges():
         if net not in ('VDPWR', 'VGND'):

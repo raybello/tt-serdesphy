@@ -1,12 +1,12 @@
 {
  "block": "pll_cp",
- "rev": "eec5be2",
- "run": "2026-12-10 02:46",
- "elapsed_s": 2986.9,
+ "rev": "8a44dfa+wt",
+ "run": "2026-12-11 12:30",
+ "elapsed_s": 44.4,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "119.2 \u00d7 42.1",
+   "value": "101.1 \u00d7 48.3",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 5016.215,
+   "value": 4883.7465,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 24.50253826839559,
+   "value": 25.321011235943555,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 4534.205,
+   "value": 4353.865,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1688, m2 1480, m3 1366, m4 0",
+   "note": "m1 1612, m2 1552, m3 1190, m4 0",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 8090,
+   "value": 6910,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 2194.7549999999997,
+   "value": 2004.5774999999996,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "critical-net HPWL sum",
-   "value": 1504.475,
+   "value": 1391.2849999999999,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 73.62114000000001,
+   "value": 82.87148000000003,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 906.4459100000001,
+   "value": 973.6031700000002,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -114,31 +114,31 @@
   },
   {
    "name": "worst clock-to-high-Z coupling",
-   "value": 1.81619,
+   "value": 1.61016,
    "unit": "fF",
    "lo": null,
    "hi": 1.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "dnb \u2013 vdum",
+   "note": "dn \u2013 pdn",
    "level": "warn"
   },
   {
    "name": "worst differential \u0394C",
-   "value": 196.63392687884655,
+   "value": 34.08892956693934,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "upb / dnb: -10.48 fF",
+   "note": "up / dn: -2.62 fF",
    "level": "fail"
   },
   {
    "name": "clock-to-victim proximity area",
-   "value": 18.0877,
+   "value": 13.592400000000005,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -150,19 +150,19 @@
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 4.647253492901946,
+   "value": 3.685498542591403,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Parasitics",
-   "note": "dnb",
+   "note": "upb",
    "level": "pass"
   },
   {
    "name": "worst gradient-induced mismatch",
-   "value": 0.2753081182965733,
+   "value": 0.2517720397502471,
    "unit": "%",
    "lo": null,
    "hi": 0.05,
@@ -174,7 +174,7 @@
   },
   {
    "name": "worst centroid offset",
-   "value": 27.53081182965733,
+   "value": 25.17720397502471,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 5.0,
@@ -198,7 +198,7 @@
   },
   {
    "name": "worst well-edge distance difference",
-   "value": 17.286,
+   "value": 16.895,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 1.0,
@@ -222,7 +222,7 @@
   },
   {
    "name": "worst pair asymmetry (mirror XOR)",
-   "value": 61.9355616139097,
+   "value": 51.96950520134899,
    "unit": "%",
    "lo": null,
    "hi": 30,
@@ -230,23 +230,23 @@
    "fmt": "{:.0f}",
    "area": "Matching",
    "note": "up / down switches",
-   "level": "fail"
+   "level": "warn"
   },
   {
    "name": "worst IR drop VDD",
-   "value": 3.209999999999935,
+   "value": 1.4920000000000488,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "at (116, 15) \u00b5m",
+   "note": "at (92, 16) \u00b5m",
    "level": "pass"
   },
   {
    "name": "worst IR drop VSS",
-   "value": 5.262248,
+   "value": 5.070482999999999,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -258,7 +258,7 @@
   },
   {
    "name": "worst J / J_max",
-   "value": 0.03917558149033912,
+   "value": 0.04072090450173678,
    "unit": "",
    "lo": null,
    "hi": 0.7,
@@ -270,7 +270,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.282102,
+   "value": 0.28801,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -281,8 +281,20 @@
    "level": "info"
   },
   {
+   "name": "worst differential \u0394L",
+   "value": 13.689999999999998,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 2.0,
+   "ok": false,
+   "fmt": "{:.1f}",
+   "area": "Matching",
+   "note": "pu / pdn: 150.0 vs 163.7 \u00b5m (-8.4%)",
+   "level": "fail"
+  },
+  {
    "name": "m1 window density max",
-   "value": 51.563750000000006,
+   "value": 43.30174999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -294,7 +306,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 42.614525,
+   "value": 41.15665,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -306,7 +318,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 53.697125,
+   "value": 41.9507,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -318,7 +330,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 5.0,
+   "value": 6.75,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -330,14 +342,14 @@
   },
   {
    "name": "worst antenna ratio / limit",
-   "value": 0.22726666666666673,
+   "value": 0.1874666666666667,
    "unit": "",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Hygiene",
-   "note": "m3 91:1",
+   "note": "m3 75:1",
    "level": "pass"
   },
   {
@@ -353,30 +365,6 @@
    "level": "warn"
   },
   {
-   "name": "static phase offset (extracted, tt)",
-   "value": 16.732249999999997,
-   "unit": "ps",
-   "lo": null,
-   "hi": null,
-   "ok": null,
-   "fmt": "{:.4g}",
-   "area": "Result",
-   "note": "",
-   "level": "info"
-  },
-  {
-   "name": "most sensitive net",
-   "value": "upb+dnb",
-   "unit": "",
-   "lo": null,
-   "hi": null,
-   "ok": null,
-   "fmt": "{:.3g}",
-   "area": "Result",
-   "note": "\u00d70: -54.01, \u00d72: 86.38 ps",
-   "level": "info"
-  },
-  {
    "name": "extracted specs met",
    "value": 100.0,
    "unit": "%",
@@ -385,12 +373,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "16 of 16; docs/modules/pex/pll_cp.md, run 2026-12-09 14:41",
+   "note": "16 of 16; docs/modules/pex/pll_cp.md, run 2026-12-11 12:29",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 6.965225555555558,
+   "value": 6.878054027777757,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -402,19 +390,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 72.48507681769254,
+   "value": 86.16466059953682,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "static phase offset from CP (max |\u00b7|): 18.4 \u2192 31.7 ps",
+   "note": "static phase offset from CP (max |\u00b7|): 18.4 \u2192 34.2 ps",
    "level": "info"
   },
   {
    "name": "static phase offset from CP (max |\u00b7|) (extracted)",
-   "value": 31.727249999999998,
+   "value": 34.2435,
    "unit": "ps",
    "lo": null,
    "hi": 50,
@@ -487,6 +475,10 @@
    "caption": "Current density of every supply-wire segment as a fraction of the PDK electromigration limit (DC average, 90 \u00b0C), from the same operating point; width from the narrowest metal under the segment. Orange circles are over 0.7, red over 1.0; good is all blue."
   },
   {
+   "name": "match_dl",
+   "caption": "Routed / geometric wirelength mismatch |\u0394L| for each differential pair (and spread for equal-length buses). Green \u2264 2 \u00b5m, amber \u2264 5 \u00b5m, red > 5 \u00b5m."
+  },
+  {
    "name": "hyg_density",
    "caption": "Coverage of each layer on 5 \u00b5m pixels (the routing utilisation for met1\u2013met4); a red contour marks 10 \u00b5m windows over 60 %. Dark is free room for shields and later rework."
   },
@@ -505,10 +497,6 @@
   {
    "name": "iso_dist",
    "caption": "Distance from the nearest clock-class metal (switching nets) across the block, with the bias and high-impedance nets drawn on top (purple / blue). Victims in bright (far) areas are well isolated; the title lists the closest."
-  },
-  {
-   "name": "sens_tornado",
-   "caption": "How much the headline metric (static phase offset) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off."
   }
  ]
 }

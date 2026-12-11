@@ -91,7 +91,7 @@ def make():
     ly = C.ly
     bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST, compact=True, nfmax=6.0, tight=True)
     st = {j: part(ly, f'pll_vco_st{j}', devs, p_stage(j), n_stage(j), east=[f'ph{j}'], compact=True) for j in range(NST)}
-    rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35', dev='XRdeg')
+    rdeg = res_part(ly, 'pll_vco_rdeg', 'sdeg', 'VSS', RDEG, 'sky130_fd_pr__res_high_po_0p35', seg=5.5, dev='XRdeg')
     # placement: bias west (tight rows), Rdeg in the freed PMOS-row space above bias's channel (short sdeg,
     # never crossing under the ring stages), and the 5 folded stages east of bias, all bottom-aligned.
     y0 = 2.0

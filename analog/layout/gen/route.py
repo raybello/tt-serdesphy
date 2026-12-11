@@ -86,6 +86,8 @@ class Router:
         self.S = Shapes()
         self.li = {L: ly.layer(*GDSL[L]) for L in LAYERS}
         self.report = {}
+        self.segs = {}
+        self.own_tags = {}
         self.out = top                   # the cell routed shapes go into (per net: net['cell'])
 
     # ---------- obstacle database ----------
@@ -479,6 +481,8 @@ class Router:
         tag = name
         length, nvia = 0.0, 0
         cell = self.top
+        segs = self.segs.setdefault(name, [])
+        self.own_tags.setdefault(name, set()).update(net['own'])
         for p in paths:
             # split into same-layer runs
             runs, cur = [], [p[0]]
@@ -515,6 +519,7 @@ class Router:
                     x0, x1 = sorted(((gx + a[2] + 0.5) * G, (gx + b[2] + 0.5) * G))
                     y0, y1 = sorted(((gy + a[1] + 0.5) * G, (gy + b[1] + 0.5) * G))
                     self.rect(L, [x0 - hw, y0 - hw, x1 + hw, y1 + hw], tag)
+                    segs.append((L, x0, y0, x1, y1, w))
                     length += (x1 - x0) + (y1 - y0)
                 if len(seg) == 1:
                     x, y = (gx + seg[0][2] + 0.5) * G, (gy + seg[0][1] + 0.5) * G
@@ -609,6 +614,165 @@ class Router:
         b = [snap(v) for v in b]
         self.out.shapes(self.li[L]).insert(db.DBox(*b))
         self.S.add(L, tag, db.Region(ibox(*b)))
+
+    def _erase_rect(self, L, b, tag):
+        """Remove an exact drawn rectangle b from out and from S.r[L][tag]."""
+        b = [snap(v) for v in b]
+        ib = ibox(*b)
+        sh = self.out.shapes(self.li[L])
+        for s in sh.each_overlapping(ib):
+            if s.is_box() and s.box == ib:
+                sh.erase(s)
+                break
+        if tag in self.S.r[L]:
+            self.S.r[L][tag] = (self.S.r[L][tag] - db.Region(ib)).merged()
+
+    def _elongate(self, name, delta, tol=1.0, layers=('m3', 'm4', 'm2')):
+        """Add DRC-clean U-shaped trombone detours on straight segments of routed net `name` to add up to
+        `delta` um of length. Returns the actual length added (um)."""
+        if delta <= tol or name not in self.segs:
+            return 0.0
+        own = self.own_tags.get(name, set()) | {name}
+        keepouts = {t for L in LAYERS for t in self.S.r[L] if t == '?h' or t.endswith('~near') or t.endswith('~cap')}
+        added = 0.0
+        cand = sorted(enumerate(self.segs[name]),
+                      key=lambda iv: (layers.index(iv[1][0]) if iv[1][0] in layers else 99,
+                                      -((iv[1][3] - iv[1][1]) + (iv[1][4] - iv[1][2]))))
+        for idx, (L, x0, y0, x1, y1, w) in cand:
+            if delta - added <= tol:
+                break
+            if L not in layers:
+                continue
+            horiz = (x1 - x0) >= (y1 - y0)
+            span = (x1 - x0) if horiz else (y1 - y0)
+            sp = WIDE_SP[L] if w > 3.0 else SPACE[L]
+            clr = WIDE_SP[L]
+            hw = w / 2
+            u_w = math.ceil((w + sp + 0.2) / G) * G
+            end_m = math.ceil((w + sp + 0.4) / G) * G
+            d_min = math.ceil((w + sp + 0.2) / G) * G
+            if span < u_w + 2 * end_m:
+                continue
+            orig_box = [x0 - hw, y0 - hw, x1 + hw, y1 + hw]
+            orig_reg = db.Region(ibox(*orig_box))
+            need = delta - added
+            d_try_max = min(math.floor((need / 2) / G) * G, 10.0)
+            if d_try_max < d_min:
+                continue
+            if horiz:
+                wreg = ibox(x0 - 2.0, y0 - d_try_max - 2.0, x1 + 2.0, y0 + d_try_max + 2.0)
+            else:
+                wreg = ibox(x0 - d_try_max - 2.0, y0 - 2.0, x0 + d_try_max + 2.0, y1 + 2.0)
+            _, foreign = self.S.split(L, own | keepouts, wreg)
+            f_blk = foreign.sized(int(round(clr / DBU)))
+            self_other = db.Region()
+            for t in own:
+                if t in self.S.r[L]:
+                    self_other += self.S.r[L][t] & db.Region(wreg)
+            self_other = (self_other - orig_reg).merged()
+            s_blk = self_other.sized(int(round(sp / DBU)))
+            s_start = (x0 if horiz else y0) + end_m
+            s_end = (x1 if horiz else y1) - end_m
+            placed = []
+            pos = s_start
+            while pos + u_w <= s_end + 1e-9 and (delta - added) > tol:
+                rem = delta - added
+                d_hi = min(math.floor((rem / 2) / G) * G, d_try_max)
+                if d_hi < d_min:
+                    break
+                best = None
+                for sdir in (1, -1):
+                    d = d_hi
+                    while d >= d_min - 1e-9:
+                        ua, ub = snap(pos), snap(pos + u_w)
+                        if horiz:
+                            y2 = snap(y0 + sdir * d)
+                            ylo, yhi = sorted((y0, y2))
+                            legs = [
+                                [ua - hw, ylo - hw, ua + hw, yhi + hw],
+                                [ub - hw, ylo - hw, ub + hw, yhi + hw],
+                                [ua - hw, y2 - hw, ub + hw, y2 + hw],
+                            ]
+                        else:
+                            x2 = snap(x0 + sdir * d)
+                            xlo, xhi = sorted((x0, x2))
+                            legs = [
+                                [xlo - hw, ua - hw, xhi + hw, ua + hw],
+                                [xlo - hw, ub - hw, xhi + hw, ub + hw],
+                                [x2 - hw, ua - hw, x2 + hw, ub + hw],
+                            ]
+                        utest = db.Region()
+                        for lb in legs:
+                            utest += db.Region(ibox(*lb))
+                        if (utest & f_blk).is_empty() and ((utest - orig_reg) & s_blk).is_empty():
+                            best = (ua, ub, sdir, d, legs)
+                            break
+                        d = snap(d - G)
+                    if best:
+                        break
+                if best:
+                    ua, ub, sdir, d, legs = best
+                    placed.append((ua, ub, sdir, d, legs))
+                    added += 2.0 * d
+                    pos = snap(ub + math.ceil((w + sp + 0.2) / G) * G)
+                else:
+                    pos = snap(pos + G)
+            if placed:
+                self._erase_rect(L, orig_box, name)
+                cur = x0 if horiz else y0
+                new_segs = []
+                for ua, ub, sdir, d, legs in placed:
+                    if horiz:
+                        self.rect(L, [cur - hw, y0 - hw, ua + hw, y0 + hw], name)
+                        new_segs.append((L, cur, y0, ua, y0, w))
+                    else:
+                        self.rect(L, [x0 - hw, cur - hw, x0 + hw, ua + hw], name)
+                        new_segs.append((L, x0, cur, x0, ua, w))
+                    for lb in legs:
+                        self.rect(L, lb, name)
+                    cur = ub
+                end_c = x1 if horiz else y1
+                if horiz:
+                    self.rect(L, [cur - hw, y0 - hw, end_c + hw, y0 + hw], name)
+                    new_segs.append((L, cur, y0, end_c, y0, w))
+                else:
+                    self.rect(L, [x0 - hw, cur - hw, x0 + hw, end_c + hw], name)
+                    new_segs.append((L, x0, cur, x0, end_c, w))
+                self.segs[name][idx] = new_segs[0]
+                self.segs[name].extend(new_segs[1:])
+        if added > 0 and name in self.report:
+            self.report[name]['len'] = round(self.report[name]['len'] + added, 1)
+        return added
+
+    def match_length(self, net_a, net_b, tol=1.0, layers=('m3', 'm4', 'm2')):
+        """Match routed wirelengths of differential pair (net_a, net_b) within `tol` um via DRC-clean
+        U-trombone detours on the shorter net."""
+        ra, rb = self.report.get(net_a), self.report.get(net_b)
+        if not (ra and rb and ra.get('ok') and rb.get('ok')):
+            return None
+        la, lb = ra['len'], rb['len']
+        if abs(la - lb) <= tol:
+            print(f'  match {net_a}/{net_b}: {la:.1f} vs {lb:.1f} um (dL={abs(la - lb):.1f} <= {tol})')
+            return (la, lb)
+        short = net_a if la < lb else net_b
+        delta = abs(la - lb)
+        added = self._elongate(short, delta, tol=tol, layers=layers)
+        la2, lb2 = self.report[net_a]['len'], self.report[net_b]['len']
+        print(f'  match {net_a}/{net_b}: {la:.1f}/{lb:.1f} -> {la2:.1f}/{lb2:.1f} um (+{added:.1f} on {short})')
+        return (la2, lb2)
+
+    def match_bus(self, nets, tol=4.0, layers=('m3', 'm4', 'm2')):
+        """Match routed wirelengths across a bus (e.g. ph1..ph4) to the longest member within `tol` um."""
+        valid = [n for n in nets if n in self.report and self.report[n].get('ok')]
+        if len(valid) < 2:
+            return {}
+        target = max(self.report[n]['len'] for n in valid)
+        for n in valid:
+            cur = self.report[n]['len']
+            if target - cur > tol:
+                added = self._elongate(n, target - cur, tol=tol, layers=layers)
+                print(f'  match_bus {n}: {cur:.1f} -> {self.report[n]["len"]:.1f} um (target {target:.1f}, +{added:.1f})')
+        return {n: self.report[n]['len'] for n in valid}
 
     def via(self, lo, hi, x, y, w, tag):
         cut, cs, sp, elo, ehi = VIA[(lo, hi)]

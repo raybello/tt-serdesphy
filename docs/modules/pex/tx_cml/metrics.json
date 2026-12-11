@@ -2,8 +2,8 @@
  "module": "tx_cml",
  "title": "TX CML driver (tx_cml) (extracted layout)",
  "passed": true,
- "run": "2026-12-11 02:49",
- "elapsed_s": 2800.9709255695343,
+ "run": "2026-12-11 12:46",
+ "elapsed_s": 8766.98372387886,
  "headline": "tx_eyes",
  "summary": "CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched rail-to-rail by std-cell pre-drivers, poly load resistors to VDDPWR as back-termination, programmable tail current (`TX_SWING`: 4.0 / 5.3 / 6.7 / 8.0 mA). The link model is the TT analog pad path at both ends ([`pad_model`](../../analog/xschem/pad_model.sch) from ook-asic-radio: 3.3 V transmission gate, 50 \u03a9, 5 pF, 1 nH), 5 cm of 50 \u03a9 line, a 100 \u03a9 differential termination on the board at the receiver's pins, and the receiver's high-impedance input behind its own pad path. Schematic: [`analog/xschem/tx_cml.sch`](../../analog/xschem/tx_cml.sch), generator [`serdes_tx.py`](../../analog/xschem/gen/serdes_tx.py).",
  "notes": [
@@ -39,7 +39,7 @@
  "metrics": [
   {
    "name": "far-end eye height, TX_SWING 0",
-   "value": 226.98517324405364,
+   "value": 226.8081452582993,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -50,7 +50,7 @@
   },
   {
    "name": "far-end swing (p-p, diff), TX_SWING 0",
-   "value": 230.36183596,
+   "value": 230.3493312,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -61,7 +61,7 @@
   },
   {
    "name": "supply current, TX_SWING 0",
-   "value": 4.80627,
+   "value": 4.81067,
    "unit": "mA",
    "lo": null,
    "hi": 10,
@@ -72,7 +72,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 1",
-   "value": 299.6264241758447,
+   "value": 299.4246155919764,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -83,7 +83,7 @@
   },
   {
    "name": "far-end swing (p-p, diff), TX_SWING 1",
-   "value": 303.66774360000005,
+   "value": 303.6447474,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -94,7 +94,7 @@
   },
   {
    "name": "supply current, TX_SWING 1",
-   "value": 6.13347,
+   "value": 6.13866,
    "unit": "mA",
    "lo": null,
    "hi": 10,
@@ -105,7 +105,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 2",
-   "value": 365.4624265380905,
+   "value": 365.22828208900137,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -116,7 +116,7 @@
   },
   {
    "name": "far-end swing (p-p, diff), TX_SWING 2",
-   "value": 369.95629011999995,
+   "value": 369.91394498,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -127,7 +127,7 @@
   },
   {
    "name": "supply current, TX_SWING 2",
-   "value": 7.33097,
+   "value": 7.33683,
    "unit": "mA",
    "lo": null,
    "hi": 10,
@@ -138,7 +138,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 3",
-   "value": 415.68197213344723,
+   "value": 415.41597295618374,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -149,7 +149,7 @@
   },
   {
    "name": "far-end swing (p-p, diff), TX_SWING 3",
-   "value": 420.13034849999997,
+   "value": 420.04488148,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -160,7 +160,7 @@
   },
   {
    "name": "supply current, TX_SWING 3",
-   "value": 8.251420000000001,
+   "value": 8.25751,
    "unit": "mA",
    "lo": null,
    "hi": 10,
@@ -182,7 +182,7 @@
   },
   {
    "name": "eye height at the TX pin, TX_SWING 2",
-   "value": 373.9428019399471,
+   "value": 373.8180951457077,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -193,7 +193,7 @@
   },
   {
    "name": "far-end eye height over a \u00b10.2 UI window, TX_SWING 2",
-   "value": 349.37098360167226,
+   "value": 347.836072858237,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -204,7 +204,7 @@
   },
   {
    "name": "RX-core dip after an edge (ringing), TX_SWING 2",
-   "value": 3.6276290839876117,
+   "value": 3.528412861696363,
    "unit": "% of settled",
    "lo": null,
    "hi": 10,
@@ -215,7 +215,7 @@
   },
   {
    "name": "RX-core overshoot after an edge, TX_SWING 2",
-   "value": 0.012929185366994389,
+   "value": 0.018588671411556845,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -226,7 +226,7 @@
   },
   {
    "name": "RX-core undershoot after the first peak, TX_SWING 2",
-   "value": 1.003295791712906,
+   "value": 1.0062475428677775,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -237,7 +237,7 @@
   },
   {
    "name": "RX-core p-p in the 0.3\u20130.7 UI window, TX_SWING 2",
-   "value": 26.171057556925398,
+   "value": 26.116652053533272,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -259,7 +259,7 @@
   },
   {
    "name": "RX-core ringing frequency, TX_SWING 2",
-   "value": 1331.6666666666656,
+   "value": 1369.7142857142849,
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -270,7 +270,7 @@
   },
   {
    "name": "RX-core dip after an edge without the edge cap (reference), TX_SWING 2",
-   "value": 16.73959217744347,
+   "value": 16.461824065510477,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -281,7 +281,7 @@
   },
   {
    "name": "far-end eye height without the edge cap (reference), TX_SWING 2",
-   "value": 369.6069880660442,
+   "value": 369.55227902266563,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -292,7 +292,7 @@
   },
   {
    "name": "worst far-end eye height over corners, TX_SWING 2",
-   "value": 274.3929641352115,
+   "value": 274.03960024123717,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -314,7 +314,7 @@
   },
   {
    "name": "worst far-end eye height over a \u00b10.2 UI window, corners, TX_SWING 2",
-   "value": 260.2867823178442,
+   "value": 258.62082241874475,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -325,7 +325,7 @@
   },
   {
    "name": "worst RX-core dip after an edge over corners, TX_SWING 2",
-   "value": 4.320072562743119,
+   "value": 4.246278368814843,
    "unit": "% of settled",
    "lo": null,
    "hi": 10,
@@ -336,7 +336,7 @@
   },
   {
    "name": "worst RX-core overshoot over corners, TX_SWING 2",
-   "value": 0.2126713428049376,
+   "value": 0.28117877114604006,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -347,7 +347,7 @@
   },
   {
    "name": "worst RX-core p-p in the 0.3\u20130.7 UI window over corners, TX_SWING 2",
-   "value": 26.430216033340333,
+   "value": 26.369827311572802,
    "unit": "% of settled",
    "lo": null,
    "hi": null,
@@ -380,7 +380,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 2, 35 cm line",
-   "value": 369.29050227461124,
+   "value": 369.1989417272075,
    "unit": "mV",
    "lo": null,
    "hi": null,
@@ -391,7 +391,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 2, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 239.25835789274691,
+   "value": 239.04688194718406,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -402,7 +402,7 @@
   },
   {
    "name": "supply current, TX_SWING 2, iref 6 \u00b5A (bias \u00d70.6)",
-   "value": 4.86612,
+   "value": 4.87017,
    "unit": "mA",
    "lo": null,
    "hi": 10,
@@ -413,7 +413,7 @@
   },
   {
    "name": "far-end eye height, TX_SWING 2, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 423.3088959999872,
+   "value": 423.00706852046665,
    "unit": "mV",
    "lo": 100,
    "hi": null,
@@ -424,7 +424,7 @@
   },
   {
    "name": "supply current, TX_SWING 2, iref 14 \u00b5A (bias \u00d71.4)",
-   "value": 8.549330000000001,
+   "value": 8.5553,
    "unit": "mA",
    "lo": null,
    "hi": 10,

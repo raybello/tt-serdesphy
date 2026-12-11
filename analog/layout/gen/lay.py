@@ -530,6 +530,14 @@ def tap_stripe(blk, tp, kind='p'):
     blk.via('mcon', tp, enc=(0.06, 0.06))
 
 
+def cc_array(blk, kind, W_unit, L, pattern, nf=1, gate='top', vt='', bulk='None', dummies=True):
+    """Build a 1-D common-centroid / interleaved FET unit array in `blk` following `pattern` (a sequence of
+    member keys, e.g. ['A', 'B', 'B', 'A']). Returns [(key, Fet), ...] with identical S/D orientation and
+    optional end dummies keyed by '__dummy__'."""
+    seq = (['__dummy__'] if dummies else []) + list(pattern) + (['__dummy__'] if dummies else [])
+    return [(k, Fet(blk, kind, W_unit, L, nf=nf, gate=gate, vt=vt, bulk=bulk)) for k in seq]
+
+
 def cuts_needed(i_ma, cut):
     """Cuts for i_ma (RMS or avg) at 2x margin on the tech-LEF per-cut limit."""
     lim = {'mcon': 0.36, 'via1': 0.29, 'via2': 0.48, 'via3': 0.48}[cut]

@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "0b2cea9+wt",
- "run": "2026-12-11 06:37",
- "elapsed_s": 6.0,
+ "rev": "90cbfa9+wt",
+ "run": "2026-12-11 15:46",
+ "elapsed_s": 4.8,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 5.973726707114198,
+   "value": 5.978600085372269,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 36009.12,
+   "value": 36070.735,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 9839, m2 7903, m3 14334, m4 3932",
+   "note": "m1 9774, m2 8043, m3 14110, m4 4144",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 7475.777499999997,
+   "value": 7060.28,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -65,8 +65,32 @@
    "level": "info"
   },
   {
+   "name": "worst differential \u0394L",
+   "value": 2.1999999999999886,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 2.0,
+   "ok": false,
+   "fmt": "{:.1f}",
+   "area": "Matching",
+   "note": "txp / txn: 198.4 vs 200.6 \u00b5m (-1.1%)",
+   "level": "warn"
+  },
+  {
+   "name": "bus spread ph1..ph4",
+   "value": 4.400000000000006,
+   "unit": "\u00b5m",
+   "lo": null,
+   "hi": 10.0,
+   "ok": true,
+   "fmt": "{:.1f}",
+   "area": "Matching",
+   "note": "144.4 \u2026 148.8 \u00b5m",
+   "level": "pass"
+  },
+  {
    "name": "m1 window density max",
-   "value": 52.73720000000001,
+   "value": 52.737199999999994,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -78,7 +102,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 64.47399999999999,
+   "value": 64.44999999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -90,7 +114,7 @@
   },
   {
    "name": "m3 window density max",
-   "value": 80.0,
+   "value": 74.0,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -102,7 +126,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 78.69999999999999,
+   "value": 69.88,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -114,7 +138,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 13.285330255586423,
+   "value": 10.965856099730654,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -126,15 +150,15 @@
   },
   {
    "name": "min victim\u2013aggressor distance",
-   "value": 4.600000000000023,
+   "value": 8.0,
    "unit": "\u00b5m",
    "lo": 10,
    "hi": null,
    "ok": false,
    "fmt": "{:.1f}",
    "area": "Isolation",
-   "note": "pll_lf \u2013 pll_vco (0 tap rows between)",
-   "level": "fail"
+   "note": "pll_cp \u2013 pll_pfd (0 tap rows between)",
+   "level": "warn"
   }
  ],
  "figures": [
@@ -153,6 +177,10 @@
   {
    "name": "fp_flylines",
    "caption": "Parts (or blocks) with their size and device-area utilisation, and each net's flylines (minimum spanning tree of its device terminals) coloured by class, thicker for the critical nets. Short thick lines and few long clock lines across high-Z areas mean a good placement; the number in the title is the weighted half-perimeter cost."
+  },
+  {
+   "name": "match_dl",
+   "caption": "Routed / geometric wirelength mismatch |\u0394L| for each differential pair (and spread for equal-length buses). Green \u2264 2 \u00b5m, amber \u2264 5 \u00b5m, red > 5 \u00b5m."
   },
   {
    "name": "hyg_density",

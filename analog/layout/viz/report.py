@@ -93,6 +93,7 @@ def analyse(block, rev, outdir, sens=False):
         step('pex', pexmap.analyse, block, lay, label, outdir, nets)
         step('matching', matching.analyse, block, lay, label, outdir, data.get('pex', {}).get('dc'))
         step('power', power.analyse, block, lay, label, outdir, nets)
+    step('match_dl', pexmap.analyse_dl, block, lay, label, outdir, nets)
     step('hygiene', density.analyse, block, lay, label, outdir)
     step('isolation', isolation.analyse, block, lay, label, outdir, nets)
     if sens and rev is None:

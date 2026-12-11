@@ -45,8 +45,10 @@ P_ORDER = ['XMc3', 'XMc4', 'xo1.XMp', 'xo2.XMp']
 # the offset loop's aux pair (Mfa / Mfb, tail Mta) right after stage 1, whose loads it shares: stage 1's outputs
 # (o1) then stay local instead of running past stages 2 and 3 to the far end (their coupling to o2 / o3 cost
 # bandwidth at ss and made the response peak at ff in the extracted layout); only the slow lf nets travel
-N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a', 'XM1b', 'XMfa', 'XMfb', 'XMta',
+N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1b', 'XM1a', 'XMfa', 'XMfb', 'XMta',
            'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
+TAILS = {'XMr', 'XMt1', 'XMt2', 'XMt3', 'XMta', 'XMtc'}
+DIFF_PAIRS = [('o1p', 'o1n')]
 WEST, EAST = ['iref', 'en'], ['out']
 GAP = 2.5
 VGAP = 2.0
@@ -110,7 +112,7 @@ def make():
         nets[n] = Net(io='L')
     for n in EAST:
         nets[n] = Net(io='R')
-    rows = rows_part(tmp, P, N, nets, tight=True)
+    rows = rows_part(tmp, P, N, nets, tight=True, pairs=DIFF_PAIRS)
     # placement: rows at the bottom; the resistors in the rows' free PMOS-row area (tight rows: only the converter's
     # PMOS at the east end), each stage's loads over its pair; one top row of MOS caps with the input MIMs over the
     # offset-filter MOS caps (MIM is met3 / met4, the MOS caps poly / met1 / met2) and the 1 M filters east of them
@@ -123,12 +125,14 @@ def make():
     edge = -1e9
     for k in (1, 2, 3):
         xc = (cx[f'XM{k}a'] + cx[f'XM{k}b']) / 2
-        wn = res[[r[0] for r in RES].index(f'XR{k}n')].cell.dbbox().width()
-        wp = res[[r[0] for r in RES].index(f'XR{k}p')].cell.dbbox().width()
-        x0 = max(xc - LOAD_GAP / 2 - wn, edge + LOAD_GAP)
-        want[f'XR{k}n'] = x0
-        want[f'XR{k}p'] = x0 + wn + LOAD_GAP
-        edge = want[f'XR{k}p'] + wp
+        # stage 1: XM1b (d=o1p) sits west of XM1a (d=o1n), so place XR1p west of XR1n to avoid crossover
+        left_r, right_r = (f'XR{k}p', f'XR{k}n') if k == 1 else (f'XR{k}n', f'XR{k}p')
+        wl = res[[r[0] for r in RES].index(left_r)].cell.dbbox().width()
+        wr = res[[r[0] for r in RES].index(right_r)].cell.dbbox().width()
+        x0 = max(xc - LOAD_GAP / 2 - wl, edge + LOAD_GAP)
+        want[left_r] = x0
+        want[right_r] = x0 + wl + LOAD_GAP
+        edge = want[right_r] + wr
     taken = [(want[n], want[n] + part.cell.dbbox().width()) for (n, *_), part in zip(RES, res) if n in want]
     top = r0.top
     rest = []
@@ -162,8 +166,12 @@ def make():
     for n, part in rest:
         bb = C.place(n, part, xe, ye)
         ye = bb.top + GAP
-    allnets = sorted(set(nets) | outside | {'VSS'}, key=lambda n: (n in ('VDD', 'VSS'), n))
-    C.route(allnets, w={'VDD': 0.8, 'VSS': 0.8})
+    prio = ['o1p', 'o1n', 'o2p', 'o2n', 'o3p', 'o3n', 'g1p', 'g1n', 'lfp', 'lfn']
+    rest_nets = sorted((set(nets) | outside | {'VSS'}) - set(prio), key=lambda n: (n in ('VDD', 'VSS'), n))
+    allnets = [n for n in prio if n in (set(nets) | outside)] + rest_nets
+    C.route(allnets, w={'VDD': 0.8, 'VSS': 0.8},
+            follow={'o1n': 'o1p', 'o2n': 'o2p', 'o3n': 'o3p', 'g1n': 'g1p', 'lfn': 'lfp'},
+            match=[('o1p', 'o1n', 1.0), ('o2p', 'o2n', 1.0), ('o3p', 'o3n', 1.0), ('g1p', 'g1n', 1.0)])
     for n in WEST + EAST:
         C.pin('rows', n)
     C.pin('Cin', 'inn')

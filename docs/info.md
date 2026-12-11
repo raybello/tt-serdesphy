@@ -669,27 +669,27 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO taps at the lock point (240.2 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pll_vco/vco_phases.png) |
 | **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.93 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pll_vco/vco_supply.png) |
 
-**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-11 01:17; blocks simulated from their R + C extraction: `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_vco.md](modules/pex/pll_vco.md).
+**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-11 15:32; blocks simulated from their R + C extraction: `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_vco.md](modules/pex/pll_vco.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| f at trim 8, vctrl 0.9 V | 235 MHz | 233 MHz | -0.9 % | 215 … 265 | pass |
-| lock vctrl at trim 8 | 0.93 V | 0.95 V | +1.7 % | 0.60 … 1.20 | pass |
+| f at trim 8, vctrl 0.9 V | 235 MHz | 231 MHz | -1.8 % | 215 … 265 | pass |
+| lock vctrl at trim 8 | 0.93 V | 0.96 V | +3.5 % | 0.60 … 1.20 | pass |
 | tuning range low (trim 0, min vctrl) | 109 MHz | 107 MHz | -2.5 % | ≤ 200 | pass |
-| tuning range high (trim 15, max vctrl) | 327 MHz | 325 MHz | -0.7 % | ≥ 300 | pass |
+| tuning range high (trim 15, max vctrl) | 327 MHz | 321 MHz | -1.9 % | ≥ 300 | pass |
 | coarse step (min … max) | 7.5 … 9.5 MHz | 6.8 … 10.9 MHz |  |  |  |
 | coarse steps monotonic | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| fine range / largest coarse step | 9.58 × | 8.21 × | -14.3 % | ≥ 1.3 | pass |
-| Kvco at lock point | 154 MHz/V | 150 MHz/V | -3.1 % | 50 … 300 | pass |
-| worst-case lock margin over PVT | 0.13 V | 0.16 V | +22.2 % | ≥ 0.10 | pass |
+| fine range / largest coarse step | 9.58 × | 7.82 × | -18.4 % | ≥ 1.3 | pass |
+| Kvco at lock point | 154 MHz/V | 142 MHz/V | -8.0 % | 50 … 300 | pass |
+| worst-case lock margin over PVT | 0.13 V | 0.12 V | -9.7 % | ≥ 0.10 | pass |
 | corners lockable at 240 MHz | 47 of 7 | 7 of 7 | -85.1 % | ≥ 7 | pass |
-| phase position error (max \|·\|) | 0.029 UI | 0.014 UI | -50.6 % | ≤ 0.050 | pass |
-| phase spacing error (max \|·\|) | 121 ps | 94 ps | -22.4 % |  |  |
+| phase position error (max \|·\|) | 0.029 UI | 0.015 UI | -49.3 % | ≤ 0.050 | pass |
+| phase spacing error (max \|·\|) | 121 ps | 95 ps | -21.6 % |  |  |
 | ten phases in order | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | tap duty cycle (min) | 52.8 % | 50.6 % | -4.3 % | 45.0 … 55.0 | pass |
 | tap duty cycle (max) | 52.9 % | 51.0 % | -3.6 % | 45.0 … 55.0 | pass |
 | supply current at lock (incl. iref) | 245 µA | 287 µA | +17.0 % | ≤ 300 | pass |
-| normalised supply sensitivity | -0.17  | -0.36  | -114.9 % | -1.50 … 1.50 | pass |
+| normalised supply sensitivity | -0.17  | -0.37  | -116.9 % | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +10.9 % | ≤ 1.00 | pass |
 
@@ -699,10 +699,10 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO gain vs. vctrl (tt, 27 °C, 1.80 V).** Kvco = df/dvctrl. The PLL loop filter is sized for the value at the lock point; the spread across codes and vctrl sets the loop-bandwidth variation. | ![vco_kvco](modules/pex/pll_vco/vco_kvco.png) |
 | **VCO coverage at every PVT corner (bar: trim 0 @ min vctrl … trim 15 @ max vctrl).** Tuning span at all 45 process/temperature/supply corners plus ±30 % bias current (the bias generator's spread). Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare. | ![vco_pvt_coverage](modules/pex/pll_vco/vco_pvt_coverage.png) |
 | **Best VCO_TRIM code for 240 MHz per corner (auto-trim result).** The trim code (from 0/3/6/9/12/15) that centres the 240 MHz lock point in the vctrl window. The digital auto-trim must reach this spread; firmware can also set it over I²C. | ![vco_trim_map](modules/pex/pll_vco/vco_trim_map.png) |
-| **VCO taps at the lock point (240.4 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
-| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.95 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
+| **VCO taps at the lock point (240.3 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
+| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.96 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
 
-**Layout quality (pll_vco, `8e9e1a1+wt`)**: worst clock-to-high-Z coupling 1.2 fF; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst IR drop VDD 6.89 mV; worst IR drop VSS 6.38 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
+**Layout quality (pll_vco, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 1.2 fF; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst IR drop VDD 6.86 mV; worst IR drop VSS 6.35 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -794,31 +794,31 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pll_cp/cp_charge.png) |
 
-**Extracted layout (PEX): PASS**: 16 specifications met, 0 failed (simulated 2026-12-09 14:41; blocks simulated from their R + C extraction: `pll_cp`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_cp.md](modules/pex/pll_cp.md).
+**Extracted layout (PEX): PASS**: 16 specifications met, 0 failed (simulated 2026-12-11 12:29; blocks simulated from their R + C extraction: `pll_cp`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_cp.md](modules/pex/pll_cp.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
 | I_up at 0.9 V, code 0 | 9.9 µA | 9.9 µA | -0.3 % | 9.0 … 11.0 | pass |
-| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.0 % | 9.0 … 11.0 | pass |
+| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.2 % | 9.0 … 11.0 | pass |
 | compliance (both within ±10 %), code 0 | 0.20 … 1.68 V | 0.20 … 1.68 V |  |  |  |
 | I_up at 0.9 V, code 1 | 19.7 µA | 19.7 µA | -0.3 % | 18.0 … 22.0 | pass |
-| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | +0.0 % | 18.0 … 22.0 | pass |
+| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | -0.1 % | 18.0 … 22.0 | pass |
 | compliance (both within ±10 %), code 1 | 0.20 … 1.64 V | 0.20 … 1.64 V |  |  |  |
 | I_up at 0.9 V, code 2 | 39.3 µA | 39.1 µA | -0.3 % | 36.0 … 44.0 | pass |
-| I_dn at 0.9 V, code 2 | 40.0 µA | 40.0 µA | +0.0 % | 36.0 … 44.0 | pass |
+| I_dn at 0.9 V, code 2 | 40.0 µA | 39.9 µA | -0.1 % | 36.0 … 44.0 | pass |
 | compliance (both within ±10 %), code 2 | 0.22 … 1.60 V | 0.22 … 1.60 V |  |  |  |
 | compliance low edge, code 2 | 0.22 V | 0.22 V | +0.0 % | ≤ 0.50 | pass |
 | compliance high edge, code 2 | 1.60 V | 1.60 V | +0.0 % | ≥ 1.30 | pass |
 | I_up at 0.9 V, code 3 | 77.8 µA | 77.6 µA | -0.3 % | 72.0 … 88.0 | pass |
-| I_dn at 0.9 V, code 3 | 79.7 µA | 79.8 µA | +0.0 % | 72.0 … 88.0 | pass |
+| I_dn at 0.9 V, code 3 | 79.7 µA | 79.6 µA | -0.2 % | 72.0 … 88.0 | pass |
 | compliance (both within ±10 %), code 3 | 0.24 … 1.50 V | 0.24 … 1.50 V |  |  |  |
-| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.84 % | +6.4 % | ≤ 5.00 | pass |
-| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.62 % | -15.6 % | ≤ 10.00 | pass |
-| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.2 µA |  |  |  |
-| min current over PVT, code 2 | 38.5 µA | 38.5 µA | -0.1 % | ≥ 36.0 | pass |
-| max current over PVT, code 2 | 40.2 µA | 40.2 µA | -0.1 % | ≤ 44.0 | pass |
-| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | -96.9 % | ≤ 50.00 | pass |
-| static phase offset from CP (max \|·\|) | 18.4 ps | 31.7 ps | +72.5 % | ≤ 50.0 | pass |
+| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.73 % | +3.4 % | ≤ 5.00 | pass |
+| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.55 % | -16.8 % | ≤ 10.00 | pass |
+| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.1 µA |  |  |  |
+| min current over PVT, code 2 | 38.5 µA | 38.5 µA | -0.2 % | ≥ 36.0 | pass |
+| max current over PVT, code 2 | 40.2 µA | 40.1 µA | -0.2 % | ≤ 44.0 | pass |
+| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | +111.7 % | ≤ 50.00 | pass |
+| static phase offset from CP (max \|·\|) | 18.4 ps | 34.2 ps | +86.2 % | ≤ 50.0 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
@@ -827,14 +827,13 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pex/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pex/pll_cp/cp_charge.png) |
 
-**Layout quality (pll_cp, `eec5be2`)**: worst clock-to-high-Z coupling 1.82 fF; worst differential ΔC 197 %; worst gradient-induced mismatch 0.275 %; worst centroid offset 27.53 µm; worst IR drop VDD 3.21 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
+**Layout quality (pll_cp, `8a44dfa+wt`)**: worst clock-to-high-Z coupling 1.61 fF; worst differential ΔC 34.1 %; worst gradient-induced mismatch 0.252 %; worst centroid offset 25.18 µm; worst IR drop VDD 1.49 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
 
 | Layout analysis | Result |
 |:----|:--------|
 | **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/pll_cp/render_simple.png) |
 | **Coupling matrix (extracted).** Coupling capacitance between every pair of the block's main nets (log colour), nets grouped by class (label colour: red clock, purple bias, blue high-Z). Red boxes mark a clock-class net coupling to a bias or high-impedance net: good is no red box. | ![pex_coupling](modules/layout/pll_cp/pex_coupling.png) |
 | **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/pll_cp/match_groups.png) |
-| **Layout sensitivity.** How much the headline metric (static phase offset) moves when one net's extracted capacitance is removed (blue) or doubled (orange), simulated on the extracted netlist at tt. The longest bars are the nets where layout effort pays off. | ![sens_tornado](modules/layout/pll_cp/sens_tornado.png) |
 
 ### 12.5 PLL loop filter and loop dynamics (pll_lf)
 
@@ -993,7 +992,7 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
 
-**Layout quality (pll, `481e088+wt`)**: worst clock-to-high-Z coupling 1.82 fF; worst differential ΔC 76.8 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; m3 window density max 55 %. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 1.63 fF; worst differential ΔC 14 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 13.3 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1055,46 +1054,46 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/tx_cml/tx_pvt.png) |
 
-**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-11 02:49; blocks simulated from their R + C extraction: `tx_cml`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/tx_cml.md](modules/pex/tx_cml.md).
+**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-11 12:46; blocks simulated from their R + C extraction: `tx_cml`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/tx_cml.md](modules/pex/tx_cml.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| far-end eye height, TX_SWING 0 | 194 mV | 227 mV | +17.0 % |  |  |
+| far-end eye height, TX_SWING 0 | 194 mV | 227 mV | +16.9 % |  |  |
 | far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 230 mV | +17.0 % |  |  |
-| supply current, TX_SWING 0 | 4.15 mA | 4.81 mA | +15.9 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 1 | 258 mV | 300 mV | +16.0 % |  |  |
+| supply current, TX_SWING 0 | 4.15 mA | 4.81 mA | +16.0 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 1 | 258 mV | 299 mV | +15.9 % |  |  |
 | far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 304 mV | +15.9 % |  |  |
-| supply current, TX_SWING 1 | 5.33 mA | 6.13 mA | +15.0 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2 | 320 mV | 365 mV | +14.2 % | ≥ 100 | pass |
+| supply current, TX_SWING 1 | 5.33 mA | 6.14 mA | +15.1 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2 | 320 mV | 365 mV | +14.1 % | ≥ 100 | pass |
 | far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 370 mV | +14.1 % |  |  |
-| supply current, TX_SWING 2 | 6.46 mA | 7.33 mA | +13.4 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 3 | 377 mV | 416 mV | +10.4 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 420 mV | +10.3 % |  |  |
-| supply current, TX_SWING 3 | 7.49 mA | 8.25 mA | +10.2 % | ≤ 10.00 | pass |
+| supply current, TX_SWING 2 | 6.46 mA | 7.34 mA | +13.5 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 3 | 377 mV | 415 mV | +10.3 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 420 mV | +10.2 % |  |  |
+| supply current, TX_SWING 3 | 7.49 mA | 8.26 mA | +10.3 % | ≤ 10.00 | pass |
 | far-end eye width, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.75 | pass |
-| eye height at the TX pin, TX_SWING 2 | 328 mV | 374 mV | +14.1 % |  |  |
-| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 349 mV | +14.8 % | ≥ 100 | pass |
-| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 3.6 % of settled | -0.2 % | ≤ 10.0 | pass |
-| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 0.0 % of settled | +21.7 % |  |  |
-| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 1.0 % of settled | -0.5 % |  |  |
-| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 26.2 % of settled | -0.9 % |  |  |
+| eye height at the TX pin, TX_SWING 2 | 328 mV | 374 mV | +14.0 % |  |  |
+| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 348 mV | +14.3 % | ≥ 100 | pass |
+| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 3.5 % of settled | -2.9 % | ≤ 10.0 | pass |
+| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 0.0 % of settled | +74.9 % |  |  |
+| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 1.0 % of settled | -0.2 % |  |  |
+| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 26.1 % of settled | -1.1 % |  |  |
 | RX-core settling to ±5 %, TX_SWING 2 | 2.90 ns | 2.90 ns | +0.0 % |  |  |
-| RX-core ringing frequency, TX_SWING 2 | 1370 MHz | 1332 MHz | -2.8 % |  |  |
-| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 16.7 % of settled | -0.1 % |  |  |
+| RX-core ringing frequency, TX_SWING 2 | 1370 MHz | 1370 MHz | +0.0 % |  |  |
+| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 16.5 % of settled | -1.8 % |  |  |
 | far-end eye height without the edge cap (reference), TX_SWING 2 | 324 mV | 370 mV | +14.1 % |  |  |
-| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 274 mV | +7.6 % | ≥ 100 | pass |
+| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 274 mV | +7.5 % | ≥ 100 | pass |
 | worst far-end eye width over corners, TX_SWING 2 | 0.95 UI | 0.96 UI | +1.1 % | ≥ 0.70 | pass |
-| worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 260 mV | +7.7 % | ≥ 100 | pass |
-| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 4.3 % of settled | +3.4 % | ≤ 10.0 | pass |
-| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 0.2 % of settled | +1327.2 % |  |  |
-| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 26.4 % of settled | -0.7 % |  |  |
+| worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 259 mV | +7.1 % | ≥ 100 | pass |
+| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 4.2 % of settled | +1.6 % | ≤ 10.0 | pass |
+| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 0.3 % of settled | +1787.0 % |  |  |
+| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 26.4 % of settled | -0.9 % |  |  |
 | worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 2.90 ns | +0.0 % |  |  |
 | far-end eye width, TX_SWING 2, 35 cm line | 0.71 UI | 0.73 UI | +2.8 % |  |  |
 | far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 369 mV | +14.1 % |  |  |
-| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 239 mV | +17.1 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.87 mA | +16.2 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 423 mV | +6.4 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.55 mA | +6.6 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 239 mV | +17.0 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.87 mA | +16.3 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 423 mV | +6.3 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.56 mA | +6.7 % | ≤ 10.00 | pass |
 | supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +0.0 % | ≤ 5.00 | pass |
 
 | Analysis (extracted layout) | Result |
@@ -1105,7 +1104,7 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/pex/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/pex/tx_cml/tx_pvt.png) |
 
-**Layout quality (tx_cml, `6b76f78+wt`)**: worst clock-to-high-Z coupling 0.533 fF; worst differential ΔC 23.6 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 18.00 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+**Layout quality (tx_cml, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 0.532 fF; worst differential ΔC 13.8 %; worst gradient-induced mismatch 0.149 %; worst centroid offset 15.66 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1147,36 +1146,36 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/rx_la/la_sensitivity.png) |
 
-**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-11 02:00; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
+**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-11 12:30; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| mid-band gain (min over corners) | 36.8 dB | 38.8 dB | +5.5 % | ≥ 35.0 | pass |
-| upper −3 dB frequency (min over corners) | 674 MHz | 346 MHz | -48.7 % | ≥ 300 | pass |
-| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.08 MHz | -11.5 % | ≤ 15.00 | pass |
+| mid-band gain (min over corners) | 36.8 dB | 38.7 dB | +5.3 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 674 MHz | 334 MHz | -50.5 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.02 MHz | -12.8 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.107 UI | +21.4 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.078 UI | +8.5 % | ≤ 0.200 | pass |
-| latency pin → out | 0.70 ns | 0.98 ns | +40.0 % |  |  |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.121 UI | +36.9 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.079 UI | +9.6 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 1.01 ns | +44.3 % |  |  |
 | supply current | 0.87 mA | 0.94 mA | +7.7 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.144 UI | +35.4 % | ≤ 0.250 | pass |
-| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 40.0 dB | +3.4 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 426 MHz | -47.1 % | ≥ 300 | pass |
-| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.7 dB | -0.7 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 438 MHz | -47.9 % | ≥ 300 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.158 UI | +48.6 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 39.9 dB | +3.1 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 386 MHz | -52.1 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.5 dB | -1.0 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 432 MHz | -48.7 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.112 UI | +30.3 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.122 UI | +42.5 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.146 UI | +37.4 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.153 UI | +44.8 % | ≤ 0.250 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/pex/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/pex/rx_la/la_sensitivity.png) |
 
-**Layout quality (rx_la, `4c244b4+wt`)**: worst clock-to-high-Z coupling 0.412 fF; worst differential ΔC 42.8 %; worst gradient-induced mismatch 0.349 %; worst centroid offset 18.58 µm; worst IR drop VDD 3.22 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
+**Layout quality (rx_la, `8a44dfa+wt`)**: worst clock-to-high-Z coupling 0.214 fF; worst differential ΔC 16.6 %; worst gradient-induced mismatch 0.349 %; worst centroid offset 18.58 µm; worst IR drop VDD 3.22 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
 
 | Layout analysis | Result |
 |:----|:--------|

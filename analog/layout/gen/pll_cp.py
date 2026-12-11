@@ -32,9 +32,13 @@ P_ORDER = ['XMsu', 'XMsud', 'XMbpd', 'XMbpt', 'XMbp1', 'XMbp2', 'XMpd', 'XMpo', 
 # the code / up-down switches first, next to the west control pins: their gates are tiny (W 1 / L 0.15),
 # so long control tracks would break the antenna ratio (met3 400:1); their source / drain nets (diffusion
 # both ends) may run any length
-N_ORDER = ['XSrb', 'XSr0', 'XSr1', 'XSr2', 'XSdb', 'XSd0', 'XSd1', 'XSd2', 'XMsd', 'XMsdd',
-           'XMbpl', 'XMbp3', 'XMbp4', 'XMrb', 'XMr0', 'XMr1', 'XMr2', 'XMnr', 'XMd2', 'XMd1', 'XMd0', 'XMdb',
+# Down switches Msd / Msdd at the west edge (with Msu / Msud at xmin=3.90) so up/dn and upb/dnb have short,
+# matched tracks; code switches follow; up-ref (Mr*) and down (Md*) DAC legs interleaved symmetrically around Mnr.
+N_ORDER = ['XMsd', 'XMsdd', 'XSrb', 'XSr0', 'XSr1', 'XSr2', 'XSdb', 'XSd0', 'XSd1', 'XSd2',
+           'XMbpl', 'XMbp3', 'XMbp4',
+           'XMrb', 'XMdb', 'XMr1', 'XMd2', 'XMnr', 'XMr2', 'XMd1', 'XMd0', 'XMr0',
            'XMbn1', 'XMbn2', 'XMbnt', 'XMcdum']
+DAC_LEGS = {'XMnr', 'XMrb', 'XMr0', 'XMr1', 'XMr2', 'XMdb', 'XMd0', 'XMd1', 'XMd2'}
 WEST = ['iref', 'isel0', 'isel1', 'isel2', 'up', 'upb', 'dn', 'dnb']
 EAST = ['out']
 RAIL_H = 2.0
@@ -58,12 +62,14 @@ def make():
     devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'pll_cp.spice'), 'pll_cp')
     assert set(devs) == set(P_ORDER) | set(N_ORDER), set(devs) ^ (set(P_ORDER) | set(N_ORDER))
     b = Block('pll_cp')
-    # xmin on every P device: the rows pack independently (rows.py otherwise lines N device i up under P
-    # device i, the inverter-pair layout)
-    P = [d for n in P_ORDER for d in make_devs(b, devs[n], xmin=0)]
-    for d in P:
-        d.xmin = 0
-    N = [d for n in N_ORDER for d in make_devs(b, devs[n])]
+    # Fold non-DAC-leg bias/buffer devices (nfmax=12.0, compact=True) to compact width while keeping DAC_LEGS at
+    # exact w=4 um (protects 7.0% min-current PVT margin). Offset XMsu to xmin=3.90 past XMsd/XMsdd to avoid
+    # vertical stub cycles when pairing ('up','dn') and ('upb','dnb').
+    P = [d for n in P_ORDER for d in make_devs(b, devs[n], nfmax=12.0, compact=True, xmin=0)]
+    for i, d in enumerate(P):
+        d.xmin = 3.90 if i == 0 else 0
+    N = [d for n in N_ORDER for d in make_devs(b, devs[n], nfmax=8.0 if n in DAC_LEGS else 12.0,
+                                               compact=n not in DAC_LEGS)]
     nets = {}
     for d in P + N:
         for r in d.roles:
@@ -78,7 +84,7 @@ def make():
     for n in EAST:
         nets[n] = Net(io='R')
     nets['VDD'] = Net(io='L', pin=False)
-    build(b, P, N, nets, rail_h=RAIL_H)
+    build(b, P, N, nets, rail_h=RAIL_H, pairs=[('up', 'dn'), ('upb', 'dnb')], center_pairs=True)
     b.meta['groups'] = GROUPS
     rw = b.rows
     # 'VDD' gate track: west past the rings, up to the VDD rail on met3
