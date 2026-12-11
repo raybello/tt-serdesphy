@@ -34,9 +34,9 @@ POWER = {  # inst: (nf, column row) ; rows 0 = mirrors (bottom) ... 2 = pair
 }
 LOADS = ['XRn0', 'XRn1', 'XRn2', 'XRn3', 'XRn4', 'XRn5', 'XRp0', 'XRp1', 'XRp2', 'XRp3', 'XRp4', 'XRp5']
 GATES = [f'x{c}{k}' for c in 'ab' for k in (0, 1)] + ['xe0', 'xe1']
-P_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMpa', 'XMpb', 'XMpx')] + ['XMpx', 'XMpy'] + \
+P_ORDER = ['XMpx', 'XMpy'] + [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMpa', 'XMpb', 'XMpx')] + \
           [f'{c}.XMp' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
-N_ORDER = [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')] + ['XSx', 'XMx', 'XMr', 'XMnt'] + \
+N_ORDER = ['XMr', 'XMx', 'XSx', 'XMnt'] + [f'{e}.{d}' for e in ('xe0', 'xe1') for d in ('XMna', 'XMnb', 'XMnx')] + \
           [f'{c}.XMn' for c in ('xa0', 'xb0', 'xa1', 'xb1')]
 WEST = ['d', 'db', 'en', 'sw0', 'sw1', 'iref']
 WIDE = {'cs': 2.0, 'outp': 2.0, 'outn': 2.0, 'tl0': 1.5, 'tlb': 2.0, 'tl1': 1.5, 'VDD': 2.5, 'VSS': 2.5}
@@ -65,10 +65,10 @@ def make():
     loads = load_part(ly, 'tx_cml_loads', [('outn', 6), ('outp', 6)], 'VDD', 1200.0, names=LOADS)
     outside = {'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt'}
     rb = Block('tx_cml_rows', ly)
-    P = [d for n in P_ORDER for d in make_devs(rb, devs[n])]
+    P = [d for n in P_ORDER for d in make_devs(rb, devs[n], nfmax=6.0, compact=True)]
     for d in P:
         d.xmin = 0
-    N = [d for n in N_ORDER for d in make_devs(rb, devs[n])]
+    N = [d for n in N_ORDER for d in make_devs(rb, devs[n], nfmax=6.0, compact=True)]
     nets = {}
     for d in P + N:
         for r in [x for x in d.roles if x not in ('R', 'D', None)] + ([d.drain] if d.drain else []) + [g for g, _ in d.gates]:
@@ -77,8 +77,11 @@ def make():
         nets[n] = Net(io='L', track=0.8) if n in outside else Net(io='L')
     rows = rows_part(rb, P, N, nets)
     r0 = C.place('rows', rows, 2.0, 2.0)
-    # the current column east of the rows, bottom up (tighter GAP = 3.5 um shortens high-current trunks)
-    x0 = r0.right + COL_GAP
+    co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
+    co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
+    wc, hc = co0.cell.dbbox().width(), co0.cell.dbbox().height()
+    # the current column east of the rows / edge-cap pair, bottom up (tighter GAP = 3.5 um shortens high-current trunks)
+    x0 = max(r0.right + COL_GAP, 2.0 + 2 * wc + 2 * GAP)
     y = 2.0
     colw = 0
     for row in range(3):
@@ -94,9 +97,6 @@ def make():
     # the edge cap west of the loads, over the (empty) area above the rows block, top-aligned with the loads so the
     # block keeps its outline: Co0 (top plate outn), Co1 (top plate outp), anti-parallel, each output seeing one top
     # and one bottom plate
-    co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
-    co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
-    wc, hc = co0.cell.dbbox().width(), co0.cell.dbbox().height()
     assert lb.top - hc > r0.top + 2.0, (lb.top - hc, r0.top)
     C.place('Co1', co1, x0 - GAP - wc, lb.top - hc)
     C.place('Co0', co0, x0 - 2 * GAP - 2 * wc, lb.top - hc)

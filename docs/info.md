@@ -1019,47 +1019,47 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/tx_cml/tx_pvt.png) |
 
-**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-10 20:36; blocks simulated from their R + C extraction: `tx_cml`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/tx_cml.md](modules/pex/tx_cml.md).
+**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-11 02:49; blocks simulated from their R + C extraction: `tx_cml`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/tx_cml.md](modules/pex/tx_cml.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| far-end eye height, TX_SWING 0 | 194 mV | 197 mV | +1.4 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 211 mV | +7.3 % |  |  |
-| supply current, TX_SWING 0 | 4.15 mA | 4.33 mA | +4.5 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 1 | 258 mV | 261 mV | +1.0 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 280 mV | +6.9 % |  |  |
-| supply current, TX_SWING 1 | 5.33 mA | 5.55 mA | +4.1 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2 | 320 mV | 322 mV | +0.7 % | ≥ 100 | pass |
-| far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 344 mV | +6.1 % |  |  |
-| supply current, TX_SWING 2 | 6.46 mA | 6.70 mA | +3.6 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 3 | 377 mV | 378 mV | +0.3 % |  |  |
-| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 398 mV | +4.6 % |  |  |
-| supply current, TX_SWING 3 | 7.49 mA | 7.69 mA | +2.7 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 0 | 194 mV | 227 mV | +17.0 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 0 | 197 mV | 230 mV | +17.0 % |  |  |
+| supply current, TX_SWING 0 | 4.15 mA | 4.81 mA | +15.9 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 1 | 258 mV | 300 mV | +16.0 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 1 | 262 mV | 304 mV | +15.9 % |  |  |
+| supply current, TX_SWING 1 | 5.33 mA | 6.13 mA | +15.0 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2 | 320 mV | 365 mV | +14.2 % | ≥ 100 | pass |
+| far-end swing (p-p, diff), TX_SWING 2 | 324 mV | 370 mV | +14.1 % |  |  |
+| supply current, TX_SWING 2 | 6.46 mA | 7.33 mA | +13.4 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 3 | 377 mV | 416 mV | +10.4 % |  |  |
+| far-end swing (p-p, diff), TX_SWING 3 | 381 mV | 420 mV | +10.3 % |  |  |
+| supply current, TX_SWING 3 | 7.49 mA | 8.25 mA | +10.2 % | ≤ 10.00 | pass |
 | far-end eye width, TX_SWING 2 | 0.96 UI | 0.96 UI | +0.0 % | ≥ 0.75 | pass |
-| eye height at the TX pin, TX_SWING 2 | 328 mV | 329 mV | +0.2 % |  |  |
-| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 311 mV | +2.1 % | ≥ 100 | pass |
-| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 5.7 % of settled | +57.3 % | ≤ 10.0 | pass |
-| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 8.4 % of settled | +79177.4 % |  |  |
-| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 9.3 % of settled | +825.1 % |  |  |
-| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 27.0 % of settled | +2.3 % |  |  |
-| RX-core settling to ±5 %, TX_SWING 2 | 2.90 ns | 6.18 ns | +112.9 % |  |  |
+| eye height at the TX pin, TX_SWING 2 | 328 mV | 374 mV | +14.1 % |  |  |
+| far-end eye height over a ±0.2 UI window, TX_SWING 2 | 304 mV | 349 mV | +14.8 % | ≥ 100 | pass |
+| RX-core dip after an edge (ringing), TX_SWING 2 | 3.6 % of settled | 3.6 % of settled | -0.2 % | ≤ 10.0 | pass |
+| RX-core overshoot after an edge, TX_SWING 2 | 0.0 % of settled | 0.0 % of settled | +21.7 % |  |  |
+| RX-core undershoot after the first peak, TX_SWING 2 | 1.0 % of settled | 1.0 % of settled | -0.5 % |  |  |
+| RX-core p-p in the 0.3–0.7 UI window, TX_SWING 2 | 26.4 % of settled | 26.2 % of settled | -0.9 % |  |  |
+| RX-core settling to ±5 %, TX_SWING 2 | 2.90 ns | 2.90 ns | +0.0 % |  |  |
 | RX-core ringing frequency, TX_SWING 2 | 1370 MHz | 1332 MHz | -2.8 % |  |  |
-| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 22.2 % of settled | +32.5 % |  |  |
-| far-end eye height without the edge cap (reference), TX_SWING 2 | 324 mV | 326 mV | +0.6 % |  |  |
-| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 256 mV | +0.6 % | ≥ 100 | pass |
-| worst far-end eye width over corners, TX_SWING 2 | 0.95 UI | 0.95 UI | +0.0 % | ≥ 0.70 | pass |
-| worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 243 mV | +0.4 % | ≥ 100 | pass |
-| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 8.0 % of settled | +91.8 % | ≤ 10.0 | pass |
-| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 12.9 % of settled | +86266.5 % |  |  |
-| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 27.5 % of settled | +3.1 % |  |  |
-| worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 6.75 ns | +132.4 % |  |  |
-| far-end eye width, TX_SWING 2, 35 cm line | 0.71 UI | 0.74 UI | +4.2 % |  |  |
-| far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 325 mV | +0.4 % |  |  |
-| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 202 mV | -1.3 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.33 mA | +3.4 % | ≤ 10.00 | pass |
-| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 403 mV | +1.3 % | ≥ 100 | pass |
-| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.19 mA | +2.1 % | ≤ 10.00 | pass |
-| supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +50.0 % | ≤ 5.00 | pass |
+| RX-core dip after an edge without the edge cap (reference), TX_SWING 2 | 16.8 % of settled | 16.7 % of settled | -0.1 % |  |  |
+| far-end eye height without the edge cap (reference), TX_SWING 2 | 324 mV | 370 mV | +14.1 % |  |  |
+| worst far-end eye height over corners, TX_SWING 2 | 255 mV | 274 mV | +7.6 % | ≥ 100 | pass |
+| worst far-end eye width over corners, TX_SWING 2 | 0.95 UI | 0.96 UI | +1.1 % | ≥ 0.70 | pass |
+| worst far-end eye height over a ±0.2 UI window, corners, TX_SWING 2 | 242 mV | 260 mV | +7.7 % | ≥ 100 | pass |
+| worst RX-core dip after an edge over corners, TX_SWING 2 | 4.2 % of settled | 4.3 % of settled | +3.4 % | ≤ 10.0 | pass |
+| worst RX-core overshoot over corners, TX_SWING 2 | 0.0 % of settled | 0.2 % of settled | +1327.2 % |  |  |
+| worst RX-core p-p in the 0.3–0.7 UI window over corners, TX_SWING 2 | 26.6 % of settled | 26.4 % of settled | -0.7 % |  |  |
+| worst RX-core settling to ±5 % over corners, TX_SWING 2 | 2.90 ns | 2.90 ns | +0.0 % |  |  |
+| far-end eye width, TX_SWING 2, 35 cm line | 0.71 UI | 0.73 UI | +2.8 % |  |  |
+| far-end eye height, TX_SWING 2, 35 cm line | 324 mV | 369 mV | +14.1 % |  |  |
+| far-end eye height, TX_SWING 2, iref 6 µA (bias ×0.6) | 204 mV | 239 mV | +17.1 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 6 µA (bias ×0.6) | 4.19 mA | 4.87 mA | +16.2 % | ≤ 10.00 | pass |
+| far-end eye height, TX_SWING 2, iref 14 µA (bias ×1.4) | 398 mV | 423 mV | +6.4 % | ≥ 100 | pass |
+| supply current, TX_SWING 2, iref 14 µA (bias ×1.4) | 8.02 mA | 8.55 mA | +6.6 % | ≤ 10.00 | pass |
+| supply current, en = 0 (excl. iref) | 0.00 µA | 0.00 µA | +0.0 % | ≤ 5.00 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
@@ -1069,7 +1069,7 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/pex/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/pex/tx_cml/tx_pvt.png) |
 
-**Layout quality (tx_cml, `66ede8b+wt`)**: worst clock-to-high-Z coupling 4.36 fF; worst differential ΔC 19.8 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 18.00 µm; worst IR drop VDD 12.93 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+**Layout quality (tx_cml, `6b76f78+wt`)**: worst clock-to-high-Z coupling 0.533 fF; worst differential ΔC 23.6 %; worst gradient-induced mismatch 0.180 %; worst centroid offset 18.00 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
 
 | Layout analysis | Result |
 |:----|:--------|

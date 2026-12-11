@@ -14,7 +14,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [pll_vco](layout/pll_vco.md) | `8e9e1a1+wt` | 44.9 | 1.2 | – | 0.561 | 28.73 | 6.89 | 6.38 | 0.05 | 5.0 | 0.26 |
 | [rx_la](layout/rx_la.md) | `4c244b4+wt` | 38.6 | 0.412 | 42.8 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.8 | 0.18 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | 6.5 | 0.00 |
-| [tx_cml](layout/tx_cml.md) | `66ede8b+wt` | 70.6 | 4.36 | 19.8 | 0.180 | 18.00 | 12.93 | 18.40 | 0.77 | 8.8 | 0.42 |
+| [tx_cml](layout/tx_cml.md) | `6b76f78+wt` | 70.6 | 0.533 | 23.6 | 0.180 | 18.00 | 5.68 | 19.57 | 0.79 | 8.8 | 0.62 |
 | [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 | 0.01 |
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 | 0.09 |
 | [pll_pfd](layout/pll_pfd.md) | `d0d0d5c+wt` | 5.62 | – | 42 | – | – | – | – | – | 6.3 | 0.08 |
@@ -27,16 +27,17 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `4c244b4+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `6b76f78+wt` |
 |:--|:--|--:|--:|
-| rx_la | area | 1.129e+04 | 4889 |
-| rx_la | weighted placement cost (HPWL) | 4589 | 2236 |
-| rx_la | worst critical-net C | 41.58 | 38.55 |
-| rx_la | worst clock-to-high-Z coupling | 0.00901 | 0.4122 |
-| rx_la | worst gradient-induced mismatch | 0.8165 | 0.3491 |
-| rx_la | worst centroid offset | 42.27 | 18.58 |
-| rx_la | worst differential ΔC | 24 | 42.79 |
-| rx_la | worst extracted spec margin | 8.811 | 10.85 |
+| tx_cml | area | 7410 | 4110 |
+| tx_cml | weighted placement cost (HPWL) | 1794 | 1180 |
+| tx_cml | worst critical-net C | 60.5 | 70.58 |
+| tx_cml | worst clock-to-high-Z coupling | 4.356 | 0.5325 |
+| tx_cml | worst J / J_max | 1.859 | 0.788 |
+| tx_cml | worst J / J_max | 1.859 | 0.788 |
+| tx_cml | worst centroid offset | 19.16 | 18 |
+| tx_cml | worst differential ΔC | 19.27 | 23.64 |
+| tx_cml | worst extracted spec margin | 18.55 | 14.51 |
 
 ## What was tried
 

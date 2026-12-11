@@ -9,7 +9,8 @@
   "3e8f742+wt",
   "d0d0d5c+wt",
   "8e9e1a1+wt",
-  "4c244b4+wt"
+  "4c244b4+wt",
+  "6b76f78+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -21,7 +22,8 @@
   "3e8f742+wt",
   "d0d0d5c+wt",
   "8e9e1a1+wt",
-  "4c244b4+wt"
+  "4c244b4+wt",
+  "6b76f78+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1008,6 +1010,43 @@
     "worst extracted spec margin": 10.847904857142856,
     "headline degradation": -48.70512794162654,
     "upper \u22123 dB frequency (min over corners) (extracted)": 345.7291222791586
+   }
+  },
+  "6b76f78+wt": {
+   "tx_cml": {
+    "area": 4109.6317500000005,
+    "device-area utilisation": 23.629113484438108,
+    "wirelength met1\u2013met4 (half perimeter)": 2990.955,
+    "via1\u2013via3 cuts": 6115,
+    "weighted placement cost (HPWL)": 1179.755,
+    "critical-net HPWL sum": 825.74,
+    "worst critical-net C": 70.58045999999996,
+    "critical-net C, weighted sum": 1108.3679200000001,
+    "worst clock-to-high-Z coupling": 0.5325400000000001,
+    "worst differential \u0394C": 23.637047435943167,
+    "clock-to-victim proximity area": 0.66,
+    "worst clock-net Elmore delay": 2.827037931020046,
+    "worst gradient-induced mismatch": 0.17999999999999994,
+    "worst centroid offset": 17.999999999999993,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 25.733000000000004,
+    "groups with matched orientation": 3,
+    "worst pair asymmetry (mirror XOR)": 4.65603146600855,
+    "worst IR drop VDD": 5.676000000000014,
+    "worst IR drop VSS": 19.56959,
+    "worst J / J_max": 0.7879818594106421,
+    "supply current at the analysis point": 7.04726,
+    "m1 window density max": 46.685,
+    "m2 window density max": 70.05,
+    "m3 window density max": 70.04999999999998,
+    "m4 window density max": 26.279999999999998,
+    "worst latch-up distance": 8.75,
+    "worst antenna ratio / limit": 0.6171428571428572,
+    "min victim-net to clock-net distance": 4.0,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 14.50669999999999,
+    "headline degradation": 14.159472609020636,
+    "far-end eye height, TX_SWING 2 (extracted)": 365.4624265380905
    }
   }
  }
