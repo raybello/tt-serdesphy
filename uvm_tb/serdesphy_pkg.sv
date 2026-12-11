@@ -99,14 +99,15 @@ package serdesphy_pkg;
   `include "tests/corner_case_test.sv"
   `include "tests/fifo_loopback_test.sv"
   `include "tests/cdr_freq_offset_test.sv"
-`ifndef GATE_LEVEL
-  // White-box RTL tests that probe internal sub-module hierarchy inside serdesphy_digital
+  // pin-level directed tests (run on the RTL and the gate-level netlist)
   `include "tests/test_mode_test.sv"
-  `include "tests/prbs_generator_test.sv"
-  `include "tests/prbs_checker_test.sv"
   `include "tests/status_sticky_test.sv"
   `include "tests/pll_clock_loss_test.sv"
   `include "tests/fifo_stream_test.sv"
+`ifndef GATE_LEVEL
+  // White-box RTL tests that probe internal sub-module hierarchy inside serdesphy_digital
+  `include "tests/prbs_generator_test.sv"
+  `include "tests/prbs_checker_test.sv"
 `endif
 
 endpackage : serdesphy_pkg
