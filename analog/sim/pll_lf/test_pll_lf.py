@@ -83,7 +83,7 @@ def run(r):
         if c == nom:
             c09 = np.interp(0.9, vbs, cv)
             c06 = np.interp(0.6, vbs, cv)
-            sk.annotate(ax, 0.6, c06 * 1e12, f'{c06 * 1e12:.1f} pF at 0.6 V\n({100 * c06 / c09:.0f} % of 0.9 V)', dx=-30, dy=-60)
+            sk.annotate(ax, 0.6, c06 * 1e12, f'{c06 * 1e12:.1f} pF at 0.6 V\n({100 * c06 / c09:.0f} % of 0.9 V)', dx=30, dy=-60)
     ax.axvspan(0.5, 1.3, color='tab:blue', alpha=0.06, label='vctrl range')
     ax.set(xlabel='vctrl DC (V)', ylabel='C1 + C2 at 10 kHz (pF)', title='Loop-filter capacitance vs. bias (MOS C1)')
     ax.legend()
@@ -110,7 +110,7 @@ def run(r):
         a1.plot(fc, 0, 'o', color=f'C{c}')
         a2.plot(fc, pm - 180, 'o', color=f'C{c}')
         if c == 2:
-            sk.annotate(a2, fc, pm - 180, f'code 2: fc {fc / 1e6:.2f} MHz\nPM {pm:.0f}°', dx=30, dy=-40)
+            sk.annotate(a2, fc, pm - 180, f'code 2: fc {fc / 1e6:.2f} MHz\nPM {pm:.0f}°', dx=20, dy=40)
     a1.axhline(0, color='k', lw=0.8)
     a1.axvline(FREF / 10, color='tab:red', ls='--', lw=1, label='f_ref / 10 (continuous-time model accurate below)')
     a1.set(ylabel='|open-loop gain| (dB)', ylim=(-60, 100), title=f'Loop gain with the measured filter (tt), Kvco {kvco / 1e6:.0f} MHz/V, N = 10')

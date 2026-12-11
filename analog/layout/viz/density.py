@@ -138,8 +138,8 @@ def fig_latchup(lay, block, rev):
                                    fc=C.INK2, ec='none', alpha=0.35, zorder=1))
     if wpt:
         ax.plot(*wpt, 'o', mfc='none', mec=C.STATUS['critical'] if worst > lim else C.INK, ms=12, mew=1.5, zorder=6)
-        ax.annotate(f'worst {worst:.1f} µm', wpt, xytext=(8, 8), textcoords='offset points', fontsize=8, color=C.INK,
-                    zorder=7)
+        ax.annotate(f'worst {worst:.1f} µm', wpt, xytext=(9, 9), textcoords='offset points', fontsize=8, color=C.INK,
+                    zorder=7, bbox=C.LABEL_BOX)
     C.outline(ax, lay, devices=False)
     C.layout_axes(ax, lay)
     C.scalebar(ax, lay)
@@ -231,7 +231,7 @@ def fig_antenna(lay, block, rev, ant):
         ax.plot(a['x'], a['y'], 'o', mfc='none', mec=C.STATUS['critical'], ms=14, mew=1.6, zorder=7)
     for a in sorted(ant, key=lambda a: -a['frac'])[:3]:
         ax.annotate(f"{a['layer']} {a['ratio']:.0f}:1", (a['x'], a['y']), xytext=(6, 6), textcoords='offset points',
-                    fontsize=7.5, color=C.INK, zorder=8)
+                    fontsize=7.5, color=C.INK, zorder=8, bbox=C.LABEL_BOX)
     C.layout_axes(ax, lay)
     C.scalebar(ax, lay)
     cb = fig.colorbar(sc, ax=ax, shrink=0.8, pad=0.01, extend='max')

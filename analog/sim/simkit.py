@@ -282,13 +282,40 @@ def style():
         'axes.grid': True, 'grid.alpha': 0.3, 'axes.titlesize': 11.5, 'axes.titleweight': 'bold',
         'axes.labelsize': 10, 'legend.fontsize': 8, 'xtick.labelsize': 9, 'ytick.labelsize': 9,
         'axes.spines.top': False, 'axes.spines.right': False, 'savefig.bbox': 'tight',
+        # spacing: every figure lays itself out, so stacked / side-by-side panels never run their titles, tick
+        # labels and axis labels into each other (no test calls tight_layout)
+        'figure.constrained_layout.use': True, 'figure.constrained_layout.h_pad': 0.06,
+        'figure.constrained_layout.w_pad': 0.06, 'figure.constrained_layout.hspace': 0.04,
+        'figure.constrained_layout.wspace': 0.04,
+        'legend.framealpha': 0.9,
     })
     return plt
 
 
+def headroom(ax, frac=0.12, top=True):
+    """Extend the y range by frac of its span (top or bottom) so an annotation or legend sits clear of the data
+    and of the title."""
+    lo, hi = ax.get_ylim()
+    d = (hi - lo) * frac
+    ax.set_ylim(lo, hi + d) if top else ax.set_ylim(lo - d, hi)
+
+
 def annotate(ax, x, y, text, dx=20, dy=20, color='black', fs=8.5):
+    """Boxed callout with an arrow to (x, y). The box is drawn above the data (zorder) and clipped to the figure,
+    never over the title: pass dx/dy that keep it inside the axes (negative dx near the right edge)."""
     ax.annotate(text, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=fs, color=color,
-                arrowprops=dict(arrowstyle='->', color=color, lw=0.8),
+                ha='right' if dx < 0 else 'left', va='top' if dy < 0 else 'bottom', zorder=10,
+                arrowprops=dict(arrowstyle='->', color=color, lw=0.8, shrinkA=2, shrinkB=2),
+                bbox=dict(boxstyle='round,pad=0.25', fc='white', ec=color, lw=0.6, alpha=0.9))
+
+
+def callout_top(ax, x, y, text, xt, color='black', fs=8.5, yt=0.97):
+    """Boxed callout parked in the top strip of the axes (yt: axes fraction of its top edge; make room with
+    headroom()) with an arrow down to the data point (x, y), so the box hides no bars or curves. xt is the box's
+    x (data); the box grows away from x."""
+    ax.annotate(text, (x, y), xytext=(xt, yt), textcoords=ax.get_xaxis_transform(), fontsize=fs, color=color,
+                ha='left' if xt >= x else 'right', va='top', zorder=10,
+                arrowprops=dict(arrowstyle='->', color=color, lw=0.8, shrinkA=2, shrinkB=2),
                 bbox=dict(boxstyle='round,pad=0.25', fc='white', ec=color, lw=0.6, alpha=0.9))
 
 

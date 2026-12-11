@@ -195,7 +195,8 @@ def run(r):
         ax.axvline(ctr, color='tab:red', ls=':', lw=1)
         ax.annotate('', xy=(ctr, h / 2 * 1e3), xytext=(ctr, -h / 2 * 1e3),
                     arrowprops=dict(arrowstyle='<->', color='tab:red'))
-        ax.text(ctr + 0.05, 0, f'height {h * 1e3:.0f} mV\nwidth {w:.2f} UI', color='tab:red', fontsize=8, va='center')
+        ax.text(ctr - 0.04, 0, f'height {h * 1e3:.0f} mV\nwidth {w:.2f} UI', color='tab:red', fontsize=8, va='center',
+                ha='right', zorder=10, bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
         ax.set_title(f'TX_SWING {c}: tail {4 + 1.333 * c:.1f} mA, {ivd * 1e3:.1f} mA total', fontsize=10)
         ax.set(xlabel='time (UI)' if c >= 2 else '', ylabel='RXP − RXN at receiver (mV)' if c % 2 == 0 else '')
     fig.suptitle('Far-end eye at 240 Mbps (PRBS-7 Manchester, tt): TX pads → 5 cm line → 100 Ω at RX pins → RX pads', fontsize=11)
@@ -261,7 +262,7 @@ def run(r):
         ax.axvspan(0.3, 0.7, color='tab:green', alpha=0.08)
         ax.axhspan(0.95, 1.05, color='tab:gray', alpha=0.12)
         ax.set(xlim=(0, 1.8), ylim=(-0.05, 1.12), xlabel='time after the zero crossing (UI)',
-               title=f"{lab}: eye {m['eye_h'] * 1e3:.0f} mV, settles in {m['rx']['settle'] * 1e9:.2f} ns")
+               title=f"{lab}:\neye {m['eye_h'] * 1e3:.0f} mV, settles in {m['rx']['settle'] * 1e9:.2f} ns")
         ax.legend(fontsize=7.5, loc='lower right')
     axs[0].set_ylabel('normalised (settled = 1)')
     fig.suptitle('Edge-averaged step, TX_SWING 2 (tt): the reflections between the two pad paths, without and with '
@@ -279,7 +280,7 @@ def run(r):
         ax.plot((a[m, 0] - T0) * 1e9, a[m, col] * 1e3, lw=1.6, color=NODE_STYLE[key][0], ls=NODE_STYLE[key][1],
                 label=lab)
     ax.set(xlabel='time (ns)', ylabel='differential (mV)', title='Signal along the link, TX_SWING 2 (tt)')
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=8, loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=3)
     r.figure(fig, 'tx_link', 'The same bits at the driver, at the TX pin and at the receiver: the pad path\'s series '
              'resistance and capacitance set how much of the driver swing arrives.')
 

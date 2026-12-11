@@ -173,7 +173,8 @@ def run(r):
     sk.annotate(a2, t[on][np.argmax(np.abs(im[on]))] * 1e9, im[on][np.argmax(np.abs(im[on]))] * 1e6, f'peak {ipk * 1e6:.2f} µA',
                 dx=40, dy=-10)
     a2.axhline(40 / 8, color='tab:red', ls='--', lw=0.8)
-    a2.text(820, 40 / 8, 'I_cp / 8', color='tab:red', fontsize=7, va='bottom')
+    a2.annotate('I_cp / 8', (820, 40 / 8), xytext=(0, 3), textcoords='offset points', color='tab:red', fontsize=7,
+                va='bottom')
     a2.set(ylabel='current from\nvctrl (µA)')
     a3.plot(t * 1e9, vp, color='tab:orange')
     a3.set(xlabel='time (ns)', ylabel='pin (V)', xlim=(50, 1000))

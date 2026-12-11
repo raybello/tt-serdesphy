@@ -192,8 +192,8 @@ def analyse(block, lay, rev, outdir, nets=None):
         k = int(np.argmax(P[:, 2]))
         worst[net] = (float(P[k, 2]), float(P[k, 0]), float(P[k, 1]))
         ax.plot(P[k, 0], P[k, 1], 'o', mfc='none', mec=C.STATUS['critical'], ms=11, mew=1.6, zorder=6)
-        ax.annotate(f'{P[k, 2]:.2f} mV', (P[k, 0], P[k, 1]), xytext=(6, 6), textcoords='offset points', fontsize=8,
-                    color=C.INK, zorder=7)
+        ax.annotate(f'{P[k, 2]:.2f} mV', (P[k, 0], P[k, 1]), xytext=(9, 9), textcoords='offset points', fontsize=8,
+                    color=C.INK, zorder=7, bbox=C.LABEL_BOX)
         C.outline(ax, lay)
         C.layout_axes(ax, lay)
         ax.set_title(f'{net}: worst {P[k, 2]:.2f} mV', loc='left', fontsize=9)

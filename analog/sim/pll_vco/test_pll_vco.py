@@ -109,7 +109,8 @@ def run(r):
     fmin, fmax = np.nanmin(tune[0][1]), np.nanmax(tune[15][1])
     sk.annotate(ax, vl, 240, f'lock point, trim 8:\nvctrl = {vl:.2f} V', dx=60, dy=-70, color='tab:red')
     sk.annotate(ax, VCS[0], fmin / 1e6, f'min {fmin / 1e6:.0f} MHz', dx=25, dy=25)
-    sk.annotate(ax, VCS[-1], fmax / 1e6, f'max {fmax / 1e6:.0f} MHz', dx=-90, dy=10)
+    sk.headroom(ax, 0.1)                                       # the max callout under the title, not on it
+    sk.annotate(ax, VCS[-1], fmax / 1e6, f'max {fmax / 1e6:.0f} MHz', dx=-20, dy=6)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 15))
     fig.colorbar(sm, ax=ax, label='VCO_TRIM code')
     ax.set(xlabel='vctrl (V)', ylabel='frequency (MHz)', title='VCO tuning curves, all trim codes (tt, 27 °C, 1.80 V)')
@@ -136,7 +137,8 @@ def run(r):
         ax.plot(v, np.gradient(f, v) / 1e6, marker='o', ms=3, color=cmap(c / 15), label=f'trim {c}')
     ax.axvspan(*VC_WIN, color='tab:blue', alpha=0.06, label='CP linear range')
     ax.plot([vl], [kl], 'r*', ms=12)
-    sk.annotate(ax, vl, kl, f'Kvco at lock = {kl:.0f} MHz/V', dx=30, dy=30, color='tab:red')
+    sk.headroom(ax, 0.15)
+    sk.annotate(ax, vl, kl, f'Kvco at lock = {kl:.0f} MHz/V', dx=30, dy=45, color='tab:red')
     ax.set(xlabel='vctrl (V)', ylabel='Kvco (MHz/V)', title='VCO gain vs. vctrl (tt, 27 °C, 1.80 V)')
     ax.legend()
     r.figure(fig, 'vco_kvco', 'Kvco = df/dvctrl. The PLL loop filter is sized for the value at the lock point; the '
@@ -173,12 +175,14 @@ def run(r):
               for row in rows]
     ax.set_xticks(xs, labels, rotation=90, fontsize=6.5)
     worst = min(rows, key=lambda q: q['margin'])
-    sk.annotate(ax, rows.index(worst), 240, f"smallest vctrl margin:\n{labels[rows.index(worst)]}\n{worst['margin']:.2f} V "
-                f"(trim {worst['code']})", dx=30, dy=60)
+    sk.headroom(ax, 0.4)                                       # legend row and callout above the bars
+    wx = rows.index(worst)
+    sk.callout_top(ax, wx, 240, f"smallest vctrl margin: {labels[wx]}\n{worst['margin']:.2f} V (trim {worst['code']})",
+                   wx + 1.5 if wx < len(rows) / 2 else wx - 1.5, yt=0.86)
     ax.set(ylabel='frequency (MHz)', title='VCO coverage at every PVT corner (bar: trim 0 @ min vctrl … trim 15 @ max vctrl)')
     ax.plot([], [], 'k_', label='trim 9, vctrl 0.9 V')
     ax.vlines([], 0, 0, color='tab:green', lw=4, label='240 MHz lockable with ≥ 0.1 V vctrl margin')
-    ax.legend(loc='upper right')
+    ax.legend(loc='upper center', ncol=3, fontsize=7.5)
     r.figure(fig, 'vco_pvt_coverage', 'Tuning span at all 45 process/temperature/supply corners plus ±30 % bias current (the bias generator\'s spread). '
              'Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare.')
     r.metric('worst-case lock margin over PVT', worst['margin'], 'V', 0.1, None, labels[rows.index(worst)], fmt='{:.2f}')
@@ -234,6 +238,7 @@ def run(r):
     for i in range(5):
         ax1.plot((t[m] - 60e-9) * 1e9, ph[i][m] + 2.1 * i, label=f'ph{i}')
     ax1.set(xlabel='time (ns)', ylabel='taps (offset 2.1 V each)', title=f'VCO taps at the lock point ({1 / T / 1e6:.1f} MHz, tt)')
+    sk.headroom(ax1, 0.12)                                     # legend row above the top trace
     ax1.legend(loc='upper right', ncol=5)
     names = [e[1] for e in edges[:11]]
     lim = 0.05 * 1e12 / 240e6
@@ -245,9 +250,12 @@ def run(r):
     ax2.set_xticks(range(10), names[:10], fontsize=8)
     ax2.set(ylabel='error (ps)', title=f'Phase spacing and position error (ideal T/10 = {T / 10 * 1e12:.0f} ps)')
     duty_err = (np.mean(duty) - 0.5) * T * 1e12
-    sk.annotate(ax2, 1 - 0.2, err[1] if len(err) > 1 else 0,
-                f'alternating ±{abs(duty_err):.0f} ps:\ncomplements inherit the\n{np.mean(duty) * 100:.1f} % tap duty', dx=40, dy=10)
-    ax2.legend(fontsize=7, loc='lower right')
+    sk.headroom(ax2, 0.18)                                     # callout above the bars ...
+    sk.headroom(ax2, 0.18, top=False)                          # ... legend row below them
+    sk.callout_top(ax2, 1 - 0.2, err[1] if len(err) > 1 else 0,
+                   f'alternating ±{abs(duty_err):.0f} ps: complements\ninherit the {np.mean(duty) * 100:.1f} % tap duty',
+                   1.4, fs=8)
+    ax2.legend(fontsize=7, loc='lower center', ncol=3)
     r.figure(fig, 'vco_phases', 'Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and '
              'how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and '
              'within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps\' duty error.')

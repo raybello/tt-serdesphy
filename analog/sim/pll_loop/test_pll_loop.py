@@ -101,6 +101,8 @@ def run(r):
                         workers=len(CORNERS))
     res = {d.tag: analyse(wd, d.tag[2]) for d, wd, _ in runs}
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(9, 7.5), sharex=True)
+    # lock-time callouts stacked so their arrows never cross: the earliest lock gets the lowest box
+    order = sorted((c for c in CORNERS if not np.isnan(res[c]['t_lock'])), key=lambda c: res[c]['t_lock'])
     for i, c in enumerate(CORNERS):
         q = res[c]
         lab = f'{sk.clabel(c)} (trim {codes[c]})'
@@ -108,8 +110,9 @@ def run(r):
         a2.plot(q['tav'] * 1e6, q['fav'] / 1e6, color=f'C{i}', lw=0.9, label=lab)
         if not np.isnan(q['t_lock']):
             a2.axvline(q['t_lock'] * 1e6, color=f'C{i}', ls=':', lw=1)
-            sk.annotate(a2, q['t_lock'] * 1e6, 240, f'locked {(q["t_lock"] - T_RST) * 1e6:.2f} µs', dx=15 + 5 * i,
-                        dy=-40 - 25 * i, color=f'C{i}')
+            rank = len(order) - 1 - order.index(c)
+            sk.annotate(a2, q['t_lock'] * 1e6, 240, f'locked {(q["t_lock"] - T_RST) * 1e6:.2f} µs', dx=12,
+                        dy=-25 - 24 * rank, color=f'C{i}')
     a1.axvline(T_RST * 1e6, color='k', ls='--', lw=0.8)
     a1.set(ylabel='vctrl (V)', title='PLL lock from power-up (transistor level, CP code 2)')
     a1.legend(fontsize=7)
@@ -137,7 +140,7 @@ def run(r):
     a1.set(xlabel='time (µs)', ylabel='fb − ref edge (ns)', title='Phase error, each reference cycle (tt)', ylim=(-21, 21))
     m = q['t'] > TSTOP - 0.25e-6
     a2.plot((q['t'][m] - q['t'][m][0]) * 1e9, (q['vc'][m] - q['vc_end']) * 1e3)
-    sk.annotate(a2, 50, 0, f'ripple {q["ripple"] * 1e3:.2f} mV p-p', dx=20, dy=30)
+    sk.annotate(a2, 50, 0, f'ripple {q["ripple"] * 1e3:.2f} mV p-p', dx=20, dy=-40)
     a2.set(xlabel='time (ns)', ylabel='vctrl − mean (mV)', title='vctrl in lock: reference ripple')
     last = q['tm'] > TSTOP - 2e-6
     a3.hist((q['per'][last] - 1 / F0) * 1e12, bins=40)

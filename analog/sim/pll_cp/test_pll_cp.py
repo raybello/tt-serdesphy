@@ -129,12 +129,12 @@ def run(r):
         if c == 2:
             r.metric('compliance low edge, code 2', max(lo, lo2), 'V', None, WIN[0], 'tt', fmt='{:.2f}')
             r.metric('compliance high edge, code 2', min(hi, hi2), 'V', WIN[1], None, 'tt', fmt='{:.2f}')
-            sk.annotate(ax, max(lo, lo2), INOM[c] * 0.9e6, f'±10 % window\nstarts {max(lo, lo2):.2f} V', dx=10, dy=-50)
-            sk.annotate(ax, min(hi, hi2), INOM[c] * 0.9e6, f'ends {min(hi, hi2):.2f} V', dx=-80, dy=-50)
+            sk.annotate(ax, max(lo, lo2), INOM[c] * 0.9e6, f'±10 % window\nstarts {max(lo, lo2):.2f} V', dx=10, dy=-12)
+            sk.annotate(ax, min(hi, hi2), INOM[c] * 0.9e6, f'ends {min(hi, hi2):.2f} V', dx=-12, dy=-12)
     ax.axvspan(*WIN, color='tab:blue', alpha=0.06, label='vctrl operating range')
     ax.set(xlabel='output voltage (V)', ylabel='current (µA)', ylim=(0, 100),
            title='Charge-pump currents vs. output voltage (tt, 27 °C, 1.80 V)')
-    ax.legend(ncol=2, fontsize=7)
+    ax.legend(fontsize=7, loc='upper left', bbox_to_anchor=(1.01, 1.0))    # beside the plot, off the curves
     r.figure(fig, 'cp_currents', 'Up (solid) and down (dashed) currents for every CP_CURRENT code. The flat region '
              'must cover the VCO\'s control range (blue).', headline=True)
 
@@ -182,7 +182,15 @@ def run(r):
     a2.set_xticks(x, labels, rotation=90, fontsize=6.5)
     a2.legend(loc='upper right')
     k = int(np.argmax(np.abs(mms)))
-    sk.annotate(a2, k, mms[k], f'worst: {labels[k]}\n{mms[k]:.1f} %', dx=20, dy=20)
+    # callout in the empty half of the band (above the bars when the worst is negative), not over the bars
+    xt = k + 1.5 if k < len(x) / 2 else k - 1.5
+    if mms[k] < 0:
+        sk.callout_top(a2, k, mms[k], f'worst: {labels[k]}\n{mms[k]:.1f} %', xt, yt=0.9)
+    else:
+        a2.annotate(f'worst: {labels[k]}\n{mms[k]:.1f} %', (k, mms[k]), xytext=(xt, 0.1),
+                    textcoords=a2.get_xaxis_transform(), ha='left' if xt > k else 'right', va='bottom', fontsize=8.5,
+                    zorder=10, arrowprops=dict(arrowstyle='->', color='black', lw=0.8, shrinkA=2, shrinkB=2),
+                    bbox=dict(boxstyle='round,pad=0.25', fc='white', ec='black', lw=0.6, alpha=0.9))
     r.figure(fig, 'cp_pvt', 'Current and worst-case mismatch at every corner for the default setting. The absolute '
              'current tracks the bias reference (ideal here); the PLL bandwidth scales with it.')
     r.metric('worst |mismatch| over PVT, code 2', float(np.max(np.abs(mms))), '%', None, 10, '45 corners', fmt='{:.2f}')
@@ -211,7 +219,9 @@ def run(r):
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc='upper left')
     k = int(np.argmax(np.abs(tos)))
-    sk.annotate(ax2, vouts[k], tos[k], f'worst {tos[k]:.1f} ps', dx=-60, dy=25)
+    for a in (ax, ax2):                                       # same margin on both scales keeps them aligned
+        sk.headroom(a, 0.12)
+    sk.annotate(ax2, vouts[k], tos[k], f'worst {tos[k]:.1f} ps', dx=-20, dy=6)
     r.figure(fig, 'cp_charge', 'Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. '
              'The loop cancels it with a static phase offset between reference and feedback.')
     r.metric('static phase offset from CP (max |·|)', float(np.max(np.abs(tos))), 'ps', None, 50,

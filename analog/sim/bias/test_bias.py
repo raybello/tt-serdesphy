@@ -96,8 +96,10 @@ def run(r):
     ax.set_xticks(range(len(corners)), labels, rotation=90, fontsize=6)
     ax.set(ylabel='output current (µA)', title='Bias output current across process (MOS + resistor) / temperature / supply')
     k = int(np.argmin(allc)); sk.annotate(ax, k, allc[k], f'min {allc[k]:.2f} µA\n{labels[k]}', dx=20, dy=-40)
-    k = int(np.argmax(allc)); sk.annotate(ax, k, allc[k], f'max {allc[k]:.2f} µA\n{labels[k]}', dx=-90, dy=20)
-    ax.legend(fontsize=7, loc='lower right')
+    sk.headroom(ax, 0.22)                                      # max callout and legend above the bars, under the title
+    k = int(np.argmax(allc)); left = k < len(allc) / 2         # callout toward the middle, legend on the other side
+    sk.annotate(ax, k, allc[k], f'max {allc[k]:.2f} µA\n{labels[k]}', dx=20 if left else -20, dy=6)
+    ax.legend(fontsize=7, loc='upper right' if left else 'upper left')
     r.figure(fig, 'bias_pvt', 'Mean output current at every corner. The reference is VDD/3 across a poly resistor, so '
              'the resistor corners (hh/ll) and the supply move it; the VCO trim calibration and the PLL loop absorb '
              'this spread.', headline=True)

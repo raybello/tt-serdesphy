@@ -101,10 +101,12 @@ def run(r):
     for k in range(10):
         if INVERTED[k]:
             a2.axvspan(k - 0.4, k + 0.4, color='tab:purple', alpha=0.05)
-    a2.text(1, a2.get_ylim()[1] * 0.85 if a2.get_ylim()[1] > 0 else 0.02, 'shaded: complement phases (one more inverter)',
+    sk.headroom(a2, 0.14)                                       # room for the note above the band ...
+    sk.headroom(a2, 0.14, top=False)                            # ... and the legend below it
+    a2.text(0.01, 0.985, 'shaded: complement phases (one more inverter)', transform=a2.transAxes, va='top',
             fontsize=7, color='tab:purple')
     a2.set(xlabel='phase k', ylabel='error vs k·T/10 (UI,\ncommon delay removed)', xticks=range(10))
-    a2.legend(fontsize=7, loc='lower right')
+    a2.legend(fontsize=7, loc='lower center', ncol=4)
     r.figure(fig, 'samplers_instants', 'Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: '
              'deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run '
              'one inverter late; that and the VCO\'s own phase error (pll_vco) make up the CDR\'s sampling-grid error.',

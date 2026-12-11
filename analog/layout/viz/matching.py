@@ -306,8 +306,9 @@ def fig_dc(block, dc, rev):
     ax.set_yticks(y)
     ax.set_yticklabels([f'{p} − {n}' for p, n, _, _ in dc])
     for k, t in enumerate(dc):
-        ax.text(t[3], y[k], f'  {t[2]:+.2f} fF ', va='center', ha='left' if t[3] >= 0 else 'right', fontsize=7.5,
-                color=C.INK2)
+        ax.annotate(f'{t[2]:+.2f} fF', (t[3], y[k]), xytext=(4 if t[3] >= 0 else -4, 0), textcoords='offset points',
+                    va='center', ha='left' if t[3] >= 0 else 'right', fontsize=7.5, color=C.INK2, zorder=5,
+                    bbox=C.LABEL_BOX)
     lo, hi = min(min(v), -6), max(max(v), 6)
     ax.set_xlim(lo - 0.25 * (hi - lo), hi + 0.25 * (hi - lo))
     ax.set_xlabel('C(p) − C(n), % of C(p)   (dotted: ±5 %)')

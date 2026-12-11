@@ -174,17 +174,6 @@ def tile(lay, rev, outdir):
     tot = sum(maps.values())
     im = ax.imshow(20 * np.log10(tot / tot.max() + 1e-6), origin='lower', extent=ext, cmap='magma', vmin=-60, vmax=0,
                    zorder=1)
-    for n, b in blocks.items():
-        col = C.STATUS['critical'] if n in aggs else C.SERIES[0] if n in vics else C.INK2
-        ax.add_patch(Rectangle((b.left, b.bottom), b.width(), b.height(), fill=False, ec=col, lw=1.4 if col != C.INK2 else 0.6,
-                               zorder=4))
-        ax.text(b.left + 1, b.top - 1, n, fontsize=6.5, va='top', color='white', zorder=5,
-                bbox=dict(boxstyle='square,pad=0.15', fc=C.INK, ec='none', alpha=0.6))
-    for p in pairs:
-        ax.annotate('', p['p2'], p['p1'], arrowprops=dict(arrowstyle='<->', color='white', lw=1.0), zorder=6)
-        ax.text((p['p1'][0] + p['p2'][0]) / 2, (p['p1'][1] + p['p2'][1]) / 2 + 2, f"{p['dist']:.0f} µm",
-                color='white', fontsize=7, zorder=7, ha='center', va='bottom',
-                bbox=dict(boxstyle='square,pad=0.15', fc=C.INK, ec='none', alpha=0.6))
     ax.set_xlim(lay.bbox.left, lay.bbox.right)
     ax.set_ylim(lay.bbox.bottom, lay.bbox.top)
     ax.set_aspect('equal')
@@ -197,6 +186,37 @@ def tile(lay, rev, outdir):
     fig.legend(loc='outside lower center', ncol=2, fontsize=8)
     C.title(fig, 'Tile zoning: aggressor (red) and victim (blue) blocks, nearest-aggressor distance, substrate '
                  'noise proxy (taps as ground ties)', 'tile', rev)
+    # labels last, once limits, colour bar, legend and title have fixed the layout: their extents are final
+    fig.canvas.draw()
+    fig.set_layout_engine('none')                         # freeze it, so the placement checked here is what is saved
+    rend = fig.canvas.get_renderer()
+    taken = []                                            # display-space boxes of the block labels
+    for n, b in blocks.items():
+        col = C.STATUS['critical'] if n in aggs else C.SERIES[0] if n in vics else C.INK2
+        ax.add_patch(Rectangle((b.left, b.bottom), b.width(), b.height(), fill=False, ec=col, lw=1.4 if col != C.INK2 else 0.6,
+                               zorder=4))
+        t = ax.text(b.left + 1, b.top - 1, n, fontsize=6.5, va='top', color='white', zorder=5,
+                    bbox=dict(boxstyle='square,pad=0.15', fc=C.INK, ec='none', alpha=0.6))
+        taken.append(t.get_window_extent(rend).expanded(1.05, 1.15))
+    for p in pairs:
+        ax.annotate('', p['p2'], p['p1'], arrowprops=dict(arrowstyle='<->', color='white', lw=1.0), zorder=6)
+        mx, my = (p['p1'][0] + p['p2'][0]) / 2, (p['p1'][1] + p['p2'][1]) / 2
+        # the distance label goes above the arrow, else below / left / right of it: wherever it covers no block
+        # label and no other distance label
+        for dx, dy, ha, va in ((0, 4, 'center', 'bottom'), (0, -4, 'center', 'top'), (-6, 0, 'right', 'center'),
+                               (6, 0, 'left', 'center')):
+            t = ax.annotate(f"{p['dist']:.0f} µm", (mx, my), xytext=(dx, dy), textcoords='offset points',
+                            color='white', fontsize=7, zorder=7, ha=ha, va=va,
+                            bbox=dict(boxstyle='square,pad=0.15', fc=C.INK, ec='none', alpha=0.6))
+            e = t.get_window_extent(rend)
+            if not any(e.overlaps(o) for o in taken):
+                break
+            t.remove()
+        else:
+            t = ax.annotate(f"{p['dist']:.0f} µm", (mx, my), xytext=(0, 4), textcoords='offset points',
+                            color='white', fontsize=7, zorder=7, ha='center', va='bottom',
+                            bbox=dict(boxstyle='square,pad=0.15', fc=C.INK, ec='none', alpha=0.6))
+        taken.append(t.get_window_extent(rend))
     figs.append(('iso_tile', C.save(fig, f'{outdir}/iso_tile.png'),
                  'Aggressor blocks (red) and victim blocks (blue) on the tile, the distance from each victim to its '
                  'nearest aggressor, and a substrate resistive-mesh proxy (taps tie the substrate to ground): the '
@@ -205,7 +225,7 @@ def tile(lay, rev, outdir):
     if T.size:
         Tn = 20 * np.log10(T / T.max())
         fig, ax = plt.subplots(figsize=(7.5, 0.5 * len(aggs) + 1.8))
-        im = ax.imshow(Tn, cmap='magma', vmin=-40, vmax=0)
+        im = ax.imshow(Tn, cmap='magma', vmin=-40, vmax=0, aspect='auto')     # fill the width the title sets
         ax.set_xticks(range(len(vics)))
         ax.set_xticklabels(vics, rotation=30, ha='right')
         ax.set_yticks(range(len(aggs)))

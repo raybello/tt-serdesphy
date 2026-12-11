@@ -80,7 +80,7 @@ def run(r):
     ax.hist(mmv, bins=12, color='tab:purple', alpha=0.8)
     for k in (-3, 3):
         ax.axvline(np.mean(mmv) + k * np.std(mmv), color='k', ls=':', lw=1)
-    sk.annotate(ax, np.mean(mmv) + 3 * np.std(mmv), 1, f'mean {np.mean(mmv):.1f} %\n3σ {3 * np.std(mmv):.1f} %', dx=10, dy=40)
+    sk.annotate(ax, np.mean(mmv) + 3 * np.std(mmv), 1, f'mean {np.mean(mmv):.1f} %\n3σ {3 * np.std(mmv):.1f} %', dx=-10, dy=40)
     ax.set(xlabel='(I_up − I_dn) / I_avg at vctrl 0.9 V (%)', ylabel='samples',
            title=f'Charge-pump current mismatch, 40 µA setting ({N} samples)')
     r.figure(fig, 'mc_cp', 'Up/down current mismatch across mismatch samples. In lock the loop cancels it with a small '

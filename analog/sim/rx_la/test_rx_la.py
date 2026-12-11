@@ -129,7 +129,7 @@ def run(r):
                     label='tt 27 °C 1.80 V' if is_nom else None)
         if is_nom:
             sk.annotate(ax, fh, gm - 3, f'f_H {fh / 1e6:.0f} MHz', dx=10, dy=20, color='tab:red')
-            sk.annotate(ax, fl, gm - 3, f'f_L {fl / 1e6:.1f} MHz', dx=-90, dy=20, color='tab:red')
+            sk.annotate(ax, fl, gm - 3, f'f_L {fl / 1e6:.1f} MHz', dx=-25, dy=20, color='tab:red')
             sk.annotate(ax, np.sqrt(fl * fh), gm, f'{gm:.1f} dB', dx=0, dy=15, color='tab:red')
     ax.plot([], [], color='tab:gray', lw=0.6, label='other corners')
     ax.axvspan(30e6, 240e6, color='tab:blue', alpha=0.06, label='Manchester spectrum (240 Mchip/s)')
@@ -162,8 +162,9 @@ def run(r):
     jrms = [res[(nom, a)][2] / UI for a in AMPS]
     a1.semilogx(amps, jpp, 'o-', label='edge jitter p-p')
     a1.semilogx(amps, jrms, 's-', label='edge jitter RMS')
-    for x, e in zip(amps, errs):
-        a1.text(x, 0.02, f'{e} err', ha='center', fontsize=7, color='tab:red' if e else 'tab:green')
+    for x, e, jp in zip(amps, errs, jpp):                     # above each p-p marker, clear of the RMS curve
+        a1.annotate(f'{e} err', (x, jp), xytext=(0, 7), textcoords='offset points', ha='center', va='bottom',
+                    fontsize=7, color='tab:red' if e else 'tab:green')
     a1.axvline(25, color='tab:red', ls='--', lw=1, label='25 mV sensitivity target')
     a1.set(xlabel='input amplitude (mV p-p differential)', ylabel='UI', title='Output edge jitter vs. input (tt)')
     a1.legend(fontsize=7)
@@ -173,7 +174,7 @@ def run(r):
     a2.plot((a[m, 0] - T0) * 1e9, a[m, 3] * 1e3 * 20 + 0.9e3, lw=0.8, label='input ×20 (mV, offset)')
     a2.plot((a[m, 0] - T0) * 1e9, a[m, 1] * 1e3, lw=1.2, label='out (mV)')
     a2.set(xlabel='time (ns)', ylabel='mV', title='25 mV p-p input → CMOS output (tt)')
-    a2.legend(fontsize=7)
+    a2.legend(fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=2)     # below, off the waveforms
     r.figure(fig, 'la_sensitivity', 'Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps '
              'at several input amplitudes. Right: the waveform at the 25 mV sensitivity target.', headline=True)
     r.metric('chip errors at 25 mV p-p', res[(nom, 25e-3)][0], '', None, 0, 'tt, 92 chips', fmt='{:.0f}')

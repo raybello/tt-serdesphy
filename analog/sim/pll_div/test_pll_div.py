@@ -61,9 +61,13 @@ def run(r):
     m = a[:, 0] < 120e-9
     ax.plot(a[m, 0] * 1e9, a[m, 3] * 0.5 + 2.0, lw=0.8, label='clk 240 MHz (scaled, offset)')
     ax.plot(a[m, 0] * 1e9, a[m, 1], lw=1.5, label='fb')
-    sk.annotate(ax, tfirst * 1e9, 0.9, f'first fb edge {tfirst * 1e9 - 1.05:.1f} ns after reset release', dx=30, dy=40)
+    sk.headroom(ax, 0.32, top=False)                           # a free strip under the waveforms for callout + legend
+    ax.annotate(f'first fb edge {tfirst * 1e9 - 1.05:.1f} ns after reset release', (tfirst * 1e9, 0.9),
+                xytext=(tfirst * 1e9 + 3, -0.2), va='top', fontsize=8.5, zorder=10,
+                arrowprops=dict(arrowstyle='->', color='black', lw=0.8, shrinkA=2, shrinkB=2),
+                bbox=dict(boxstyle='round,pad=0.25', fc='white', ec='black', lw=0.6, alpha=0.9))
     ax.set(xlabel='time (ns)', ylabel='V', title=f'÷10 at 240 MHz (tt): ratio {ratio:.3f}, duty {duty * 100:.1f} %')
-    ax.legend(loc='lower right')
+    ax.legend(loc='lower right', ncol=2, fontsize=7.5)
     r.figure(fig, 'div_waveform', 'Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, '
              'high for five.', headline=True)
     r.metric('division ratio at 240 MHz', ratio, '', 9.99, 10.01, 'tt', fmt='{:.3f}')
@@ -86,7 +90,7 @@ def run(r):
     ax.axvspan(0, 363, color='tab:blue', alpha=0.06, label='VCO range (tt)')
     ax.axvline(F_REQ / 1e6, color='tab:red', ls='--', lw=1, label='requirement 450 MHz')
     ax.set(xlabel='clock frequency (MHz)', ylabel='measured ratio', ylim=(0, 14), title='Divider ratio vs. clock frequency')
-    ax.legend(fontsize=7)
+    ax.legend(fontsize=7, loc='lower right')                   # under the ratio-10 line, off the points
     r.figure(fig, 'div_fmax', 'Measured division ratio as the clock speeds up. The counter must divide by exactly 10 '
              'beyond the VCO\'s highest frequency at the slowest corner.')
     worst = min(fmax.values())

@@ -106,6 +106,7 @@ def run(r):
     sk.spec_band(ax, 150, 800, label='150–800 ps: longer than the CP switching, short against T_ref')
     ax.set_xticks(range(len(ws)), lab, rotation=60, fontsize=7, ha='right')
     ax.set(ylabel='reset pulse (ps)', title='PFD reset pulse width at Δt = 0 across corners')
+    sk.headroom(ax, 0.12)                                      # legend above the 800 ps limit line
     ax.legend(loc='upper left', fontsize=7)
     r.figure(fig, 'pfd_reset_pvt', 'Width of the simultaneous up/down pulse at zero phase error. It must exceed the '
              'charge-pump switches\' turn-on (no dead zone) at the fast corner and stay small at the slow one.')
