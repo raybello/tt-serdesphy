@@ -188,25 +188,25 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| mid-band gain (min over corners) | 36.8 dB | 38.4 dB | +4.4 % | ≥ 35.0 | pass |
-| upper −3 dB frequency (min over corners) | 674 MHz | 392 MHz | -41.8 % | ≥ 300 | pass |
-| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.14 MHz | -10.2 % | ≤ 15.00 | pass |
+| mid-band gain (min over corners) | 36.8 dB | 38.8 dB | +5.5 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 674 MHz | 346 MHz | -48.7 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.08 MHz | -11.5 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.100 UI | +12.7 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.079 UI | +9.2 % | ≤ 0.200 | pass |
-| latency pin → out | 0.70 ns | 1.07 ns | +52.9 % |  |  |
-| supply current | 0.87 mA | 0.88 mA | +0.9 % | ≤ 3.00 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.107 UI | +21.4 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.078 UI | +8.5 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 0.98 ns | +40.0 % |  |  |
+| supply current | 0.87 mA | 0.94 mA | +7.7 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.120 UI | +13.2 % | ≤ 0.250 | pass |
-| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 38.9 dB | +0.6 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 474 MHz | -41.2 % | ≥ 300 | pass |
-| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 44.3 dB | +0.8 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 491 MHz | -41.6 % | ≥ 300 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.144 UI | +35.4 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 40.0 dB | +3.4 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 426 MHz | -47.1 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.7 dB | -0.7 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 438 MHz | -47.9 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.135 UI | +57.5 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.112 UI | +30.3 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.130 UI | +23.2 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.146 UI | +37.4 % | ≤ 0.250 | pass |
 
 ## CDR phase samplers (rx_samplers)
 

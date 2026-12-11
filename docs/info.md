@@ -1111,36 +1111,36 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/rx_la/la_sensitivity.png) |
 
-**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-10 12:28; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
+**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-11 02:00; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| mid-band gain (min over corners) | 36.8 dB | 38.4 dB | +4.4 % | ≥ 35.0 | pass |
-| upper −3 dB frequency (min over corners) | 674 MHz | 392 MHz | -41.8 % | ≥ 300 | pass |
-| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.14 MHz | -10.2 % | ≤ 15.00 | pass |
+| mid-band gain (min over corners) | 36.8 dB | 38.8 dB | +5.5 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 674 MHz | 346 MHz | -48.7 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.08 MHz | -11.5 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.100 UI | +12.7 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.079 UI | +9.2 % | ≤ 0.200 | pass |
-| latency pin → out | 0.70 ns | 1.07 ns | +52.9 % |  |  |
-| supply current | 0.87 mA | 0.88 mA | +0.9 % | ≤ 3.00 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.107 UI | +21.4 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.078 UI | +8.5 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 0.98 ns | +40.0 % |  |  |
+| supply current | 0.87 mA | 0.94 mA | +7.7 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.120 UI | +13.2 % | ≤ 0.250 | pass |
-| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 38.9 dB | +0.6 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 474 MHz | -41.2 % | ≥ 300 | pass |
-| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 44.3 dB | +0.8 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 491 MHz | -41.6 % | ≥ 300 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.144 UI | +35.4 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 40.0 dB | +3.4 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 426 MHz | -47.1 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.7 dB | -0.7 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 438 MHz | -47.9 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.135 UI | +57.5 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.112 UI | +30.3 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.130 UI | +23.2 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.146 UI | +37.4 % | ≤ 0.250 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/pex/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/pex/rx_la/la_sensitivity.png) |
 
-**Layout quality (rx_la, `7845ec6+wt`)**: worst clock-to-high-Z coupling 0.00901 fF; worst differential ΔC 29.7 %; worst gradient-induced mismatch 0.817 %; worst centroid offset 42.27 µm; worst IR drop VDD 2.87 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
+**Layout quality (rx_la, `4c244b4+wt`)**: worst clock-to-high-Z coupling 0.412 fF; worst differential ΔC 42.8 %; worst gradient-induced mismatch 0.349 %; worst centroid offset 18.58 µm; worst IR drop VDD 3.22 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
 
 | Layout analysis | Result |
 |:----|:--------|

@@ -48,10 +48,11 @@ P_ORDER = ['XMc3', 'XMc4', 'xo1.XMp', 'xo2.XMp']
 N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1a', 'XM1b', 'XMfa', 'XMfb', 'XMta',
            'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
 WEST, EAST = ['iref', 'en'], ['out']
-GAP = 5.0
+GAP = 2.5
+VGAP = 2.0
 RES_DY = 0.8            # resistor row above the free area's bottom (the channel's top track)
-RGAP = 2.5              # between resistors in the row
-LOAD_GAP = 3.0           # between the two loads of a stage (a matched pair, side by side)
+RGAP = 2.0              # between resistors in the row
+LOAD_GAP = 2.5          # between the two loads of a stage (a matched pair, side by side)
 # matched groups (layout/viz/matching.py): the differential pairs and their loads; the tails off one reference
 GROUPS = [
     dict(name='stage-1 pair M1a / M1b', type='pair', members={'M1a': ['XM1a'], 'M1b': ['XM1b']}),
@@ -86,10 +87,10 @@ def make():
               {devs[n]['g'] for n in CAPS}
     from lay import Block
     tmp = Block('rx_la_rows', ly)
-    P = [d for n in P_ORDER for d in make_devs(tmp, devs[n])]
+    P = [d for n in P_ORDER for d in make_devs(tmp, devs[n], compact=True)]
     for d in P:
         d.xmin = 0
-    Nn = [(n, d) for n in N_ORDER for d in make_devs(tmp, devs[n])]
+    Nn = [(n, d) for n in N_ORDER for d in make_devs(tmp, devs[n], compact=True)]
     N = [d for _, d in Nn]
     # the converter's PMOS (the only PMOS) over its NMOS at the east end: its rail-to-rail nets (co, cob, cd)
     # then stay local instead of spanning the channel past stage 1's input tracks (g1p / g1n): a few fF from
@@ -146,19 +147,21 @@ def make():
         assert x + w < fx1 + rdx, (n, x)
         bb = C.place(n, part, x, yr)
         top = max(top, bb.top)
-    # top row: MOS caps cv, cfp, cfn; Cin over cfp, Cip over cfn; then Rfp, Rfn
-    y = top + GAP
+    # top row over rows: XMcfp (+ Cin) and XMcfn (+ Cip); east column: XRfp, XRfn, XMcv stacked beside rows/caps
+    y = top + VGAP
     capd = dict(zip(CAPS, caps))
     x = 2.0
-    bcv = C.place('XMcv', capd['XMcv'], x, y)
-    bfp = C.place('XMcfp', capd['XMcfp'], bcv.right + GAP, y)
+    bfp = C.place('XMcfp', capd['XMcfp'], x, y)
     bfn = C.place('XMcfn', capd['XMcfn'], bfp.right + GAP, y)
     C.place('Cin', mims[0], bfp.left + (bfp.width() - mims[0].cell.dbbox().width()) / 2, y)
     C.place('Cip', mims[1], bfn.left + (bfn.width() - mims[1].cell.dbbox().width()) / 2, y)
-    x = bfn.right + GAP
+    xe = max(r0.right, bfn.right) + GAP
+    # XMcv at bottom-east, XRfp / XRfn stacked at top-east beside XMcfp / XMcfn so lfp / lfn stay off rows (cd / out)
+    C.place('XMcv', capd['XMcv'], xe, 2.0)
+    ye = y - 8.0
     for n, part in rest:
-        bb = C.place(n, part, x, y)
-        x = bb.right + GAP
+        bb = C.place(n, part, xe, ye)
+        ye = bb.top + GAP
     allnets = sorted(set(nets) | outside | {'VSS'}, key=lambda n: (n in ('VDD', 'VSS'), n))
     C.route(allnets, w={'VDD': 0.8, 'VSS': 0.8})
     for n in WEST + EAST:

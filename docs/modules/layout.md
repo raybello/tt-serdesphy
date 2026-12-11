@@ -12,7 +12,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `eec5be2` | 73.6 | 1.82 | 197 | 0.275 | 27.53 | 3.21 | 5.26 | 0.04 | 5.0 | 0.23 |
 | [pll_vco](layout/pll_vco.md) | `8e9e1a1+wt` | 44.9 | 1.2 | – | 0.561 | 28.73 | 6.89 | 6.38 | 0.05 | 5.0 | 0.26 |
-| [rx_la](layout/rx_la.md) | `7845ec6+wt` | 40.8 | 0.00901 | 29.7 | 0.817 | 42.27 | 2.87 | 2.51 | 0.15 | 10.8 | 0.17 |
+| [rx_la](layout/rx_la.md) | `4c244b4+wt` | 38.6 | 0.412 | 42.8 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.8 | 0.18 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | 6.5 | 0.00 |
 | [tx_cml](layout/tx_cml.md) | `66ede8b+wt` | 70.6 | 4.36 | 19.8 | 0.180 | 18.00 | 12.93 | 18.40 | 0.77 | 8.8 | 0.42 |
 | [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 | 0.01 |
@@ -27,16 +27,16 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `8e9e1a1+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `4c244b4+wt` |
 |:--|:--|--:|--:|
-| pll_vco | area | 6726 | 3738 |
-| pll_vco | weighted placement cost (HPWL) | 2776 | 2334 |
-| pll_vco | worst critical-net C | 51.9 | 44.88 |
-| pll_vco | worst clock-to-high-Z coupling | 2.183 | 1.196 |
-| pll_vco | worst J / J_max | 0.05503 | 0.05473 |
-| pll_vco | worst J / J_max | 0.05503 | 0.05473 |
-| pll_vco | C spread n0..n4 | 20.7 | 18.42 |
-| pll_vco | worst extracted spec margin | 4.253 | 4.466 |
+| rx_la | area | 1.129e+04 | 4889 |
+| rx_la | weighted placement cost (HPWL) | 4589 | 2236 |
+| rx_la | worst critical-net C | 41.58 | 38.55 |
+| rx_la | worst clock-to-high-Z coupling | 0.00901 | 0.4122 |
+| rx_la | worst gradient-induced mismatch | 0.8165 | 0.3491 |
+| rx_la | worst centroid offset | 42.27 | 18.58 |
+| rx_la | worst differential ΔC | 24 | 42.79 |
+| rx_la | worst extracted spec margin | 8.811 | 10.85 |
 
 ## What was tried
 

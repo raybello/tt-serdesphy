@@ -8,7 +8,8 @@
   "6aad21e+wt",
   "3e8f742+wt",
   "d0d0d5c+wt",
-  "8e9e1a1+wt"
+  "8e9e1a1+wt",
+  "4c244b4+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -19,7 +20,8 @@
   "6aad21e+wt",
   "3e8f742+wt",
   "d0d0d5c+wt",
-  "8e9e1a1+wt"
+  "8e9e1a1+wt",
+  "4c244b4+wt"
  ],
  "data": {
   "eec5be2": {
@@ -969,6 +971,43 @@
     "worst extracted spec margin": 4.465863961832952,
     "headline degradation": 17.035420499761106,
     "supply current at lock (incl. iref) (extracted)": 286.60240811450115
+   }
+  },
+  "4c244b4+wt": {
+   "rx_la": {
+    "area": 4888.79235,
+    "device-area utilisation": 28.973596107022217,
+    "wirelength met1\u2013met4 (half perimeter)": 3141.83,
+    "via1\u2013via3 cuts": 2740,
+    "weighted placement cost (HPWL)": 2235.5800000000004,
+    "critical-net HPWL sum": 1740.86,
+    "worst critical-net C": 38.552260000000004,
+    "critical-net C, weighted sum": 670.47661,
+    "worst clock-to-high-Z coupling": 0.41222000000000003,
+    "worst differential \u0394C": 42.79441765905932,
+    "clock-to-victim proximity area": 0.0994,
+    "worst clock-net Elmore delay": 0.1612330831565613,
+    "worst gradient-induced mismatch": 0.34907341634676214,
+    "worst centroid offset": 18.577522415505207,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 22.948,
+    "groups with matched orientation": 4,
+    "worst pair asymmetry (mirror XOR)": 50.24499616500182,
+    "worst IR drop VDD": 3.219000000000083,
+    "worst IR drop VSS": 8.164028,
+    "worst J / J_max": 0.10095911156272144,
+    "supply current at the analysis point": 0.947384,
+    "m1 window density max": 45.9866,
+    "m2 window density max": 46.3801,
+    "m3 window density max": 53.2907,
+    "m4 window density max": 16.549500000000002,
+    "worst latch-up distance": 10.75,
+    "worst antenna ratio / limit": 0.18361666666666668,
+    "min victim-net to clock-net distance": 2.25,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 10.847904857142856,
+    "headline degradation": -48.70512794162654,
+    "upper \u22123 dB frequency (min over corners) (extracted)": 345.7291222791586
    }
   }
  }
