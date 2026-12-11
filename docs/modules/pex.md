@@ -123,24 +123,24 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.12 µs | +3.0 % | ≤ 10.00 | pass |
-| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +22.6 % | -100.0 … 100.0 | pass |
-| vctrl in lock, tt | 0.871 V | 0.795 V | -8.6 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, tt | 4.40 mV | 9.17 mV | +108.5 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, tt | 0.17 ps | 0.19 ps | +11.7 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, tt | -89 ps | -365 ps | -312.0 % |  |  |
-| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.59 µs | -23.6 % | ≤ 10.00 | pass |
-| frequency error in lock, ss | -1.0 ppm | -0.9 ppm | +6.3 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ss | 0.928 V | 0.781 V | -15.8 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ss | 6.26 mV | 12.91 mV | +106.2 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ss | 0.11 ps | 0.40 ps | +265.4 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ss | -146 ps | -652 ps | -347.6 % |  |  |
-| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.32 µs | +7.8 % | ≤ 10.00 | pass |
-| frequency error in lock, ff | -0.9 ppm | -0.9 ppm | +4.0 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ff | 0.906 V | 0.716 V | -21.0 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ff | 3.28 mV | 6.82 mV | +107.6 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ff | 0.14 ps | 0.19 ps | +37.6 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ff | -51 ps | -213 ps | -314.6 % |  |  |
+| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.09 µs | +1.1 % | ≤ 10.00 | pass |
+| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +23.2 % | -100.0 … 100.0 | pass |
+| vctrl in lock, tt | 0.871 V | 0.839 V | -3.6 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, tt | 4.40 mV | 9.48 mV | +115.7 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, tt | 0.17 ps | 0.21 ps | +26.9 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, tt | -89 ps | -360 ps | -305.7 % |  |  |
+| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.58 µs | -23.8 % | ≤ 10.00 | pass |
+| frequency error in lock, ss | -1.0 ppm | -0.9 ppm | +8.4 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ss | 0.928 V | 0.822 V | -11.4 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ss | 6.26 mV | 13.34 mV | +113.1 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ss | 0.11 ps | 0.44 ps | +304.8 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ss | -146 ps | -628 ps | -331.0 % |  |  |
+| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.20 µs | -1.4 % | ≤ 10.00 | pass |
+| frequency error in lock, ff | -0.9 ppm | -0.9 ppm | +3.3 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ff | 0.906 V | 0.776 V | -14.4 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ff | 3.28 mV | 7.31 mV | +122.4 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ff | 0.14 ps | 0.17 ps | +28.1 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ff | -51 ps | -214 ps | -316.7 % |  |  |
 
 ## TX CML driver (tx_cml)
 

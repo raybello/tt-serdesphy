@@ -72,13 +72,13 @@
   {
    "inst": "xla",
    "cell": "rx_la",
-   "x": 347.0,
+   "x": 322.0,
    "y": 16.0
   },
   {
    "inst": "xbias",
    "cell": "serdes_bias",
-   "x": 388.0,
+   "x": 384.0,
    "y": 148.0
   },
   {
@@ -90,21 +90,21 @@
   {
    "inst": "xsmp",
    "cell": "rx_samplers",
-   "x": 388.0,
+   "x": 384.0,
    "y": 108.0,
    "macro": true
   },
   {
    "inst": "xdbg",
    "cell": "dbg_mux",
-   "x": 433.0,
-   "y": 108.0
+   "x": 414.0,
+   "y": 112.0
   },
   {
    "inst": "xvext",
    "cell": "dbg_tg",
-   "x": 433.0,
-   "y": 88.0
+   "x": 414.0,
+   "y": 92.0
   }
  ],
  "straps": [

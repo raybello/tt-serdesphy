@@ -19,25 +19,21 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 | 0.09 |
 | [pll_pfd](layout/pll_pfd.md) | `d0d0d5c+wt` | 5.62 | – | 42 | – | – | – | – | – | 6.3 | 0.08 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | 6.4 | 0.18 |
-| [pll](layout/pll.md) | `7845ec6+wt` | 143 | 1.82 | 81.5 | 0.561 | 28.73 | – | – | – | 6.5 | 0.59 |
+| [pll](layout/pll.md) | `481e088+wt` | 128 | 1.82 | 76.8 | 0.561 | 28.73 | – | – | – | 6.5 | 0.35 |
 | [rx_samplers](layout/rx_samplers.md) | `d0d0d5c+wt` | 2.36 | – | – | – | – | – | – | – | 6.3 | 0.07 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | 1.2 | 0.05 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | 1.2 | 0.05 |
-| [tile](layout/tile.md) | `3e8f742+wt` | – | – | – | – | – | – | – | – | 12.7 | – |
+| [tile](layout/tile.md) | `0b2cea9+wt` | – | – | – | – | – | – | – | – | 13.3 | – |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `6b76f78+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `481e088+wt` |
 |:--|:--|--:|--:|
-| tx_cml | area | 7410 | 4110 |
-| tx_cml | weighted placement cost (HPWL) | 1794 | 1180 |
-| tx_cml | worst critical-net C | 60.5 | 70.58 |
-| tx_cml | worst clock-to-high-Z coupling | 4.356 | 0.5325 |
-| tx_cml | worst J / J_max | 1.859 | 0.788 |
-| tx_cml | worst J / J_max | 1.859 | 0.788 |
-| tx_cml | worst centroid offset | 19.16 | 18 |
-| tx_cml | worst differential ΔC | 19.27 | 23.64 |
-| tx_cml | worst extracted spec margin | 18.55 | 14.51 |
+| pll | area | 2.489e+04 | 1.851e+04 |
+| pll | weighted placement cost (HPWL) | 3011 | 2778 |
+| pll | worst critical-net C | 142.8 | 128.3 |
+| pll | worst clock-to-high-Z coupling | 3.784 | 1.816 |
+| pll | worst differential ΔC | 92.73 | 76.77 |
 
 ## What was tried
 
