@@ -12,6 +12,7 @@
  * the same cycle wins), sticky PRBS_ERR (in the checker).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_rx_top (
     input  wire       clk_24m,
@@ -29,7 +30,6 @@ module serdesphy_rx_top (
     input  wire       rx_serial_valid,    // 240 MHz domain
     input  wire       rx_serial_data2,
     input  wire [1:0] rx_serial_nbits,
-    input  wire       rx_serial_error,
 
     output wire [3:0] rx_data,
     output wire       rx_valid,
@@ -38,12 +38,8 @@ module serdesphy_rx_top (
     output wire       rx_fifo_empty,
     output wire       rx_overflow,
     output wire       rx_underflow,
-    output wire       rx_active,
-    output wire       rx_error,
-    output wire       rx_aligned,
     output wire       prbs_err,
 
-    input  wire       clk_240m_rx_en,
     input  wire       status_read_clear
 );
     // ---------------- 240 MHz side ----------------
@@ -159,12 +155,9 @@ module serdesphy_rx_top (
     assign rx_fifo_empty = fifo_empty;
     assign rx_overflow   = overflow_sticky;
     assign rx_underflow  = underflow_sticky;
-    assign rx_active     = rx_en;
-    assign rx_error      = 1'b0;
-    assign rx_aligned    = 1'b0;
     assign prbs_err      = prbs_error_wire;
 
-    wire _unused = &{fifo_full_wr, rx_serial_error, clk_240m_rx_en, 1'b0};
+    wire _unused = &{fifo_full_wr, 1'b0};
 
 endmodule
 

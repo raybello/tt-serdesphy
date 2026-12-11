@@ -1,8 +1,10 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_snap_retime without async reset on pure datapath
- * retiming flops (flushes in 1 clk_240m_rx cycle; cdr_picker gates snap on enable).
- * Category (a): saves 15 * 5 = 75 um2 (dfrtp/dfrtn -> dfxtp/dfxtn) and removes 15 reset loads.
+/*
+ * SerDes PHY CDR sampler retiming: the ten sampler outputs into the clk_240m_rx domain. Samples 0..4
+ * (the phases in the first half of the period) pass a falling-edge flop first, samples 5..9 go straight
+ * to the rising edge. Datapath flops only, no reset (rst_n unused).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_snap_retime (
     input  wire       clk,

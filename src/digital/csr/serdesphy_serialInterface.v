@@ -1,8 +1,10 @@
-/* STUDY COPY (analog/build/dsyn_study): compact I2C slave serialInterface (half-duplex shared shift reg).
- * Category (a): exact same I2C protocol (7-bit address 0x42, multi-byte write/read with auto-increment,
- * repeated START preserves regAddr, STATUS clear-on-read via readEn/readAddr).
- * Replaces OpenCores 16-state FSM + 3 separate 8-bit registers (rxData, txData, dataOut) with a
- * 6-state FSM + single shared 8-bit shift register shreg + 4-bit regAddr.
+/*
+ * SerDes PHY I2C slave protocol engine (24 MHz, on the debounced SCL / SDA).
+ *
+ * 7-bit device address 0x42; writes: register address, then data bytes with auto-increment; reads
+ * (after a repeated START) return bytes from the register pointer with auto-increment. A repeated START
+ * keeps the register pointer. A 6-state FSM shares one 8-bit shift register between receive and
+ * transmit. readEn / readAddr pulse once per byte shifted out (STATUS clear-on-read).
  */
 `default_nettype none
 `timescale 1ns / 1ps
@@ -191,3 +193,5 @@ module serdesphy_serialInterface (
     assign clearStartStopDet = clr_ss;
 
 endmodule
+
+`default_nettype wire

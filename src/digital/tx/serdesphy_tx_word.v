@@ -9,6 +9,7 @@
  * the 240 MHz serializer (serdesphy_tx_top) loads the word on the synchronised toggle edge.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_tx_word #(
     parameter integer SLOT = 3

@@ -1,6 +1,7 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_registerInterface with combinational read mux.
- * Category (a): exact same register map, reset values, and reserved-bit masking; drops the
- * redundant 8-bit registered dataOut (serialInterface latches dataIn into its shift register).
+/*
+ * SerDes PHY CSR register file (24 MHz): registers 0x00 - 0x08, reset values, reserved bits masked on
+ * write (read as 0), STATUS (0x06) read-only from reg_status, RX_ALIGN_RST (0x02 bit 3) self-clearing.
+ * The read mux is combinational; addresses >= 0x09 read 0.
  */
 `default_nettype none
 `timescale 1ns / 1ps
@@ -21,10 +22,7 @@ module serdesphy_registerInterface (
     output reg  [7:0]  reg_cdr_config,
     input  wire [7:0]  reg_status,
     output reg  [7:0]  reg_debug_enable,
-    output reg  [7:0]  reg_ana_config,
-
-    output reg         reg_write_strobe,
-    output reg  [7:0]  reg_write_addr
+    output reg  [7:0]  reg_ana_config
 );
     always @(*) begin
         case (addr[4:0])                     // addr[4]: out of range (>= 0x10), reads 0
@@ -51,14 +49,9 @@ module serdesphy_registerInterface (
             reg_cdr_config   <= 8'h14;
             reg_debug_enable <= 8'h00;
             reg_ana_config   <= 8'h42;
-            reg_write_strobe <= 1'b0;
-            reg_write_addr   <= 8'h00;
         end else begin
-            reg_write_strobe <= 1'b0;
             reg_rx_config[3] <= 1'b0;            // RX_ALIGN_RST: self-clearing (a one-cycle pulse per write of 1)
             if (writeEn) begin
-                reg_write_strobe <= 1'b1;
-                reg_write_addr   <= addr;
                 case (addr[4:0])
                     5'h00: reg_phy_enable   <= {6'h00, dataIn[1:0]};
                     5'h01: reg_tx_config    <= {4'h0,  dataIn[3:0]};
@@ -75,3 +68,5 @@ module serdesphy_registerInterface (
     end
 
 endmodule
+
+`default_nettype wire

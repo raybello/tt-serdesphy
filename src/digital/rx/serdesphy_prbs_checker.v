@@ -16,6 +16,7 @@
  * re-seeded does not count.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_prbs_checker (
     input  wire        clk,             // 240 MHz RX

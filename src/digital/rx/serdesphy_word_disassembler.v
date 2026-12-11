@@ -7,6 +7,7 @@
  * 8 MB/s, so the RX FIFO cannot overflow). RXD / RX_VALID are registered.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_word_disassembler (
     input  wire       clk,

@@ -1,31 +1,29 @@
 /*
- * SerDes PHY Reset Synchronizer
- * Reset synchronization across clock domains
- * Provides clean, synchronized resets to all modules
+ * SerDes PHY reset synchronizer: asynchronous-assert, synchronous-release resets for the three clock
+ * domains. The 24 MHz reset is the POR's digital reset through two flops, gated by PHY_EN; the 240 MHz
+ * TX and RX resets follow it through two flops each in their own domain.
+ *
+ * serdesphy_rst_sync: the same 2-flop reset synchroniser for one domain (bring-up debug counters).
  */
-
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_reset_synchronizer (
     // Primary clock and reset
     input  wire       clk_ref_24m,     // 24 MHz reference clock
-    input  wire       rst_n_in,         // External async reset
-    
+    input  wire       rst_n_in,        // POR digital reset (asynchronous, active low)
+
     // Clock domains to synchronize to
     input  wire       clk_240m_tx,     // 240 MHz TX clock
     input  wire       clk_240m_rx,     // 240 MHz RX clock
-    
+
     // Control inputs
     input  wire       phy_en,          // PHY enable
-    input  wire       pll_rst,         // PLL reset
-    input  wire       cdr_rst,         // CDR reset
-    
+
     // Synchronized reset outputs
     output wire       rst_n_24m,       // Synchronized 24MHz reset
     output wire       rst_n_240m_tx,   // Synchronized 240MHz TX reset
-    output wire       rst_n_240m_rx,   // Synchronized 240MHz RX reset
-    output wire       pll_rst_sync,     // Synchronized PLL reset
-    output wire       cdr_rst_sync      // Synchronized CDR reset
+    output wire       rst_n_240m_rx    // Synchronized 240MHz RX reset
 );
 
     // Internal reset generation
@@ -33,9 +31,7 @@ module serdesphy_reset_synchronizer (
     reg        rst_24m_sync1, rst_24m_sync2;
     reg        rst_240m_tx_sync1, rst_240m_tx_sync2;
     reg        rst_240m_rx_sync1, rst_240m_rx_sync2;
-    reg        pll_rst_sync1, pll_rst_sync2;
-    reg        cdr_rst_sync1, cdr_rst_sync2;
-    
+
     // Master reset synchronization (to 24MHz domain)
     // Active-low convention: 0 = in reset, 1 = normal operation
     always @(posedge clk_ref_24m or negedge rst_n_in) begin
@@ -74,35 +70,11 @@ module serdesphy_reset_synchronizer (
             rst_240m_rx_sync2 <= rst_240m_rx_sync1;
         end
     end
-    
-    // Synchronize PLL reset (to 24MHz domain)
-    always @(posedge clk_ref_24m or negedge rst_n_in) begin
-        if (!rst_n_in) begin
-            pll_rst_sync1 <= 1'b0;  // PLL reset inactive
-            pll_rst_sync2 <= 1'b0;
-        end else begin
-            pll_rst_sync1 <= pll_rst;
-            pll_rst_sync2 <= pll_rst_sync1;
-        end
-    end
-    
-    // Synchronize CDR reset (to 24MHz domain)
-    always @(posedge clk_ref_24m or negedge rst_n_in) begin
-        if (!rst_n_in) begin
-            cdr_rst_sync1 <= 1'b0;  // CDR reset inactive
-            cdr_rst_sync2 <= 1'b0;
-        end else begin
-            cdr_rst_sync1 <= cdr_rst;
-            cdr_rst_sync2 <= cdr_rst_sync1;
-        end
-    end
-    
+
     // Output assignments
     assign rst_n_24m = master_reset_n;
     assign rst_n_240m_tx = rst_240m_tx_sync2;
     assign rst_n_240m_rx = rst_240m_rx_sync2;
-    assign pll_rst_sync = pll_rst_sync2;
-    assign cdr_rst_sync = cdr_rst_sync2;
 
 endmodule
 
@@ -118,3 +90,5 @@ module serdesphy_rst_sync (
         else         q <= {q[0], 1'b1};
     assign rst_n = q[1];
 endmodule
+
+`default_nettype wire

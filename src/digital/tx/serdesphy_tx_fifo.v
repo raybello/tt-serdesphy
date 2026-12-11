@@ -1,7 +1,10 @@
-/* STUDY COPY (analog/build/dsyn_study): 4-deep TX FIFO (was 8-deep).
- * Category (b): changes FIFO depth from 8 to 4 (visible to software/burst tolerance).
+/*
+ * SerDes PHY TX FIFO: 4 entries of 8 bits, single clock (24 MHz). Full / empty straight from the
+ * pointers; a write while full is refused (overflow) and a read while empty is ignored (underflow),
+ * both as one-cycle event pulses (the sticky STATUS bits live in serdesphy_tx_top).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_tx_fifo #(
     parameter FIFO_DEPTH = 4,
@@ -63,3 +66,5 @@ module serdesphy_tx_fifo #(
     assign underflow  = underflow_ev;
 
 endmodule
+
+`default_nettype wire

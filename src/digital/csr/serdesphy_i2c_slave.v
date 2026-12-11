@@ -1,5 +1,8 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_i2c_slave with 3-tap debounce (125 ns > 50 ns
- * I2C spike filter) and 2-tap SCL delay (83 ns) instead of 5+5 taps. Category (a).
+/*
+ * SerDes PHY I2C slave front end (24 MHz): SDA / SCL through 2-FF synchronisers, a 3-tap debounce
+ * (125 ns, above the 50 ns I2C spike limit) and a 2-tap delay; START / STOP detection; the protocol
+ * engine (serdesphy_serialInterface) and the register file (serdesphy_registerInterface). SDA is
+ * open-drain: sda_out is 0 and sda_oe drives it low.
  */
 `default_nettype none
 `timescale 1ns / 1ps
@@ -24,8 +27,6 @@ module serdesphy_i2c_slave (
     output wire [7:0]  reg_debug_enable,
     output wire [7:0]  reg_ana_config,
 
-    output wire        reg_write_strobe,
-    output wire [7:0]  reg_write_addr,
     output wire        reg_read_strobe,
     output wire [7:0]  reg_read_addr
 );
@@ -117,9 +118,7 @@ module serdesphy_i2c_slave (
         .reg_cdr_config   (reg_cdr_config),
         .reg_status       (reg_status),
         .reg_debug_enable (reg_debug_enable),
-        .reg_ana_config   (reg_ana_config),
-        .reg_write_strobe (reg_write_strobe),
-        .reg_write_addr   (reg_write_addr)
+        .reg_ana_config   (reg_ana_config)
     );
 
     serdesphy_serialInterface u_serialInterface (
@@ -140,3 +139,5 @@ module serdesphy_i2c_slave (
     );
 
 endmodule
+
+`default_nettype wire

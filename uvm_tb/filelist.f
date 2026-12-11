@@ -18,7 +18,6 @@
 @@UVM_SRC_DIR@@/uvm_pkg.sv
 
 // DUT sources
-@@REPO_ROOT@@/src/digital/common/serdesphy_debug_mux.v
 @@REPO_ROOT@@/src/digital/common/serdesphy_reset_synchronizer.v
 @@REPO_ROOT@@/src/digital/csr/serdesphy_csr_top.v
 @@REPO_ROOT@@/src/digital/csr/serdesphy_i2c_slave.v
@@ -37,7 +36,6 @@
 @@REPO_ROOT@@/src/digital/rx/serdesphy_word_disassembler.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_word.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_prbs_generator.v
-@@REPO_ROOT@@/src/digital/tx/serdesphy_serializer_if.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_fifo.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_tx_top.v
 @@REPO_ROOT@@/src/digital/tx/serdesphy_word_assembler.v

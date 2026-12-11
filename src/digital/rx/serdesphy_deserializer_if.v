@@ -17,6 +17,7 @@
  * whole digital TX -> RX path on silicon without the analog receiver.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_deserializer_if (
     input  wire       clk_24m,
@@ -30,13 +31,10 @@ module serdesphy_deserializer_if (
     input  wire       deserializer_data,
     input  wire       deserializer_data2,
     input  wire [1:0] deserializer_nbits,
-    output wire       deserializer_enable,
-    output wire       deserializer_clock,
-    output wire       deserializer_reset_n,
+    output wire       deserializer_enable,    // RX amplifier / CDR picker on (24 MHz)
 
     input  wire       deserializer_ready,
     input  wire       deserializer_lock,
-    input  wire       deserializer_error,
     input  wire       deserializer_data_ok,   // picker tracking (240 MHz)
     input  wire       tx_bit,                 // TX serializer chip (PLL clock), for TEST_MODE loopback
 
@@ -44,11 +42,8 @@ module serdesphy_deserializer_if (
     output wire       rx_serial_data2,
     output wire [1:0] rx_serial_nbits,
     output wire       rx_serial_valid,        // 240 MHz domain
-    output wire       rx_serial_error,
 
-    output wire       deserializer_active,
-    output wire       deserializer_status,    // CDR lock, 24 MHz domain
-    output wire       if_error
+    output wire       deserializer_status     // CDR lock, 24 MHz domain
 );
     // ---- 24 MHz
     reg       en_q;
@@ -59,7 +54,7 @@ module serdesphy_deserializer_if (
             lock_sync <= 2'b00;
         end else begin
             en_q      <= rx_en && !deserializer_bypass;
-            lock_sync <= {lock_sync[0], deserializer_lock && deserializer_ready && !deserializer_error};
+            lock_sync <= {lock_sync[0], deserializer_lock && deserializer_ready};
         end
     end
 
@@ -82,18 +77,13 @@ module serdesphy_deserializer_if (
     wire tm = tm_s[1];
 
     assign deserializer_enable  = en_q;
-    assign deserializer_clock   = 1'b0;
-    assign deserializer_reset_n = rst_n_24m && en_q;
 
     assign rx_serial_data  = tm ? lb_bit : deserializer_data;
     assign rx_serial_data2 = tm ? 1'b0   : deserializer_data2;
     assign rx_serial_nbits = tm ? 2'd1   : deserializer_nbits;
     assign rx_serial_valid = on_s[1] && (tm || deserializer_data_ok);
-    assign rx_serial_error = deserializer_error;
 
-    assign deserializer_active = en_q && lock_sync[1];
     assign deserializer_status = lock_sync[1];
-    assign if_error            = deserializer_error;
 
 endmodule
 

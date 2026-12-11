@@ -1,9 +1,7 @@
 /*
- * SerDes PHY CSR Top Module
- * Unified CSR interface integrating I2C slave, CSR registers, and debug mux
- * Provides centralized configuration and status monitoring for all PHY blocks
- *
- * Based on OpenCore I2C Slave implementation
+ * SerDes PHY CSR block (24 MHz): the I2C slave with its register file, the STATUS (0x06) word built from
+ * the PHY status inputs, the clear-on-read pulse for its sticky bits, and the register fields decoded
+ * into the PHY controls (register map: docs/info.md section 5).
  */
 
 `default_nettype none
@@ -45,7 +43,6 @@ module serdesphy_csr_top (
     output wire        dbg_vctrl,        // Debug VCO control voltage
     output wire        dbg_pd,           // Debug phase detector
     output wire        dbg_fifo,         // Debug FIFO status
-    output wire        dbg_ana,          // Analog debug output
 
     // ANA_CONFIG (0x08) fields to the analog blocks
     output wire [1:0]  tx_swing,         // CML tail current select
@@ -84,10 +81,6 @@ module serdesphy_csr_top (
     wire [7:0] reg_status;        // 0x06 (read-only)
     wire [7:0] reg_debug_enable;  // 0x07
     wire [7:0] reg_ana_config;    // 0x08
-
-    // Write notification (optional use)
-    wire       reg_write_strobe;
-    wire [7:0] reg_write_addr;
 
     // Read notification, used below to build status_read_pulse
     wire       reg_read_strobe;
@@ -139,10 +132,6 @@ module serdesphy_csr_top (
         .reg_debug_enable (reg_debug_enable),
         .reg_ana_config   (reg_ana_config),
 
-        // Write notification
-        .reg_write_strobe (reg_write_strobe),
-        .reg_write_addr   (reg_write_addr),
-
         // Read notification
         .reg_read_strobe  (reg_read_strobe),
         .reg_read_addr    (reg_read_addr)
@@ -183,17 +172,17 @@ module serdesphy_csr_top (
     assign cdr_fast_lock = reg_cdr_config[3];
     assign cdr_rst       = reg_cdr_config[4];
 
-    // DEBUG_ENABLE (0x07)
+    // ANA_CONFIG (0x08)
     assign tx_swing     = reg_ana_config[1:0];
     assign dbg_ana_sel  = reg_ana_config[4:2];
     assign vctrl_ext_en = reg_ana_config[5];
     assign vco_autotrim = reg_ana_config[6];
 
+    // DEBUG_ENABLE (0x07) (bits 7:3 reserved)
     assign dbg_vctrl = reg_debug_enable[0];
     assign dbg_pd    = reg_debug_enable[1];
     assign dbg_fifo  = reg_debug_enable[2];
 
-    // Debug analog output (directly from debug_enable)
-    assign dbg_ana = reg_debug_enable[3];
-
 endmodule
+
+`default_nettype wire

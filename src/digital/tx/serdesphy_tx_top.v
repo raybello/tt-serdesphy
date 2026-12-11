@@ -13,6 +13,7 @@
  * the same cycle wins).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_tx_top (
     input  wire       clk_24m,
@@ -29,16 +30,12 @@ module serdesphy_tx_top (
     input  wire [3:0] tx_data,
     input  wire       tx_valid,
 
-    output wire       tx_serial_data,
-    output wire       tx_serial_valid,
-    output wire       tx_idle_pattern,
+    output wire       tx_serial_data,     // the line chip (240 MHz)
 
     output wire       tx_fifo_full,
     output wire       tx_fifo_empty,
     output wire       tx_overflow,
     output wire       tx_underflow,
-    output wire       tx_active,
-    output wire       tx_error,
 
     input  wire       clk_240m_tx_en,     // PLL locked (24 MHz level)
     input  wire       status_read_clear
@@ -158,17 +155,11 @@ module serdesphy_tx_top (
         end
     end
 
-    wire tx_serial_data_reg = chips[16];
-
-    assign tx_serial_data  = tx_serial_data_reg;
-    assign tx_serial_valid = |chips;
-    assign tx_idle_pattern = ~|chips;
+    assign tx_serial_data  = chips[16];
     assign tx_fifo_full    = fifo_full;
     assign tx_fifo_empty   = fifo_empty;
     assign tx_overflow     = overflow_sticky;
     assign tx_underflow    = underflow_sticky;
-    assign tx_active       = tx_run;
-    assign tx_error        = 1'b0;
 
     wire _unused = &{word_load, 1'b0};
 

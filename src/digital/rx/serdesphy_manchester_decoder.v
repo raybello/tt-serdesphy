@@ -14,6 +14,7 @@
  * The checks on shreg are computed from registers; d0 / d1 enter only the last gate.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_manchester_decoder (
     input  wire        clk,

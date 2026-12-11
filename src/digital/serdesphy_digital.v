@@ -10,6 +10,7 @@
  * ua[5] VCTRL_EXT. The 24 MHz reference (ui_in[0]) goes on to the PLL's PFD (pll_ref).
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_digital (
     input  wire [7:0] ui_in,
@@ -42,7 +43,7 @@ module serdesphy_digital (
     output wire       vext_en
 );
     wire sda_out_internal, sda_oe_internal;
-    wire pll_div16, rxbit_div16, fb_div, cdr_step, dbg_dig, dbg_ana_ctl;
+    wire pll_div16, rxbit_div16, fb_div, cdr_step, dbg_dig;
 
     assign pll_ref    = ui_in[0];
     assign uio_out[0] = sda_out_internal;       // SDA
@@ -58,7 +59,7 @@ module serdesphy_digital (
     assign uio_out[5]   = cdr_step;
     assign uio_oe[7]    = 1'b1;                 // DBG_DIG
     assign uio_out[7]   = dbg_dig;
-    wire _unused = &{dbg_ana_ctl, uio_in[7], uio_in[5:2], 1'b0};
+    wire _unused = &{uio_in[7], uio_in[5:2], 1'b0};
 
     serdesphy_top u_top (
         .clk_ref_24m (ui_in[0]),
@@ -76,18 +77,11 @@ module serdesphy_digital (
         .prbs_err    (uo_out[6]),
         .test_mode   (ui_in[7]),
         .lpbk_en     (uio_in[6]),
-        .dbg_ana     (dbg_ana_ctl),
         .pll_div16   (pll_div16),
         .rxbit_div16 (rxbit_div16),
         .fb_div      (fb_div),
         .cdr_step    (cdr_step),
         .dbg_dig     (dbg_dig),
-        .tx_active   (),
-        .tx_error    (),
-        .rx_active   (),
-        .rx_error    (),
-        .rx_aligned  (),
-        .phy_ready   (),
         .dvdd_ok     (ena),
         .avdd_ok     (ena),
         .ana_clk_240m_tx (clk_240m),

@@ -7,6 +7,7 @@
  * drain it (8 MB/s, see serdesphy_tx_word.v). Disabling (TX_EN / TX_FIFO_EN low) restarts at a low nibble.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_word_assembler (
     input  wire       clk,            // 24 MHz

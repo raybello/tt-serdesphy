@@ -1,7 +1,11 @@
-/* STUDY COPY (analog/build/dsyn_study): 4-deep RX FIFO with direct Gray-code full check.
- * Category (b): changes FIFO depth from 8 to 4 (visible to software/burst tolerance).
+/*
+ * SerDes PHY RX FIFO: 4 entries of 8 bits, asynchronous (240 MHz RX write, 24 MHz read), Gray-coded
+ * pointers through 2-FF synchronisers. Write-side full and read-side full / empty flags; a write while
+ * full is refused and reported as an overflow pulse in the read domain (toggle synchroniser), a read
+ * while empty as an underflow pulse.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_rx_fifo #(
     parameter FIFO_DEPTH = 4,
@@ -108,3 +112,5 @@ module serdesphy_rx_fifo #(
     assign underflow = underflow_ev;
 
 endmodule
+
+`default_nettype wire

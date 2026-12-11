@@ -1,9 +1,10 @@
-/* STUDY COPY (analog/build/dsyn_study): serdesphy_prbs_generator compact (9 flops vs 20).
- * Category (a): exact same PRBS-7 sequence (x^7+x^6+1, initial state 7'h7F).
- * Exploits the identity prbs_next_byte[6:0] == prbs_next_state[6:0] so only 1 extra bit (msb)
- * is needed alongside prbs_shift_reg[6:0], plus 1-bit valid (drops 7 data flops + 4-state FSM).
+/*
+ * SerDes PHY TX PRBS-7 generator (x^7 + x^6 + 1, seed 7'h7F), 24 MHz: one 8-bit word per prbs_ready
+ * handshake. The next byte's low 7 bits equal the next LFSR state, so the state is 7 flops plus the
+ * byte's MSB and a valid flag.
  */
 `default_nettype none
+`timescale 1ns / 1ps
 
 module serdesphy_prbs_generator (
     input  wire       clk,
@@ -61,3 +62,5 @@ module serdesphy_prbs_generator (
     assign prbs_valid = valid_reg;
 
 endmodule
+
+`default_nettype wire
