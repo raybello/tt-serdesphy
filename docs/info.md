@@ -24,10 +24,10 @@ It is a Tiny Tapeout **analog** project: a 4×2 tile on sky130 with a hardened d
 * **Phase-picking CDR**: the PLL's 5-stage ring provides 10 clock phases (T/10 = 417 ps); the receiver samples the data on all phases and digitally selects the centre phase — no second VCO
 * CML transmit driver (100 Ω differential, programmable swing)
 * Limiting receive amplifier with a high-impedance input (100 Ω termination on the board at the RX pins)
-* 8-word deep TX and RX FIFOs with 4-bit external interface
+* 4-word deep TX and RX FIFOs with 4-bit external interface (up to 8 MB/s payload on the line)
 * PRBS-7 pattern generation and verification
 * I²C register-based configuration (slave address 0x42)
-* Internal loopback (TX serializer to the RX samplers) and analog debug multiplexer
+* Internal loopback (TX serializer to the RX samplers), digital loopback (TEST_MODE) and analog debug multiplexer
 * Single 1.8 V supply (VDPWR); the 3.3 V supply (VAPWR) is not used
 
 ### 1.2 Applications
@@ -55,27 +55,27 @@ It is a Tiny Tapeout **analog** project: a 4×2 tile on sky130 with a hardened d
 
 | Pin | Symbol | Description | Electrical |
 | -- | -- | -- | -- |
-| ui\[0\] | CLK_REF | 24 MHz reference clock | CMOS, 50% duty |
+| ui\[0\] | CLK_REF | 24 MHz reference clock (also clocks the I²C slave: keep it running for register access) | CMOS, 50% duty |
 | ui\[1\] | RST_N | Active-low reset | CMOS, async |
-| ui\[2\] | TXD\[0\] | Transmit data bit 0 | CMOS |
-| ui\[3\] | TXD\[1\] | Transmit data bit 1 | CMOS |
-| ui\[4\] | TXD\[2\] | Transmit data bit 2 | CMOS |
-| ui\[5\] | TXD\[3\] | Transmit data bit 3 | CMOS |
-| ui\[6\] | TX_VALID | TX data valid strobe | CMOS |
-| ui\[7\] | TEST_MODE | Test mode enable | CMOS |
+| ui\[2\] | TXD\[0\] | Transmit data bit 0 | CMOS, sampled on CLK_REF ↑ |
+| ui\[3\] | TXD\[1\] | Transmit data bit 1 | CMOS, sampled on CLK_REF ↑ |
+| ui\[4\] | TXD\[2\] | Transmit data bit 2 | CMOS, sampled on CLK_REF ↑ |
+| ui\[5\] | TXD\[3\] | Transmit data bit 3 | CMOS, sampled on CLK_REF ↑ |
+| ui\[6\] | TX_VALID | TX nibble valid: one nibble (low nibble first) taken on every CLK_REF cycle it is high | CMOS, sampled on CLK_REF ↑ |
+| ui\[7\] | TEST_MODE | Digital loopback (§4.5): the RX datapath takes the TX serializer's chips directly; RX amplifier and CDR off | CMOS, synchronised |
 
 **OUTPUTS (`uo_out`):**
 
 | Pin | Symbol | Description | Electrical |
 | -- | -- | -- | -- |
-| uo\[0\] | RXD\[0\] | Receive data bit 0 | CMOS |
-| uo\[1\] | RXD\[1\] | Receive data bit 1 | CMOS |
-| uo\[2\] | RXD\[2\] | Receive data bit 2 | CMOS |
-| uo\[3\] | RXD\[3\] | Receive data bit 3 | CMOS |
-| uo\[4\] | PLL_LOCK | PLL lock indicator | CMOS |
-| uo\[5\] | CDR_LOCK | CDR lock indicator | CMOS |
-| uo\[6\] | PRBS_ERR | PRBS error flag | CMOS |
-| uo\[7\] | RX_VALID | RX data valid strobe | CMOS |
+| uo\[0\] | RXD\[0\] | Receive data bit 0 | CMOS, registered on CLK_REF ↑ |
+| uo\[1\] | RXD\[1\] | Receive data bit 1 | CMOS, registered on CLK_REF ↑ |
+| uo\[2\] | RXD\[2\] | Receive data bit 2 | CMOS, registered on CLK_REF ↑ |
+| uo\[3\] | RXD\[3\] | Receive data bit 3 | CMOS, registered on CLK_REF ↑ |
+| uo\[4\] | PLL_LOCK | PLL lock (same as STATUS\[0\]) | CMOS |
+| uo\[5\] | CDR_LOCK | CDR lock, synchronised to CLK_REF (same as STATUS\[1\]) | CMOS |
+| uo\[6\] | PRBS_ERR | PRBS error, sticky (same as STATUS\[6\]; cleared by a STATUS read or RX_ALIGN_RST) | CMOS |
+| uo\[7\] | RX_VALID | RXD valid: one nibble per CLK_REF cycle while high (RX_DATA_SEL = 1: PRBS checker synced) | CMOS, registered on CLK_REF ↑ |
 
 **BIDIRECTIONAL (`uio`):**
 
@@ -125,6 +125,8 @@ The device operates from a single 24 MHz reference clock (CLK_REF). One PLL gene
 * **CLK_240M:** PLL phase 0 (10× reference). Clocks the TX serializer and the whole RX path after the samplers.
 * **PH\[9:0\]:** the ten PLL phases. They only clock the ten RX phase samplers; no clock is ever multiplexed between phases. The CDR selects *which sample* is the bit and issues a bit-valid strobe in the CLK_240M domain, so a frequency offset between two chips is followed by the selection rotating, never by a clock switch.
 
+**Clock domain crossings (digital macro):** every crossing between CLK_24M and the CLK_240M domains goes through a 2-FF synchroniser (quasi-static levels: enables, RX_EN, TEST_MODE, PLL / CDR lock, the I²C pins), a Gray-pointer asynchronous FIFO (RX FIFO, 240 → 24 MHz) or a toggle handshake (TX word hand-off, PRBS mismatches, RX FIFO overflow, lock-detector windows). The sampler outputs are retimed into CLK_240M before the CDR. Each domain has its own reset synchroniser (asynchronous assert, synchronous release). PLL_BYPASS switches both CLK_240M trees to CLK_REF through clock muxes.
+
 **PLL architecture:** tri-state PFD → charge pump (CP_CURRENT) → passive loop filter → 5-stage current-starved ring VCO (VCO_TRIM coarse, vctrl fine) → ÷10 feedback. The ring's five taps and their complements are ten phases spaced T/10 ≈ 417 ps apart (0.1 UI at 240 Mbps).
 
 **PLL Specifications:**
@@ -144,16 +146,15 @@ Simulated values for every PLL block are in the analog status table (§12) (tran
 
 ### 4.2 Transmit Datapath
 
-The transmit path accepts 4-bit parallel data at 12 MHz effective rate (TX_VALID gating) and serializes to 240 Mbps differential output.
+The transmit path accepts 4-bit nibbles on TXD (a nibble on every CLK_REF cycle TX_VALID is high, low nibble first; documented rate 12 MHz = 6 MB/s) and sends them as Manchester chips at 240 Mchip/s. The line carries at most one byte per 3 reference cycles (8 MB/s), so the 12 MHz nibble rate never overflows the FIFO; a sustained rate above 8 MB/s (TX_VALID high on more than 2 of every 3 cycles) overflows it.
 
 **TX Signal Flow:**
 
-1. **Word Assembler:** Combines two 4-bit nibbles into 8-bit words over two CLK_24M cycles
-2. **TX FIFO:** 8-deep × 8-bit buffer clocked at 24 MHz
-3. **Data Multiplexer:** Selects between FIFO output or PRBS generator
-4. **Manchester Encoder:** Converts 8-bit parallel to 16-bit biphase code
-5. **Serializer:** Shifts out 16 bits at 240 MHz (4.17 ns/bit), retimed on PLL phase 0 next to the driver
-6. **CML Driver:** NMOS differential pair switched rail-to-rail by std-cell pre-drivers, 200 Ω on-chip loads to VDPWR, programmable tail current (ANA_CONFIG.TX_SWING); the TT pad path's ~125 Ω series resistance acts as source termination. A 1 pF on-chip capacitor across the outputs (two 0.5 pF MIMs in anti-parallel) slows the driver's edge to ~0.6 ns, so the reflections described below arrive inside the rising edge instead of after it
+1. **Word Assembler:** holds the low nibble and writes {high, low} into the TX FIFO on the high nibble's cycle (no wait states). TX_EN or TX_FIFO_EN low restarts it at a low nibble
+2. **TX FIFO:** 4-deep × 8-bit, CLK_24M. A write to a full FIFO is discarded and sets FIFO_ERR
+3. **Word stage:** takes the next byte from the FIFO (DATA_SELECT.TX_DATA_SEL = 1) or the PRBS generator (TX_DATA_SEL = 0), at most one per 3 CLK_24M cycles, while TX_EN = 1, TX_IDLE = 0 and the PLL lock detector is locked. Hands it to the 240 MHz domain with a toggle handshake
+4. **Serializer + Manchester encoder (CLK_240M):** sends each byte as a start chip (1) followed by 16 Manchester chips (0 → 10, 1 → 01, MSB first), one chip per cycle (4.17 ns), then holds the line low: ≥ 13 low chips between words (30 chips per word slot). With nothing to send the line stays low. The chip is retimed on PLL phase 0 next to the driver
+5. **CML Driver:** NMOS differential pair switched rail-to-rail by std-cell pre-drivers, 200 Ω on-chip loads to VDPWR, programmable tail current (ANA_CONFIG.TX_SWING); the TT pad path's ~125 Ω series resistance acts as source termination. A 1 pF on-chip capacitor across the outputs (two 0.5 pF MIMs in anti-parallel) slows the driver's edge to ~0.6 ns, so the reflections described below arrive inside the rising edge instead of after it
 
 **TX link: edges, reflections and board guidelines.** Neither end of the link can be impedance-matched: each TT analog pin has about 125 Ω in series and 5 pF (2 pF at the pin, 3 pF behind 1 nH), so an edge reflects back and forth between the two pad paths over the 5 cm line (0.6 ns round trip). Without the on-chip edge capacitor this showed as a 17 % dip about 1.2 ns after every edge at the receiver (18 % at the worst corner) and up to 7.5 ns to settle within ±5 %. Simulated causes, one change at a time (TX_SWING 2, tt): an ideal 50 Ω source removes it (0.9 % ripple); removing the pad capacitance at both ends brings the 0.3–0.7 UI window ripple from 35 % to 5 %; a 0 cm line removes the dip but leaves 12 % of slow settling through the pads; a 20 cm line raises the dip to 37 %; the pad inductance, a common-mode termination, the load resistance and the simulator's integration method change nothing. With the 1 pF edge capacitor the dip is ≤ 4.2 % and settling ≤ 2.9 ns at every corner, for 4 mV of eye height at tt (324 → 320 mV) and no extra current; slowing the pre-driver instead does better at tt but collapses at the slow corners (eye width 0.92 UI at ss 85 °C). The edge that remains still settles through the pads' RC (26 % peak-to-peak in the 0.3–0.7 UI window: it is the edge still arriving, not ringing, and only removing the pad capacitance at both ends brings it near 5 %); the far-end eye stays ≥ 255 mV at every corner, 2.5× the 100 mV spec. On the board:
 
@@ -164,37 +165,38 @@ The transmit path accepts 4-bit parallel data at 12 MHz effective rate (TX_VALID
 
 **PRBS Generator:**
 
-* Polynomial: x⁷ + x⁶ + 1
+* Polynomial: x⁷ + x⁶ + 1 (starts from state 0x7F after reset)
 * Output width: 8 bits parallel
-* Update rate: 24 MHz
-* Bypasses FIFO when enabled via CSR
+* Update rate: one byte per word sent (up to 8 MB/s)
+* Selected by TX_DATA_SEL = 0; needs TX_PRBS_EN = 1 (the FIFO is not used)
 
-**FIFO Characteristics:**
+**FIFO Characteristics (TX and RX):**
 
 | Parameter | Value |
 | -- | -- |
-| Depth | 8 words |
+| Depth | 4 words |
 | Width (internal) | 8 bits |
-| Width (external) | 4 bits |
-| Write clock | 24 MHz |
-| Effective write rate | 12 MHz (gated by TX_VALID) |
-| Full threshold | 7 words |
-| Empty threshold | 0 words |
-| Overflow action | Assert FIFO_ERR, discard data |
+| Width (external) | 4 bits (low nibble first) |
+| TX write | CLK_24M; a nibble on every TX_VALID cycle, a byte on every second (documented rate 12 MHz nibbles) |
+| TX read | at most one byte per 3 CLK_24M cycles (8 MB/s) |
+| RX write / read | CLK_240M (decoded bytes) / CLK_24M (one byte per 2 cycles); the RX FIFO cannot overflow at line rate |
+| Overflow action | FIFO_ERR set, the byte is discarded |
 
 ### 4.3 Receive Datapath
 
-The receive path recovers 240 Mbps differential signal and presents 4-bit parallel data at 12 MHz effective rate.
+The receive path recovers the 240 Mchip/s differential signal and presents each received byte as two 4-bit nibbles on RXD (low nibble first), one nibble per CLK_REF cycle with RX_VALID high: a byte every 2 reference cycles while the RX FIFO holds data, so RX_VALID can stay high on consecutive cycles.
 
 **RX Signal Flow:**
 
 1. **Limiting Amplifier:** high-impedance input (100 Ω termination on the board), AC-coupled multi-stage NMOS differential-pair limiting amplifier with offset cancellation, CML-to-CMOS converter
 2. **Phase Samplers:** ten flip-flops sample the amplified data on the ten PLL phases (0.1 UI apart) every bit period; a two-stage retimer brings the ten samples into the CLK_240M domain (10× oversampling)
 3. **Phase Picker (CDR):** finds the data transitions among the ten samples, votes early/late over a window of bits, and moves the selected sampling phase one step (T/10) toward the eye centre. Wrapping from phase 9 to phase 0 (or back) slips one bit, which the deserializer absorbs, so any frequency offset within the tracking range is followed indefinitely.
-4. **Elastic bit buffer and Deserializer:** the picker delivers 1 bit per CLK_240M cycle (0 or 2 when the selection wraps between phase 9 and phase 0); a 2-bit elastic buffer feeds the 16-bit shift register
-5. **Manchester Decoder:** Biphase to 8-bit parallel conversion
-6. **RX FIFO:** 8-deep × 8-bit buffer with clock domain crossing
-7. **Word Disassembler:** 8-bit to dual 4-bit output over two cycles
+4. **Chip qualification:** the picker delivers 1 chip per CLK_240M cycle (0 or 2 when the selection wraps between phase 9 and phase 0). Chips are taken while RX_EN = 1 and the CDR is tracking: set at the first CDR_LOCK, held through idle gaps (so a burst after an idle gap is received while CDR_LOCK re-acquires), cleared by a 256-cycle window whose edges are mostly misplaced (noise, the CDR_LOCK unlock test with edges present)
+5. **Framer + Manchester Decoder:** a word is an 18-chip window: a low chip, the start chip (1), then 8 valid Manchester pairs (10 = 0, 01 = 1, MSB first). The window is unique, so every byte value, 0x00 and 0xFF included, decodes exactly once; the byte is decoded straight from the window
+6. **RX FIFO:** 4-deep × 8-bit asynchronous FIFO (Gray pointers), written at CLK_240M, read at CLK_24M. Needs RX_FIFO_EN = 1
+7. **Word Disassembler:** reads the FIFO head in place: low nibble, then high nibble (and pop), 2 CLK_24M cycles per byte, back to back (12 MB/s > the 8 MB/s line, so the RX FIFO cannot overflow at line rate)
+
+With DATA_SELECT.RX_DATA_SEL = 1, RXD shows the PRBS checker's error count saturated at 0xF and RX_VALID is high while the checker is enabled and seeded (synced).
 
 **CDR Specifications:**
 
@@ -211,30 +213,53 @@ Values from the RTL CDR regression (`tools/osic bash uvm_tb/unit/run_cdr_unit.sh
 
 **PRBS Checker:**
 
-* Compares decoded data against expected PRBS-7 sequence
-* Single-bit error detection per 8-bit word
-* Error counter saturates at 255
-* Counter reset via RX_ALIGN_RST
+* Enabled by RX_EN and RX_PRBS_CHK_EN (independent of RX_FIFO_EN); checks every decoded byte
+* Self-seeds from the first byte after RX_ALIGN_RST or reset (its low 7 bits are the LFSR state), then compares each following byte with the predicted PRBS-7 byte
+* One count per mismatched byte; 8-bit counter saturating at 255 (RXD shows it saturated at 0xF with RX_DATA_SEL = 1)
+* PRBS_ERR (STATUS\[6\], uo\[6\]): sticky, set by any mismatch, cleared by a STATUS read
+* RX_ALIGN_RST re-seeds the checker and clears the count and PRBS_ERR. A lost or extra byte puts the checker out of step (every following byte mismatches) until RX_ALIGN_RST
 
 ### 4.4 Manchester Encoding
 
 Manchester encoding ensures DC balance and embedded clock recovery. Each data bit is encoded as a transition:
 
-* Logic 0: High-to-Low transition at bit center
-* Logic 1: Low-to-High transition at bit center
+* Logic 0: High-to-Low transition at bit center (chips 10)
+* Logic 1: Low-to-High transition at bit center (chips 01)
+
+**Word format on the line:** start chip (1), 16 chips of Manchester (MSB first), then ≥ 13 low chips before the next word (17 chips per word, one word per 30-chip slot at full rate). The receiver frames on the low chip before the start chip.
 
 **Encoding Properties:**
 
-* Doubles symbol rate (1 bit → 2 symbols)
-* Guaranteed transition density: 100%
-* DC balance: ±0 over any two symbols
-* Run length: Maximum 1 symbol
+* Doubles symbol rate (1 bit → 2 chips)
+* At least one transition per bit inside a word
+* DC balance: ±0 over each bit's two chips
+* Run length: at most 2 chips inside a word; the line is low between words
+
+### 4.5 Digital loopback (TEST_MODE)
+
+TEST_MODE (ui\[7\], synchronised on chip) is a digital loopback for bring-up of the digital datapath without the analog receiver: the RX datapath takes the TX serializer's chips directly, one per CLK_240M cycle (no RX amplifier, samplers or CDR), and the analog RX amplifier and the CDR are kept off (CDR_LOCK stays 0). The PLL must be running and locked (the TX sends only with the lock detector locked) and TX_EN / RX_EN set as for normal operation; the RX FIFO, RXD / RX_VALID and the PRBS checker then see exactly what the TX sends. LPBK_EN (uio\[6\]) is the analog loopback instead: it feeds the TX chip to the RX samplers, so it exercises the samplers and the CDR.
 
 ---
 
 ## 5\. REGISTER DESCRIPTION
 
 All configuration and status registers (CSRs) are accessible via I²C slave interface at address 0x42 (7-bit). All registers are 8 bits wide with byte-level addressing.
+
+| Address | Register | Access | Reset |
+| -- | -- | -- | -- |
+| 0x00 | PHY_ENABLE | R/W | 0x02 |
+| 0x01 | TX_CONFIG | R/W | 0x00 |
+| 0x02 | RX_CONFIG | R/W | 0x00 |
+| 0x03 | DATA_SELECT | R/W | 0x00 |
+| 0x04 | PLL_CONFIG | R/W | 0x68 |
+| 0x05 | CDR_CONFIG | R/W | 0x14 |
+| 0x06 | STATUS | R (clear-on-read stickies) | — |
+| 0x07 | DEBUG_ENABLE | R/W | 0x00 |
+| 0x08 | ANA_CONFIG | R/W | 0x42 |
+| 0x09–0x0F | — | read 0, writes ignored | — |
+| ≥ 0x10 | — | read 0, writes ignored (no aliasing onto 0x00–0x0F) | — |
+
+Reserved bits read 0 and ignore writes. Multi-byte reads and writes auto-increment the register address; incrementing past 0x0F leaves the range (reads 0, writes ignored) until the next register-address byte.
 
 ### 5.1 PHY_ENABLE (Address 0x00)
 
@@ -246,50 +271,49 @@ All configuration and status registers (CSRs) are accessible via I²C slave inte
 
 **Functional Description:**
 
-PHY_EN gates all internal clocks and holds PLL/CDR in reset. ISO_EN disables the analog bias generator (and so every analog block) when set. During power-up, PHY_EN must remain 0 until supply voltages stabilize.
+PHY_EN = 0 holds the TX / RX datapaths, FIFOs, PRBS logic and CDR in reset and turns the PLL off (PLL_LOCK low); the I²C slave and the CSRs stay active. ISO_EN disables the analog bias generator (and so every analog block) when set. During power-up, PHY_EN must remain 0 until supply voltages stabilize.
 
 ### 5.2 TX_CONFIG (Address 0x01)
 
 | Bit | Name | R/W | Default | Description |
 | -- | -- | -- | -- | -- |
 | 0 | TX_EN | R/W | 0 | Enable transmit datapath and CML driver |
-| 1 | TX_FIFO_EN | R/W | 0 | Enable TX FIFO |
+| 1 | TX_FIFO_EN | R/W | 0 | Enable the word assembler and TX FIFO (TXD input) |
 | 2 | TX_PRBS_EN | R/W | 0 | Enable PRBS generator |
-| 3 | TX_IDLE | R/W | 0 | Force idle pattern (all zeros) |
+| 3 | TX_IDLE | R/W | 0 | Stop sending new words (the word in flight completes; the line stays low) |
 | 7:4 | — | — | 0 | Reserved |
 
 **Register Interactions:**
 
-* TX_PRBS_EN = 1  enables PRBS generator output 
-* TX_FIFO_EN = 1 enables FIFO data output.
-* TX_IDLE overrides all data sources
-* TX_EN must be 0 when changing data source via DATA_SELECT register
+* DATA_SELECT.TX_DATA_SEL picks the source: 0 = PRBS (needs TX_PRBS_EN = 1), 1 = FIFO (needs TX_FIFO_EN = 1)
+* TX_IDLE overrides all data sources; the TX FIFO keeps its contents and still accepts nibbles
+* Words are sent only while the PLL lock detector is locked
 
 ### 5.3 RX_CONFIG (Address 0x02)
 
 | Bit | Name | R/W | Default | Description |
 | -- | -- | -- | -- | -- |
-| 0 | RX_EN | R/W | 0 | Enable receive datapath and limiting amplifier |
-| 1 | RX_FIFO_EN | R/W | 0 | Enable RX FIFO |
+| 0 | RX_EN | R/W | 0 | Enable receive datapath, limiting amplifier and CDR |
+| 1 | RX_FIFO_EN | R/W | 0 | Enable RX FIFO (writes and RXD output) |
 | 2 | RX_PRBS_CHK_EN | R/W | 0 | Enable PRBS checker |
-| 3 | RX_ALIGN_RST | R/W | 0 | Reset alignment FSM and error counter |
+| 3 | RX_ALIGN_RST | W (self-clearing) | 0 | Re-seed the PRBS checker; clear its error count and PRBS_ERR |
 | 7:4 | — | — | 0 | Reserved |
 
 **Functional Description:**
 
-RX_ALIGN_RST is self-clearing and triggers a single-cycle reset pulse. RX_PRBS_CHK_EN requires PRBS data on the serial input.
+RX_ALIGN_RST is self-clearing: writing 1 gives a one-cycle pulse and the bit reads back 0. The checker then seeds itself from the next decoded byte. RX_PRBS_CHK_EN requires PRBS data on the serial input.
 
 ### 5.4 DATA_SELECT (Address 0x03)
 
 | Bit | Name | R/W | Default | Description |
 | -- | -- | -- | -- | -- |
 | 0 | TX_DATA_SEL | R/W | 0 | TX source: 0=PRBS, 1=FIFO |
-| 1 | RX_DATA_SEL | R/W | 0 | RX output: 0=FIFO, 1=PRBS status |
+| 1 | RX_DATA_SEL | R/W | 0 | RXD output: 0=RX FIFO nibbles, 1=PRBS error count (saturated at 0xF; RX_VALID = checker synced) |
 | 7:2 | — | — | 0 | Reserved |
 
-**Constraint:**
+**Note:**
 
-Changing TX_DATA_SEL while TX_EN=1 results in undefined transmit data.
+A change of TX_DATA_SEL takes effect at the next word: the word in flight completes from the old source.
 
 ### 5.5 PLL_CONFIG (Address 0x04)
 
@@ -298,7 +322,7 @@ Changing TX_DATA_SEL while TX_EN=1 results in undefined transmit data.
 | 3:0 | VCO_TRIM | R/W | 0x8 | VCO frequency coarse trim (current DAC: base + code × iref/12) |
 | 5:4 | CP_CURRENT | R/W | 0x2 | Charge pump current select |
 | 6 | PLL_RST | R/W | 1 | PLL reset (active high) |
-| 7 | PLL_BYPASS | R/W | 0 | Bypass PLL (test mode) |
+| 7 | PLL_BYPASS | R/W | 0 | Bypass PLL (test mode): the CLK_240M logic runs from CLK_REF; the PLL and its lock detector are off, so PLL_LOCK stays 0 and the TX sends nothing |
 
 **VCO_TRIM Encoding:** monotonic; code 0x8 centres the nominal chip at 240 MHz with vctrl mid-range. The simulated frequency of every code of the transistor-level VCO and the code each process corner needs are on the [VCO page](modules/pll_vco.md).
 
@@ -330,40 +354,40 @@ the continuous loop-filter control provides the fine frequency setting.
 | -- | -- | -- | -- | -- |
 | 2:0 | CDR_GAIN | R/W | 0x4 | Net early/late votes per phase step (see below) |
 | 3 | CDR_FAST_LOCK | R/W | 0 | Acquisition mode: K = 2 until the first CDR_LOCK, then CDR_GAIN |
-| 4 | CDR_RST | R/W | 1 | CDR reset (active high): phase picker to phase 0, counters cleared |
+| 4 | CDR_RST | R/W | 1 | CDR reset (active high): phase picker to phase 0, counters cleared. The CDR is also held in reset while RX_EN = 0 or TEST_MODE = 1 |
 | 7:5 | — | — | 0 | Reserved |
 
-**CDR_GAIN:** every data edge votes early or late; when the net count reaches K the picked phase moves one step (0.1 UI) and the count restarts. K = 2 (0x3), 4 (0x4, default), 8 (0x5), 16 (0x6); 0x0–0x2 behave as 0x3, 0x7 as 0x6. Smaller K tracks larger frequency offsets and locks faster; larger K filters more noise. After an idle gap of 16 or more cycles the next 8 edges use K = 1, so the phase catches up at the start of a burst. Recommended range: 0x3–0x5.
+**CDR_GAIN:** every data edge votes early or late; when the net count reaches K the picked phase moves one step (0.1 UI) and the count restarts. K = 2 (0x3), 4 (0x4, default), 8 (0x5), 16 (0x6); 0x0–0x2 behave as 0x3, 0x7 as 0x6. Smaller K tracks larger frequency offsets and locks faster; larger K filters more noise. After an idle gap of 16 or more CLK_240M cycles without an edge, the first edge discards the votes from before the gap and steps the phase in its own direction, and the next 8 edges use K = 1, so the phase catches up at the start of a burst. Recommended range: 0x3–0x5.
 
 ### 5.7 STATUS (Address 0x06, Read-Only)
 
 | Bit | Name | R | Description |
 | -- | -- | -- | -- |
-| 0 | PLL_LOCK | R | PLL frequency lock indicator |
-| 1 | CDR_LOCK | R | CDR phase lock indicator |
+| 0 | PLL_LOCK | R | PLL frequency lock indicator (same as the uo\[4\] pin) |
+| 1 | CDR_LOCK | R | CDR phase lock indicator (same as the uo\[5\] pin) |
 | 2 | TX_FIFO_FULL | R | TX FIFO full flag |
 | 3 | TX_FIFO_EMPTY | R | TX FIFO empty flag |
-| 4 | RX_FIFO_FULL | R | RX FIFO full flag |
+| 4 | RX_FIFO_FULL | R | RX FIFO full flag (read-side view) |
 | 5 | RX_FIFO_EMPTY | R | RX FIFO empty flag |
-| 6 | PRBS_ERR | R | PRBS error detected (latched) |
-| 7 | FIFO_ERR | R | FIFO overflow/underflow (latched) |
+| 6 | PRBS_ERR | R | PRBS error detected (sticky, clear on STATUS read) |
+| 7 | FIFO_ERR | R | TX or RX FIFO overflow or underflow (sticky, clear on STATUS read) |
 
 **Status Flags:**
 
-* PLL_LOCK asserts when the feedback clock is within ±200 ppm of CLK_REF over the lock-detect window
-* CDR_LOCK asserts when, over a 256-cycle window, at least 16 data edges were seen and at least 7/8 of them landed within ±1.5 phase steps of where the current pick expects them; it clears when fewer than 3/4 do or the window holds fewer than 4 edges (no data). Steady phase steps while following a frequency offset do not affect it.
-* PRBS_ERR and FIFO_ERR are sticky and clear on read
+* PLL_LOCK (from the PLL controller): the PLL lock detector counts the PLL output edges over windows of 32 reference cycles (320 expected); a window within ±6 edges (±1.875 %) is good. 2 good windows in a row lock it, 2 bad windows in a row unlock it, and a stopped PLL clock unlocks it at the second window end without a count (watchdog, ≤ 64 reference cycles). PLL_LOCK follows a few reference cycles after the detector locks (and, with VCO_AUTOTRIM = 1, after the calibration ends); a loss must last 240 reference cycles (10 µs) before PLL_LOCK clears (immediately with PHY_EN = 0)
+* CDR_LOCK asserts when, over a 256-cycle window (CLK_240M), at least 16 data edges were seen and at least 7/8 of them landed within ±1.5 phase steps of where the current pick expects them; it clears when fewer than 3/4 do or the window holds fewer than 4 edges (no data). Steady phase steps while following a frequency offset do not affect it. It reaches STATUS and the pin through a 2-FF synchroniser. An idle gap longer than a window clears CDR_LOCK, but the RX keeps receiving (§4.3)
+* PRBS_ERR and FIFO_ERR are sticky and cleared by a read of STATUS (an event in the same cycle as the read wins, so none is lost); reading other registers does not clear them. RX_ALIGN_RST also clears PRBS_ERR
 
 ### 5.8 DEBUG_ENABLE (Address 0x07)
 
 | Bit | Name | R/W | Default | Description |
 | -- | -- | -- | -- | -- |
 | 0 | DBG_VCTRL | R/W | 0 | Shortcut: route VCO control voltage to DBG_ANA (same as DBG_ANA_SEL = 1) |
-| 1 | DBG_PD | R/W | 0 | Route CDR early/late votes to DBG_DIG (uio\[7\]) |
-| 2 | DBG_FIFO | R/W | 0 | Route FIFO status to DBG_DIG (uio\[7\]) |
+| 1 | DBG_PD | R/W | 0 | Route the CDR's late votes (one CLK_240M cycle per vote) to DBG_DIG (uio\[7\]) |
+| 2 | DBG_FIFO | R/W | 0 | Route "TX or RX FIFO full" to DBG_DIG (uio\[7\]) |
 | 7:3 | — | — | 0 | Reserved |
 
-**Note:** Only one debug source may be active at a time.
+**Note:** DBG_PD takes priority over DBG_FIFO; with neither set DBG_DIG is 0. DBG_VCTRL applies only while ANA_CONFIG.DBG_ANA_SEL = 0.
 
 ### 5.9 ANA_CONFIG (Address 0x08)
 
@@ -372,7 +396,7 @@ the continuous loop-filter control provides the fine frequency setting.
 | 1:0 | TX_SWING | R/W | 0x2 | CML tail current: 0=4 mA, 1=5.3 mA, 2=6.7 mA, 3=8 mA (simulated far-end eye height through both pad paths and 5 cm of board: ≈200 / – / 330 / 390 mV, see the [TX page](modules/tx_cml.md)) |
 | 4:2 | DBG_ANA_SEL | R/W | 0 | DBG_ANA source: 0=off (high-Z), 1=vctrl (charge-pump output), 3=bias reference (`serdes_bias` vcm). Sources 2, 4 and 5 (loop-filter zero node, RX common mode, VDPWR/2) are not wired in this tile: their mux gates have no input |
 | 5 | VCTRL_EXT_EN | R/W | 0 | Connect VCTRL_EXT (ua\[5\]) to the VCO control node (with PLL_RST = 1: open-loop VCO) |
-| 6 | VCO_AUTOTRIM | R/W | 1 | After PLL_RST release, step VCO_TRIM until vctrl settles mid-range. The tile has no vctrl window comparator (the macro's flags are tied to "in window"), so on silicon the calibration keeps the VCO_TRIM it starts from: set VCO_TRIM over I²C (per-corner codes on the [VCO page](modules/pll_vco.md); VCTRL_EXT on ua\[5\] shows where vctrl settles) |
+| 6 | VCO_AUTOTRIM | R/W | 1 | After PLL_RST release, step VCO_TRIM until the PLL locks: first the VCO_TRIM start code (PLL_CONFIG\[3:0\]); if the PLL does not lock there, an MSB-first binary search over codes 0–15 steered by the frequency the lock detector measures (too slow / too fast). Needs no vctrl window comparator. PLL_LOCK stays low until the calibration ends; PLL_CONFIG.VCO_TRIM keeps reading the start code. 0: VCO_TRIM drives the VCO as written (per-corner codes on the [VCO page](modules/pll_vco.md); VCTRL_EXT on ua\[5\] shows where vctrl settles) |
 | 7 | — | — | 0 | Reserved |
 
 ---
@@ -383,13 +407,18 @@ the continuous loop-filter control provides the fine frequency setting.
 
 | Parameter | Symbol | Min | Max | Unit |
 | -- | -- | -- | -- | -- |
-| SCL clock frequency | f_SCL | 10 | 24,000 | kHz |
+| SCL clock frequency (Fast mode, guaranteed) | f_SCL | 0 | 400 | kHz |
+| SCL clock frequency (with t_LOW ≥ 0.5 µs) | f_SCL | 0 | 1000 | kHz |
 | SCL low period | t_LOW | 0.5 | — | µs |
-| SCL high period | t_HIGH | 0.5 | — | µs |
+| SCL high period | t_HIGH | 0.26 | — | µs |
 | SDA setup time | t_SU | 100 | — | ns |
 | SDA hold time | t_HD | 0 | — | ns |
 | Start condition hold | t_HD:STA | 0.6 | — | µs |
 | Stop condition setup | t_SU:STO | 0.6 | — | µs |
+| SCL ↓ to slave SDA output valid (ACK / read data) | t_VD | 0.33 | 0.38 | µs |
+| Suppressed spike width | t_SP | — | 83 | ns |
+
+The slave runs on CLK_REF (24 MHz) and needs no other clock: SDA and SCL pass a 2-FF synchroniser and a 3-sample debounce (a level must be stable for 3 consecutive CLK_REF cycles), and SCL is delayed 2 more cycles so SDA is sampled after it settles. The slave drives SDA 8–9 CLK_REF cycles after an SCL falling edge (t_VD; simulated 354–370 ns), which is why t_LOW ≥ 0.5 µs. Timings scale with the CLK_REF period. SDA is open-drain (the slave only pulls low); the slave does not stretch SCL.
 
 ### 6.2 Transaction Format
 
@@ -405,6 +434,8 @@ START | ADDR(0x42) + W | ACK | REG_ADDR | ACK | DATA | ACK | STOP
 START | ADDR(0x42) + W | ACK | REG_ADDR | ACK |
 START | ADDR(0x42) + R | ACK | DATA | NACK | STOP
 ```
+
+More DATA bytes in a write (each ACKed), or ACKs from the host in a read, continue at the next register address (auto-increment). The register address survives a repeated START or a STOP, so a read may also follow a separate address write. Other device addresses are not acknowledged; the slave then ignores the bus until the next START.
 
 ---
 
@@ -455,20 +486,24 @@ Analog blocks are simulated over tt/ss/ff/sf/fs × {−40, 27, 85 °C} × {1.62,
  1. Apply VDPWR
  2. Assert RST_N low for ≥10 CLK_REF cycles
  3. Configure I²C: Write 0x01 to PHY_ENABLE (enable PHY, analog connected)
- 4. Write 0x00 to PLL_CONFIG\[6\] (release PLL reset)
+ 4. Write 0x28 to PLL_CONFIG (release PLL reset; VCO_TRIM 0x8, CP_CURRENT 0x2)
  5. Poll STATUS\[0\] until PLL_LOCK asserts
  6. Write 0x05 to TX_CONFIG (enable TX with PRBS)
  7. Write 0x00 to DATA_SELECT (select PRBS source)
- 8. Write 0x00 to CDR_CONFIG\[4\] (release CDR reset)
+ 8. Write 0x04 to CDR_CONFIG (release CDR reset; CDR_GAIN 0x4)
  9. Write 0x05 to RX_CONFIG (enable RX with PRBS check)
 10. Poll STATUS\[1\] until CDR_LOCK asserts
-11. Monitor STATUS\[6\] (PRBS_ERR should remain low)
+11. Optionally write 0x0D to RX_CONFIG (RX_ALIGN_RST: re-seed the checker, clear the count and PRBS_ERR)
+12. Monitor STATUS\[6\] / uo\[6\] (PRBS_ERR should remain low); with DATA_SELECT = 0x02, RXD shows the error count
+
+For FIFO data instead of PRBS: TX_CONFIG = 0x03, DATA_SELECT = 0x01, RX_CONFIG = 0x03; drive nibbles on TXD with TX_VALID and read them on RXD / RX_VALID (low nibble first).
 
 For an external loop, wire TXP→RXP and TXN→RXN on the board with a 100 Ω resistor across RXP/RXN at the pins. For an on-chip loop without external wiring, set LPBK_EN (uio\[6\]) high: the TX serial bit then drives the RX samplers directly (the CML driver and the RX amplifier are not in that loop; use the external loop to test them).
 
 ### 8.2 Bring-up aids
 
 * Count PLL_DIV16 (uio\[2\]) and FB_DIV (uio\[4\]) with the demo board's RP2040: 15 MHz and 24 MHz when locked.
+* Digital datapath without the analog receiver: TEST_MODE (ui\[7\]) high, then the sequence of §8.1 without step 10 (CDR_LOCK stays 0 in this mode; data and PRBS checking work without it, §4.5).
 * Open-loop VCO: PLL_RST = 1, ANA_CONFIG.VCTRL_EXT_EN = 1, sweep a voltage on VCTRL_EXT (ua\[5\]) and count PLL_DIV16 for each VCO_TRIM code; compare with the tuning curves on the [VCO page](modules/pll_vco.md).
 * Observe vctrl / the loop-filter zero node / bias on DBG_ANA (ua\[4\]) with a high-impedance probe. The pin has a 220 kΩ series isolation resistor, so a probe draws at most ~4 µA from the selected node (the PLL stays locked; a few degrees of static phase shift with a 1 MΩ probe). Use a 10 MΩ (×10) probe for accurate DC: a 1 MΩ probe reads ~80 % of the node voltage. Bandwidth is ~40 kHz: DC levels and slow trends, not loop transients.
 
@@ -494,6 +529,7 @@ Not applicable (Tiny Tapeout shuttle project).
 | -- | -- | -- | -- |
 | v0.0.1 | 17/12/25 | Initial Draft | Ray Bello |
 | v0.1.0 | 07/12/26 | Analog tile: TX/RX/debug on ua\[5:0\], 1.8 V only, CML TX, phase-picking CDR on the PLL phases, ANA_CONFIG register, analog status section | Ray Bello |
+| v0.1.1 | 11/12/26 | Digital sections matched to the RTL: 4-deep FIFOs, start-chip word framing, RX data qualified by CDR tracking, TEST_MODE digital loopback, register map / STATUS clear-on-read, PLL lock detector, I²C timing | Ray Bello |
 
 ---
 

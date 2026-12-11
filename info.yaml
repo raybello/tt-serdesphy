@@ -34,7 +34,7 @@ pinout:
   ui[4]: "TXD[2]"        # Transmit data bit 2
   ui[5]: "TXD[3]"        # Transmit data bit 3
   ui[6]: "TX_VALID"      # TX data valid strobe
-  ui[7]: "TEST_MODE"     # Test mode enable
+  ui[7]: "TEST_MODE"     # Digital loopback (TX chips straight into the RX datapath)
 
   # Outputs
   uo[0]: "RXD[0]"        # Receive data bit 0
@@ -48,7 +48,7 @@ pinout:
 
   # Bidirectional pins
   uio[0]: "SDA"           # I²C data (open-drain)
-  uio[1]: "SCL"           # I²C clock (≤24 MHz)
+  uio[1]: "SCL"           # I²C clock (≤ 400 kHz; ≤ 1 MHz with t_LOW ≥ 0.5 us)
   uio[2]: "PLL_DIV16"     # PLL output / 16 (15 MHz when locked)
   uio[3]: "RXBIT_DIV16"   # received-bit count / 16
   uio[4]: "FB_DIV"        # PLL output / 10 (24 MHz when locked)
