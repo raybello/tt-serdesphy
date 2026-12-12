@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "90cbfa9+wt",
- "run": "2026-12-11 15:46",
- "elapsed_s": 4.8,
+ "rev": "bb56f1b+wt",
+ "run": "2026-12-12 19:54",
+ "elapsed_s": 5.4,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 5.978600085372269,
+   "value": 5.987278793075045,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 36070.735,
+   "value": 36723.17,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 9774, m2 8043, m3 14110, m4 4144",
+   "note": "m1 9833, m2 8296, m3 14359, m4 4235",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 7060.28,
+   "value": 7067.77,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -66,15 +66,15 @@
   },
   {
    "name": "worst differential \u0394L",
-   "value": 2.1999999999999886,
+   "value": 1.6000000000000014,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 2.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.1f}",
    "area": "Matching",
-   "note": "txp / txn: 198.4 vs 200.6 \u00b5m (-1.1%)",
-   "level": "warn"
+   "note": "tx_d / tx_db: 20.0 vs 18.4 \u00b5m (+8.0%)",
+   "level": "pass"
   },
   {
    "name": "bus spread ph1..ph4",
@@ -102,15 +102,15 @@
   },
   {
    "name": "m2 window density max",
-   "value": 64.44999999999999,
+   "value": 50.73749999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.0f}",
    "area": "Hygiene",
    "note": "",
-   "level": "warn"
+   "level": "pass"
   },
   {
    "name": "m3 window density max",
@@ -126,7 +126,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 69.88,
+   "value": 75.47999999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,

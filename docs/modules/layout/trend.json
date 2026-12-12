@@ -18,7 +18,8 @@
   "90cbfa9+wt",
   "30c2b0b",
   "49de825+wt",
-  "c7b9bd0+wt"
+  "c7b9bd0+wt",
+  "bb56f1b+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -39,7 +40,8 @@
   "90cbfa9+wt",
   "30c2b0b",
   "49de825+wt",
-  "c7b9bd0+wt"
+  "c7b9bd0+wt",
+  "bb56f1b+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1499,6 +1501,22 @@
     "worst extracted spec margin": 10.709410889884353,
     "headline degradation": -7.572551274156185,
     "crossover, code 2 (default) (extracted)": 1.737772887285753
+   }
+  },
+  "bb56f1b+wt": {
+   "tile": {
+    "area": 154112.8064,
+    "device-area utilisation": 5.987278793075045,
+    "wirelength met1\u2013met4 (half perimeter)": 36723.17,
+    "weighted placement cost (HPWL)": 7067.77,
+    "worst differential \u0394L": 1.6000000000000014,
+    "bus spread ph1..ph4": 4.400000000000006,
+    "m1 window density max": 52.737199999999994,
+    "m2 window density max": 50.73749999999999,
+    "m3 window density max": 74.0,
+    "m4 window density max": 75.47999999999999,
+    "worst latch-up distance": 10.965856099730654,
+    "min victim\u2013aggressor distance": 8.0
    }
   }
  }

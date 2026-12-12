@@ -23,19 +23,14 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
-| [tile](layout/tile.md) | `90cbfa9+wt` | – | – | – | 2.2 | – | – | – | – | – | 11.0 |
+| [tile](layout/tile.md) | `bb56f1b+wt` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `c7b9bd0+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `bb56f1b+wt` |
 |:--|:--|--:|--:|
-| pll_lf | worst extracted spec margin | 3.507 | 10.71 |
-| serdes_bias | weighted placement cost (HPWL) | 290.7 | 140 |
-| serdes_bias | worst critical-net C | 78.9 | 78.11 |
-| serdes_bias | worst gradient-induced mismatch | 0.7415 | 0.05 |
-| serdes_bias | worst centroid offset | 51.35 | 5 |
-| serdes_bias | worst extracted spec margin | 1.581 | 7.262 |
-| bias_gen | worst extracted spec margin | 1.581 | 7.262 |
+| tile | weighted placement cost (HPWL) | 1.234e+04 | 7068 |
+| tile | min victim–aggressor distance | 3.6 | 8 |
 
 ## What was tried
 
