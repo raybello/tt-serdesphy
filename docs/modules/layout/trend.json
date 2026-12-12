@@ -18,7 +18,8 @@
   "90cbfa9+wt",
   "30c2b0b",
   "49de825+wt",
-  "c7b9bd0+wt"
+  "c7b9bd0+wt",
+  "?"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -39,7 +40,8 @@
   "90cbfa9+wt",
   "30c2b0b",
   "49de825+wt",
-  "c7b9bd0+wt"
+  "c7b9bd0+wt",
+  "?"
  ],
  "data": {
   "eec5be2": {
@@ -1443,6 +1445,43 @@
     "worst extracted spec margin": 10.709410889884353,
     "headline degradation": -7.572551274156185,
     "crossover, code 2 (default) (extracted)": 1.737772887285753
+   }
+  },
+  "?": {
+   "pll_cp": {
+    "area": 4946.370500000001,
+    "device-area utilisation": 25.22684056926184,
+    "wirelength met1\u2013met4 (half perimeter)": 4526.280000000001,
+    "via1\u2013via3 cuts": 7283,
+    "weighted placement cost (HPWL)": 1989.5774999999994,
+    "critical-net HPWL sum": 1227.435,
+    "worst critical-net C": 81.18012000000002,
+    "critical-net C, weighted sum": 929.98545,
+    "worst clock-to-high-Z coupling": 1.29441,
+    "worst differential \u0394C": 8.670997185295533,
+    "clock-to-victim proximity area": 11.6467,
+    "worst clock-net Elmore delay": 3.555289769883635,
+    "worst gradient-induced mismatch": 0.07,
+    "worst centroid offset": 6.611111111111114,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 0.0,
+    "groups with matched orientation": 6,
+    "worst pair asymmetry (mirror XOR)": 17.614335335407773,
+    "worst IR drop VDD": 1.5050000000000896,
+    "worst IR drop VSS": 5.075428,
+    "worst J / J_max": 0.040725124637231776,
+    "supply current at the analysis point": 0.288049,
+    "worst differential \u0394L": 1.5900000000000034,
+    "m1 window density max": 46.838,
+    "m2 window density max": 40.082499999999996,
+    "m3 window density max": 46.416525,
+    "worst latch-up distance": 6.75,
+    "worst antenna ratio / limit": 0.18326666666666672,
+    "min victim-net to clock-net distance": 0.25,
+    "extracted specs met": 93.75,
+    "worst extracted spec margin": -12.146499999999989,
+    "headline degradation": 204.84201541790347,
+    "static phase offset from CP (max |\u00b7|) (extracted)": 56.073249999999994
    }
   }
  }

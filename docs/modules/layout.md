@@ -10,7 +10,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 | Block | Revision | worst critical-net C | worst clock-to-high-Z coupling | worst differential ΔC | worst differential ΔL | worst gradient-induced mismatch | worst centroid offset | worst IR drop VDD | worst IR drop VSS | worst J / J_max | worst latch-up distance |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| [pll_cp](layout/pll_cp.md) | `8a44dfa+wt` | 82.9 | 1.61 | 34.1 | 13.7 | 0.252 | 25.18 | 1.49 | 5.07 | 0.04 | 6.8 |
+| [pll_cp](layout/pll_cp.md) | `?` | 81.2 | 1.29 | 8.67 | 1.6 | 0.070 | 6.61 | 1.51 | 5.08 | 0.04 | 6.8 |
 | [pll_vco](layout/pll_vco.md) | `90cbfa9+wt` | 44.9 | 1.2 | – | – | 0.561 | 28.73 | 6.86 | 6.35 | 0.05 | 5.0 |
 | [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
@@ -27,9 +27,19 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `c7b9bd0+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `?` |
 |:--|:--|--:|--:|
-| pll_lf | worst extracted spec margin | 3.507 | 10.71 |
+| pll_cp | area | 5016 | 4946 |
+| pll_cp | weighted placement cost (HPWL) | 2195 | 1990 |
+| pll_cp | worst critical-net C | 73.62 | 81.18 |
+| pll_cp | worst clock-to-high-Z coupling | 1.816 | 1.294 |
+| pll_cp | worst gradient-induced mismatch | 0.2753 | 0.07 |
+| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
+| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
+| pll_cp | worst centroid offset | 27.53 | 6.611 |
+| pll_cp | worst differential ΔC | 196.6 | 8.671 |
+| pll_cp | extracted specs met | 100 | 93.75 |
+| pll_cp | worst extracted spec margin | 6.965 | -12.15 |
 
 ## What was tried
 

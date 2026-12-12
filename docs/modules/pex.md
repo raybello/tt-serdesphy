@@ -72,27 +72,27 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| I_up at 0.9 V, code 0 | 9.9 µA | 9.9 µA | -0.3 % | 9.0 … 11.0 | pass |
-| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.2 % | 9.0 … 11.0 | pass |
+| I_up at 0.9 V, code 0 | 9.9 µA | 9.9 µA | +0.0 % | 9.0 … 11.0 | pass |
+| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.0 % | 9.0 … 11.0 | pass |
 | compliance (both within ±10 %), code 0 | 0.20 … 1.68 V | 0.20 … 1.68 V |  |  |  |
-| I_up at 0.9 V, code 1 | 19.7 µA | 19.7 µA | -0.3 % | 18.0 … 22.0 | pass |
-| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | -0.1 % | 18.0 … 22.0 | pass |
+| I_up at 0.9 V, code 1 | 19.7 µA | 19.7 µA | +0.0 % | 18.0 … 22.0 | pass |
+| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | -0.0 % | 18.0 … 22.0 | pass |
 | compliance (both within ±10 %), code 1 | 0.20 … 1.64 V | 0.20 … 1.64 V |  |  |  |
-| I_up at 0.9 V, code 2 | 39.3 µA | 39.1 µA | -0.3 % | 36.0 … 44.0 | pass |
-| I_dn at 0.9 V, code 2 | 40.0 µA | 39.9 µA | -0.1 % | 36.0 … 44.0 | pass |
+| I_up at 0.9 V, code 2 | 39.3 µA | 39.2 µA | -0.0 % | 36.0 … 44.0 | pass |
+| I_dn at 0.9 V, code 2 | 40.0 µA | 40.0 µA | -0.1 % | 36.0 … 44.0 | pass |
 | compliance (both within ±10 %), code 2 | 0.22 … 1.60 V | 0.22 … 1.60 V |  |  |  |
 | compliance low edge, code 2 | 0.22 V | 0.22 V | +0.0 % | ≤ 0.50 | pass |
 | compliance high edge, code 2 | 1.60 V | 1.60 V | +0.0 % | ≥ 1.30 | pass |
-| I_up at 0.9 V, code 3 | 77.8 µA | 77.6 µA | -0.3 % | 72.0 … 88.0 | pass |
+| I_up at 0.9 V, code 3 | 77.8 µA | 77.8 µA | -0.1 % | 72.0 … 88.0 | pass |
 | I_dn at 0.9 V, code 3 | 79.7 µA | 79.6 µA | -0.2 % | 72.0 … 88.0 | pass |
 | compliance (both within ±10 %), code 3 | 0.24 … 1.50 V | 0.24 … 1.50 V |  |  |  |
-| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.73 % | +3.4 % | ≤ 5.00 | pass |
-| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.55 % | -16.8 % | ≤ 10.00 | pass |
-| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.1 µA |  |  |  |
-| min current over PVT, code 2 | 38.5 µA | 38.5 µA | -0.2 % | ≥ 36.0 | pass |
-| max current over PVT, code 2 | 40.2 µA | 40.1 µA | -0.2 % | ≤ 44.0 | pass |
-| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | +111.7 % | ≤ 50.00 | pass |
-| static phase offset from CP (max \|·\|) | 18.4 ps | 34.2 ps | +86.2 % | ≤ 50.0 | pass |
+| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.52 % | -2.5 % | ≤ 5.00 | pass |
+| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.38 % | -19.3 % | ≤ 10.00 | pass |
+| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.2 µA |  |  |  |
+| min current over PVT, code 2 | 38.5 µA | 38.5 µA | +0.0 % | ≥ 36.0 | pass |
+| max current over PVT, code 2 | 40.2 µA | 40.2 µA | -0.0 % | ≤ 44.0 | pass |
+| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | +536.3 % | ≤ 50.00 | pass |
+| static phase offset from CP (max \|·\|) | 18.4 ps | 28.9 ps | +57.3 % | ≤ 50.0 | pass |
 
 ## PLL loop filter and loop dynamics (pll_lf)
 
