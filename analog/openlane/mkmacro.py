@@ -37,7 +37,14 @@ BLOCKS = {
                     pins={'W': ['clk', 'rst_n'], 'E': ['fb']}),
     'rx_samplers': dict(die=(24, 28), clock='ph0', period=4.16,
                         pins={'W': ['d', 'ph0', 'ph1', 'ph2', 'ph3', 'ph4'],
-                              'E': [f's{k}' for k in range(10)]}),
+                              'E': [f's{k}' for k in range(10)]},
+                        place={
+                            'xa0': {'location': [5.06, 5.44], 'orientation': 'FS'},
+                            'xa1': {'location': [5.98, 10.88], 'orientation': 'FS'},
+                            'xa2': {'location': [4.60, 13.60], 'orientation': 'N'},
+                            'xa3': {'location': [4.60, 19.04], 'orientation': 'N'},
+                            'xa4': {'location': [5.98, 21.76], 'orientation': 'FS'},
+                        }),
 }
 
 
@@ -128,6 +135,7 @@ def config(block):
         'SYNTH_ELABORATE_ONLY': True,
         'RUN_KLAYOUT_XOR': False,
         'FP_IO_HLENGTH': 1.2, 'FP_IO_VLENGTH': 1.2,
+        **({'MANUAL_GLOBAL_PLACEMENTS': c['place']} if 'place' in c else {}),
     }
 
 

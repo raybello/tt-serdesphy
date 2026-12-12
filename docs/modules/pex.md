@@ -212,10 +212,10 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +61.4 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +63.0 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
-| common clock-to-sample delay | 55 ps | 81 ps | +45.8 % |  |  |
+| common clock-to-sample delay | 55 ps | 82 ps | +47.3 % |  |  |
 
 ## Analog debug multiplexer (dbg_mux)
 

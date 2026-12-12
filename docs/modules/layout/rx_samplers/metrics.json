@@ -1,8 +1,8 @@
 {
  "block": "rx_samplers",
- "rev": "d0d0d5c+wt",
- "run": "2026-12-10 23:53",
- "elapsed_s": 8.9,
+ "rev": "49de825+wt",
+ "run": "2026-12-12 10:15",
+ "elapsed_s": 13.6,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,14 +42,14 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 749.265,
+   "value": 749.685,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 409, m2 142, m3 105, m4 94",
+   "note": "m1 408, m2 139, m3 109, m4 94",
    "level": "info"
   },
   {
@@ -78,19 +78,19 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 2.3573,
+   "value": 2.19324,
    "unit": "fF",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "ph4",
+   "note": "ph0",
    "level": "info"
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 32.88774,
+   "value": 32.665440000000004,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,19 +102,19 @@
   },
   {
    "name": "C spread ph0..ph4",
-   "value": 15.952905246757599,
+   "value": 2.2330940590422044,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "2.0 \u2026 2.4 fF",
-   "level": "fail"
+   "note": "2.1 \u2026 2.2 fF",
+   "level": "pass"
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 0.5306772797058282,
+   "value": 0.5310097316286015,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
@@ -138,7 +138,7 @@
   },
   {
    "name": "m2 window density max",
-   "value": 6.554800000000001,
+   "value": 6.5052,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -205,12 +205,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "2 of 2; docs/modules/pex/rx_samplers.md, run 2026-12-10 23:53",
+   "note": "2 of 2; docs/modules/pex/rx_samplers.md, run 2026-12-12 10:14",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 80.06399999999937,
+   "value": 79.87200000000006,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -257,6 +257,10 @@
   {
    "name": "pex_resist",
    "caption": "Worst resistance from each net's root to its device terminals and the Elmore delay with the net's own C spread over its R network (extracted). Clock and bias nets should stay in the tens of ohms and well under a picosecond."
+  },
+  {
+   "name": "match_dl",
+   "caption": "Routed / geometric wirelength mismatch |\u0394L| for each differential pair (and spread for equal-length buses). Green \u2264 2 \u00b5m, amber \u2264 5 \u00b5m, red > 5 \u00b5m."
   },
   {
    "name": "hyg_density",

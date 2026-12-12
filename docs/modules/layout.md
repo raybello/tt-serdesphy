@@ -20,20 +20,17 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [pll_pfd](layout/pll_pfd.md) | `d0d0d5c+wt` | 5.62 | – | 42 | – | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
 | [pll](layout/pll.md) | `30c2b0b` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
-| [rx_samplers](layout/rx_samplers.md) | `d0d0d5c+wt` | 2.36 | – | – | – | – | – | – | – | – | 6.3 |
+| [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
 | [tile](layout/tile.md) | `90cbfa9+wt` | – | – | – | 2.2 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `30c2b0b` |
+| Block | Metric | `eec5be2 (baseline)` | `49de825+wt` |
 |:--|:--|--:|--:|
-| pll | area | 2.489e+04 | 1.755e+04 |
-| pll | weighted placement cost (HPWL) | 3011 | 2694 |
-| pll | worst critical-net C | 142.8 | 138.2 |
-| pll | worst clock-to-high-Z coupling | 3.784 | 1.633 |
-| pll | worst differential ΔC | 92.73 | 13.99 |
+| rx_samplers | area | 2300 | 672 |
+| rx_samplers | worst critical-net C | 7.493 | 2.193 |
 
 ## What was tried
 
