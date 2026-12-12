@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "bb56f1b+wt",
- "run": "2026-12-12 19:54",
- "elapsed_s": 5.4,
+ "rev": "?",
+ "run": "2026-12-12 20:44",
+ "elapsed_s": 5.9,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 5.987278793075045,
+   "value": 5.990588057320589,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 36723.17,
+   "value": 37334.61,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 9833, m2 8296, m3 14359, m4 4235",
+   "note": "m1 9915, m2 8476, m3 14606, m4 4337",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 7067.77,
+   "value": 7066.0650000000005,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -126,7 +126,7 @@
   },
   {
    "name": "m4 window density max",
-   "value": 75.47999999999999,
+   "value": 74.27999999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,

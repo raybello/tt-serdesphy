@@ -12,7 +12,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `8a44dfa+wt` | 82.9 | 1.61 | 34.1 | 13.7 | 0.252 | 25.18 | 1.49 | 5.07 | 0.04 | 6.8 |
 | [pll_vco](layout/pll_vco.md) | `90cbfa9+wt` | 44.9 | 1.2 | – | – | 0.561 | 28.73 | 6.86 | 6.35 | 0.05 | 5.0 |
-| [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
+| [rx_la](layout/rx_la.md) | `?` | 43.9 | 0.238 | 9.46 | 3.7 | 0.038 | 3.77 | 3.25 | 6.30 | 0.08 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `c7b9bd0+wt` | 91.2 | 0.77 | 8.14 | 0.7 | 0.013 | 0.90 | 5.68 | 19.66 | 0.72 | 9.2 |
 | [serdes_bias](layout/serdes_bias.md) | `c7b9bd0+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
@@ -23,7 +23,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
-| [tile](layout/tile.md) | `bb56f1b+wt` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
+| [tile](layout/tile.md) | `?` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
