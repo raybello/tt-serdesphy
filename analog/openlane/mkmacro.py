@@ -31,8 +31,17 @@ def v(name):
 # per block: die (um), pins per edge (signal order), the clock STA is told about (informational:
 # these are timing-by-design circuits, checked in analog simulation, not by STA)
 BLOCKS = {
-    'pll_pfd': dict(die=(16, 14), clock='ref', period=41.6,
-                    pins={'W': ['ref', 'fb', 'rst_n'], 'E': ['up', 'upb', 'dn', 'dnb']}),
+    'pll_pfd': dict(die=(16, 13.6), clock='ref', period=41.6,
+                    pins={'W': ['$1', 'fb', 'rst_n', 'ref'], 'E': ['$1', 'dnb', 'dn', 'up', 'upb', '$1']},
+                    place={
+                        'xfd': {'location': [2.30, 2.72], 'orientation': 'N'},
+                        'xid': {'location': [10.58, 2.72], 'orientation': 'N'},
+                        'xir': {'location': [2.30, 5.44], 'orientation': 'FS'},
+                        'xtie': {'location': [5.06, 5.44], 'orientation': 'FS'},
+                        'xna': {'location': [7.82, 5.44], 'orientation': 'FS'},
+                        'xfu': {'location': [2.30, 8.16], 'orientation': 'N'},
+                        'xiu': {'location': [10.58, 8.16], 'orientation': 'N'},
+                    }),
     'pll_div': dict(die=(24, 17), clock='clk', period=4.16,
                     pins={'W': ['clk', 'rst_n'], 'E': ['fb']}),
     'rx_samplers': dict(die=(24, 28), clock='ph0', period=4.16,

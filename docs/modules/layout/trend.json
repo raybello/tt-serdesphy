@@ -17,7 +17,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -37,7 +38,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1398,24 +1400,49 @@
    }
   },
   "49de825+wt": {
-   "rx_samplers": {
-    "area": 672.0,
-    "device-area utilisation": 15.566443452380952,
-    "wirelength met1\u2013met4 (half perimeter)": 749.685,
-    "via1\u2013via3 cuts": 234,
+   "pll_pfd": {
+    "area": 217.6,
+    "device-area utilisation": 10.530629595588234,
+    "wirelength met1\u2013met4 (half perimeter)": 192.365,
+    "via1\u2013via3 cuts": 58,
     "weighted placement cost (HPWL)": 0.0,
-    "worst critical-net C": 2.19324,
-    "critical-net C, weighted sum": 32.665440000000004,
-    "C spread ph0..ph4": 2.2330940590422044,
-    "worst clock-net Elmore delay": 0.5310097316286015,
-    "m1 window density max": 29.572599999999998,
-    "m2 window density max": 6.5052,
-    "m3 window density max": 8.500799999999998,
-    "m4 window density max": 24.0,
+    "worst critical-net C": 4.510200000000001,
+    "critical-net C, weighted sum": 45.56609000000001,
+    "worst differential \u0394C": 3.9096089755005554,
+    "worst clock-net Elmore delay": 0.22971564726592,
+    "worst differential \u0394L": 0.14000000000000057,
+    "m1 window density max": 19.35055,
+    "m2 window density max": 3.3581,
+    "m3 window density max": 5.8355999999999995,
+    "m4 window density max": 18.048000000000002,
     "worst latch-up distance": 6.254998001598402,
-    "worst antenna ratio / limit": 0.06819444444444443,
+    "worst antenna ratio / limit": 0.07207547169811321,
     "extracted specs met": 100.0,
-    "worst extracted spec margin": 79.87200000000006
+    "worst extracted spec margin": 7.657471913681093,
+    "headline degradation": 61.95458824106401,
+    "reset pulse max over corners (extracted)": 738.7402246905513
+   }
+  },
+  "c7b9bd0+wt": {
+   "pll_lf": {
+    "area": 3626.246125,
+    "device-area utilisation": 66.6216802920403,
+    "wirelength met1\u2013met4 (half perimeter)": 1556.755,
+    "via1\u2013via3 cuts": 323,
+    "weighted placement cost (HPWL)": 286.34,
+    "critical-net HPWL sum": 286.34,
+    "worst critical-net C": 197.86998,
+    "critical-net C, weighted sum": 896.64627,
+    "m1 window density max": 19.5738,
+    "m2 window density max": 9.0,
+    "m3 window density max": 0.75,
+    "m4 window density max": 14.999999999999996,
+    "worst latch-up distance": 6.5,
+    "worst antenna ratio / limit": 0.00019268229166666669,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 10.709410889884353,
+    "headline degradation": -7.572551274156185,
+    "crossover, code 2 (default) (extracted)": 1.737772887285753
    }
   }
  }
