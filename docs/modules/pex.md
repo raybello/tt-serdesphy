@@ -100,16 +100,16 @@ Each module test re-run with every block that has a layout simulated from its ma
 |:--|--:|--:|--:|:--|:-:|
 | C1 + C2 at vctrl 0.9 V | 17.3 pF | 17.5 pF | +1.2 % | 15.0 … 22.0 | pass |
 | C at 0.7 V / C at 0.9 V | 0.94  | 0.94  | +0.1 % | ≥ 0.85 | pass |
-| crossover, code 2 (default) | 1.66 MHz | 1.59 MHz | -4.7 % | 0.50 … 2.40 | pass |
-| phase margin, code 2 | 61 ° | 61 ° | -0.5 % | ≥ 50 | pass |
-| closed-loop −3 dB bandwidth, code 2 | 2.51 MHz | 2.51 MHz | +0.0 % |  |  |
-| phase margin, code 0 | 42 ° | 41 ° | -1.6 % | ≥ 40 | pass |
-| phase margin, code 1 | 53 ° | 53 ° | -1.2 % | ≥ 40 | pass |
-| phase margin, code 3 | 61 ° | 61 ° | +0.2 % | ≥ 40 | pass |
-| crossover, code 3 (fastest) | 3.06 MHz | 2.92 MHz | -4.7 % | ≤ 4.00 | pass |
-| worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4) | 50 ° | 50 ° | -1.2 % | ≥ 45 | pass |
-| crossover range, code 2, same set | 0.81 … 2.84 MHz | 0.78 … 2.70 MHz |  |  |  |
-| max crossover, code 2, same set | 2.84 MHz | 2.70 MHz | -4.8 % | ≤ 4.00 | pass |
+| crossover, code 2 (default) | 1.88 MHz | 1.74 MHz | -7.6 % | 0.50 … 2.40 | pass |
+| phase margin, code 2 | 62 ° | 62 ° | -0.3 % | ≥ 50 | pass |
+| closed-loop −3 dB bandwidth, code 2 | 2.99 MHz | 2.66 MHz | -10.9 % |  |  |
+| phase margin, code 0 | 47 ° | 46 ° | -2.7 % | ≥ 40 | pass |
+| phase margin, code 1 | 58 ° | 57 ° | -1.7 % | ≥ 40 | pass |
+| phase margin, code 3 | 58 ° | 58 ° | +1.2 % | ≥ 40 | pass |
+| crossover, code 3 (fastest) | 3.43 MHz | 3.17 MHz | -7.3 % | ≤ 4.00 | pass |
+| worst phase margin, code 2, filter corners × Kvco ±30 % × I_cp (bias ×0.6 … ×1.4) | 55 ° | 54 ° | -2.0 % | ≥ 45 | pass |
+| crossover range, code 2, same set | 0.89 … 3.19 MHz | 0.82 … 2.95 MHz |  |  |  |
+| max crossover, code 2, same set | 3.19 MHz | 2.95 MHz | -7.4 % | ≤ 4.00 | pass |
 
 ## PLL feedback divider ÷10 (pll_div)
 

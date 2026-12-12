@@ -2,12 +2,12 @@
  "module": "pll_lf",
  "title": "PLL loop filter and loop dynamics (pll_lf) (extracted layout)",
  "passed": true,
- "run": "2026-12-09 12:25",
- "elapsed_s": 208.0576000213623,
+ "run": "2026-12-12 10:18",
+ "elapsed_s": 70.58466529846191,
  "headline": "lf_bode",
  "summary": "Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capacitor) to ground, with C2 (MIM) directly on vctrl. Sized for a ~2 MHz loop bandwidth and ~60\u00b0 phase margin at the default 40 \u00b5A pump current. The loop analysis uses the *measured* filter impedance, the VCO gain from [pll_vco](pll_vco.md) and the pump currents from [pll_cp](pll_cp.md). Schematic: [`analog/xschem/pll_lf.sch`](../../analog/xschem/pll_lf.sch).",
  "notes": [
-  "### Component values (tt)\n- R \u2248 0.5 k\u03a9 (real part of Z at 50 MHz), C1 + C2 \u2248 17.5 pF at 0.9 V\n- Loop inputs: Kvco = 147 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.1, 77.6 \u00b5A (pll_cp), N = 10, f_ref = 24 MHz.",
+  "### Component values (tt)\n- R \u2248 0.4 k\u03a9 (real part of Z at 50 MHz), C1 + C2 \u2248 17.5 pF at 0.9 V\n- Loop inputs: Kvco = 142 MHz/V (pll_vco), I_cp = 9.9, 19.7, 39.1, 77.6 \u00b5A (pll_cp), N = 10, f_ref = 24 MHz.",
   "**Extracted views (R + C, `analog/layout/pex/`):** `pll_lf`. Schematic results: [../pll_lf.md](../pll_lf.md)."
  ],
  "figures": [
@@ -19,7 +19,7 @@
   {
    "name": "lf_bode",
    "caption": "Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/\u03c0.",
-   "title": "Loop gain with the measured filter (tt), Kvco 147 MHz/V, N = 10"
+   "title": "Loop gain with the measured filter (tt), Kvco 142 MHz/V, N = 10"
   },
   {
    "name": "lf_closed",
@@ -30,7 +30,7 @@
  "metrics": [
   {
    "name": "C1 + C2 at vctrl 0.9 V",
-   "value": 17.54224956290306,
+   "value": 17.54119560591624,
    "unit": "pF",
    "lo": 15,
    "hi": 22,
@@ -41,7 +41,7 @@
   },
   {
    "name": "C at 0.7 V / C at 0.9 V",
-   "value": 0.9410230229525497,
+   "value": 0.941029992564017,
    "unit": "",
    "lo": 0.85,
    "hi": null,
@@ -52,7 +52,7 @@
   },
   {
    "name": "crossover, code 2 (default)",
-   "value": 1.5863423245346449,
+   "value": 1.737772887285753,
    "unit": "MHz",
    "lo": 0.5,
    "hi": 2.4,
@@ -63,7 +63,7 @@
   },
   {
    "name": "phase margin, code 2",
-   "value": 60.68995020382202,
+   "value": 61.78323695313587,
    "unit": "\u00b0",
    "lo": 50,
    "hi": null,
@@ -74,7 +74,7 @@
   },
   {
    "name": "closed-loop \u22123 dB bandwidth, code 2",
-   "value": 2.51188643,
+   "value": 2.66072506,
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -85,40 +85,40 @@
   },
   {
    "name": "phase margin, code 0",
-   "value": 41.40269398227639,
+   "value": 46.03324064204071,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
-   "cond": "tt, fc 0.54 MHz",
+   "cond": "tt, fc 0.56 MHz",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "phase margin, code 1",
-   "value": 52.77979995200067,
+   "value": 56.653373151308855,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
-   "cond": "tt, fc 0.89 MHz",
+   "cond": "tt, fc 0.96 MHz",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "phase margin, code 3",
-   "value": 60.79111524532787,
+   "value": 58.46400931830773,
    "unit": "\u00b0",
    "lo": 40,
    "hi": null,
-   "cond": "tt, fc 2.92 MHz",
+   "cond": "tt, fc 3.17 MHz",
    "ok": true,
    "fmt": "{:.0f}",
    "note": ""
   },
   {
    "name": "crossover, code 3 (fastest)",
-   "value": 2.915339952281299,
+   "value": 3.1748806650809778,
    "unit": "MHz",
    "lo": null,
    "hi": 4.0,
@@ -129,7 +129,7 @@
   },
   {
    "name": "worst phase margin, code 2, filter corners \u00d7 Kvco \u00b130 % \u00d7 I_cp (bias \u00d70.6 \u2026 \u00d71.4)",
-   "value": 49.64474721284449,
+   "value": 53.93086653062434,
    "unit": "\u00b0",
    "lo": 45,
    "hi": null,
@@ -140,7 +140,7 @@
   },
   {
    "name": "crossover range, code 2, same set",
-   "value": "0.78 \u2026 2.70",
+   "value": "0.82 \u2026 2.95",
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -151,7 +151,7 @@
   },
   {
    "name": "max crossover, code 2, same set",
-   "value": 2.7032512499513786,
+   "value": 2.9514807537181666,
    "unit": "MHz",
    "lo": null,
    "hi": 4.0,
