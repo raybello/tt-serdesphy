@@ -174,8 +174,8 @@ def main():
     # ---- route
     ok = {}
     for net in tile_nets.nets():
-        if net['name'] in tile_nets.GATE_NETS:
-            inst, pin = net['terms'][-1][0].split('.', 1)
+        if net['name'] in tile_nets.GATE_NETS or net['name'] in tile_nets.GATE_TERM:
+            inst, pin = tile_nets.GATE_TERM.get(net['name'], net['terms'][-1][0]).split('.', 1)
             L, r = allpins[inst][pin][0]
             xc, yc = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
             # antenna: on met2 / met3 only the whole route is one island with the macro's driver (its pins are

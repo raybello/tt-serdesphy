@@ -22,11 +22,11 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| output current (tt, 27 °C, 1.80 V) | 8.87 µA | 8.86 µA | -0.2 % | 8.50 … 11.00 | pass |
+| output current (tt, 27 °C, 1.80 V) | 9.31 µA | 9.28 µA | -0.3 % | 8.50 … 11.00 | pass |
 | output-to-output spread | 0.00 % | 0.02 % |  | ≤ 2.00 | pass |
-| output current min over PVT | 6.09 µA | 6.09 µA | -0.0 % | ≥ 6.00 | pass |
-| output current max over PVT | 13.29 µA | 13.26 µA | -0.3 % | ≤ 14.00 | pass |
-| supply current incl. 5 × 10 µA outputs | 206 µA | 206 µA | -0.2 % | ≤ 250 | pass |
+| output current min over PVT | 6.66 µA | 6.62 µA | -0.6 % | ≥ 6.00 | pass |
+| output current max over PVT | 12.98 µA | 12.98 µA | -0.0 % | ≤ 14.00 | pass |
+| supply current incl. 5 × 10 µA outputs | 216 µA | 216 µA | -0.4 % | ≤ 250 | pass |
 | vcm output | 1.201 V | 1.201 V | -0.0 % | 1.150 … 1.250 | pass |
 | compliance (within 5 %) up to | 1.18 V | 1.18 V | +0.0 % | ≥ 1.00 | pass |
 | settled (±2 %) after supply ramp start | 10.3 µs | 10.4 µs | +0.2 % | ≤ 15.0 | pass |

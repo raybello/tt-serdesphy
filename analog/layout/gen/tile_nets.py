@@ -25,6 +25,10 @@ MACRO_NET = {}                 # macro pins keep their names (tags 'macro.<pin>'
 GATE_NETS = (['pll_ref', 'pll_rst_n', 'pll_en'] + [f'isel{k}' for k in range(3)] + [f'trim{k}' for k in range(4)] +
              ['rx_en', 'bias_en', 'tx_d', 'tx_db', 'tx_en', 'tx_sw0', 'tx_sw1', 'rx_d'] +
              [f'dbg_en{k}' for k in range(1, 6)] + ['vext_en'])
+# multi-terminal nets whose named terminal ends on gates (the rest of the net is driven from elsewhere): land
+# that terminal from met4 too. ph0's branch to the sampler macro (its flops' clock gates right by the pin) was
+# a met3 island at the met3 etch: antenna ratio 417 > 400 after rx_samplers moved its flops to the pins
+GATE_TERM = {'ph0': 'xsmp.ph0'}
 
 # supply width per block (um): tx_cml carries the 8 mA CML tail, the rest < 1 mA
 PWR_W = {'xtx': 3.0, 'xpll': 1.2, 'xla': 1.2, 'xbias': 1.2, 'xsmp': 0.8, 'xdbg': 0.6, 'xvext': 0.6}
