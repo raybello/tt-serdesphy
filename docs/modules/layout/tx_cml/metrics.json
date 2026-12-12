@@ -1,12 +1,12 @@
 {
  "block": "tx_cml",
- "rev": "90cbfa9+wt",
- "run": "2026-12-11 12:48",
- "elapsed_s": 115.8,
+ "rev": "c7b9bd0+wt",
+ "run": "2026-12-12 11:25",
+ "elapsed_s": 23.7,
  "metrics": [
   {
    "name": "bounding box",
-   "value": "73.5 \u00d7 55.8",
+   "value": "76.9 \u00d7 58.4",
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -18,7 +18,7 @@
   },
   {
    "name": "area",
-   "value": 4105.92875,
+   "value": 4487.655750000001,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 23.6504237926681,
+   "value": 21.93672163913196,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 3114.4,
+   "value": 3564.125,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1145, m2 863, m3 864, m4 242",
+   "note": "m1 1203, m2 981, m3 1036, m4 344",
    "level": "info"
   },
   {
    "name": "via1\u2013via3 cuts",
-   "value": 6847,
+   "value": 7251,
    "unit": "",
    "lo": null,
    "hi": null,
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 1306.37,
+   "value": 1536.0149999999999,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,7 +78,7 @@
   },
   {
    "name": "critical-net HPWL sum",
-   "value": 932.585,
+   "value": 1076.905,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 87.2256600000001,
+   "value": 91.21969000000007,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 1285.138750000001,
+   "value": 1372.2767600000006,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -114,31 +114,31 @@
   },
   {
    "name": "worst clock-to-high-Z coupling",
-   "value": 0.5324800000000001,
+   "value": 0.77038,
    "unit": "fF",
    "lo": null,
    "hi": 1.0,
    "ok": true,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "d \u2013 tx_cml_rows_0.px",
+   "note": "d \u2013 vbt",
    "level": "pass"
   },
   {
    "name": "worst differential \u0394C",
-   "value": 13.848937745127692,
+   "value": 8.142612308660679,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "d / db: -2.33 fF",
-   "level": "fail"
+   "note": "d / db: +1.50 fF",
+   "level": "warn"
   },
   {
    "name": "clock-to-victim proximity area",
-   "value": 0.66,
+   "value": 5.2022,
    "unit": "\u00b5m\u00b2",
    "lo": null,
    "hi": null,
@@ -150,39 +150,39 @@
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 2.8713450452894236,
+   "value": 2.761567435590338,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.2f}",
    "area": "Parasitics",
-   "note": "db",
+   "note": "d",
    "level": "pass"
   },
   {
    "name": "worst gradient-induced mismatch",
-   "value": 0.14850000000000002,
+   "value": 0.012500000000000072,
    "unit": "%",
    "lo": null,
    "hi": 0.05,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.3f}",
    "area": "Matching",
-   "note": "tail mirror Mt0 : Mtb : Mt1 (1 : 3 : 2)",
-   "level": "fail"
+   "note": "tail switches St0 : Stb : St1",
+   "level": "pass"
   },
   {
    "name": "worst centroid offset",
-   "value": 15.658333333333353,
+   "value": 0.9028848077003317,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 5.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.2f}",
    "area": "Matching",
-   "note": "tail mirror Mt0 : Mtb : Mt1 (1 : 3 : 2)",
-   "level": "fail"
+   "note": "tail switches St0 : Stb : St1",
+   "level": "pass"
   },
   {
    "name": "groups with end dummies",
@@ -198,7 +198,7 @@
   },
   {
    "name": "worst well-edge distance difference",
-   "value": 21.874999999999993,
+   "value": 1.2210000000000072,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 1.0,
@@ -206,7 +206,7 @@
    "fmt": "{:.2f}",
    "area": "Matching",
    "note": "tail mirror Mt0 : Mtb : Mt1 (1 : 3 : 2)",
-   "level": "fail"
+   "level": "warn"
   },
   {
    "name": "groups with matched orientation",
@@ -222,7 +222,7 @@
   },
   {
    "name": "worst pair asymmetry (mirror XOR)",
-   "value": 2.4023480574272575,
+   "value": 1.2878055893875984,
    "unit": "%",
    "lo": null,
    "hi": 30,
@@ -234,7 +234,7 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 5.676000000000014,
+   "value": 5.677000000000154,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -246,7 +246,7 @@
   },
   {
    "name": "worst IR drop VSS",
-   "value": 19.663030000000003,
+   "value": 19.65974,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -258,19 +258,19 @@
   },
   {
    "name": "worst J / J_max",
-   "value": 0.7212600412920245,
+   "value": 0.71589352312809,
    "unit": "",
    "lo": null,
    "hi": 0.7,
    "ok": false,
    "fmt": "{:.2f}",
    "area": "Power",
-   "note": "outn: 0.61 mA, m1 0.30 \u00b5m",
+   "note": "outn: 0.60 mA, m1 0.30 \u00b5m",
    "level": "warn"
   },
   {
    "name": "supply current at the analysis point",
-   "value": 7.04979,
+   "value": 7.0652,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -282,19 +282,19 @@
   },
   {
    "name": "worst differential \u0394L",
-   "value": 6.039999999999992,
+   "value": 0.7400000000000091,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 2.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.1f}",
    "area": "Matching",
-   "note": "outp / outn: 255.5 vs 249.5 \u00b5m (+2.4%)",
-   "level": "fail"
+   "note": "outp / outn: 268.0 vs 267.2 \u00b5m (+0.3%)",
+   "level": "pass"
   },
   {
    "name": "m1 window density max",
-   "value": 47.4067,
+   "value": 42.335,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -306,19 +306,19 @@
   },
   {
    "name": "m2 window density max",
-   "value": 66.5475,
+   "value": 52.9602,
    "unit": "%",
    "lo": null,
    "hi": 60,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.0f}",
    "area": "Hygiene",
    "note": "",
-   "level": "warn"
+   "level": "pass"
   },
   {
    "name": "m3 window density max",
-   "value": 68.1225,
+   "value": 63.97409999999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -342,7 +342,7 @@
   },
   {
    "name": "worst latch-up distance",
-   "value": 8.75,
+   "value": 9.25,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 15.0,
@@ -366,7 +366,7 @@
   },
   {
    "name": "min victim-net to clock-net distance",
-   "value": 4.0,
+   "value": 0.5,
    "unit": "\u00b5m",
    "lo": 0.5,
    "hi": null,
@@ -385,12 +385,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "17 of 17; docs/modules/pex/tx_cml.md, run 2026-12-11 12:46",
+   "note": "17 of 17; docs/modules/pex/tx_cml.md, run 2026-12-12 11:23",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 14.446999999999992,
+   "value": 14.635700000000009,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -402,19 +402,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 14.086332923840011,
+   "value": 13.399533910973952,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "far-end eye height, TX_SWING 2: 320 \u2192 365 mV",
+   "note": "far-end eye height, TX_SWING 2: 320 \u2192 363 mV",
    "level": "info"
   },
   {
    "name": "far-end eye height, TX_SWING 2 (extracted)",
-   "value": 365.22828208900137,
+   "value": 363.0296101080469,
    "unit": "mV",
    "lo": 100,
    "hi": null,

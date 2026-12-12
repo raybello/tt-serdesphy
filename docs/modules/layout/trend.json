@@ -17,7 +17,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -37,7 +38,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1419,6 +1421,44 @@
     "worst extracted spec margin": 7.657471913681093,
     "headline degradation": 61.95458824106401,
     "reset pulse max over corners (extracted)": 738.7402246905513
+   }
+  },
+  "c7b9bd0+wt": {
+   "tx_cml": {
+    "area": 4487.655750000001,
+    "device-area utilisation": 21.93672163913196,
+    "wirelength met1\u2013met4 (half perimeter)": 3564.125,
+    "via1\u2013via3 cuts": 7251,
+    "weighted placement cost (HPWL)": 1536.0149999999999,
+    "critical-net HPWL sum": 1076.905,
+    "worst critical-net C": 91.21969000000007,
+    "critical-net C, weighted sum": 1372.2767600000006,
+    "worst clock-to-high-Z coupling": 0.77038,
+    "worst differential \u0394C": 8.142612308660679,
+    "clock-to-victim proximity area": 5.2022,
+    "worst clock-net Elmore delay": 2.761567435590338,
+    "worst gradient-induced mismatch": 0.012500000000000072,
+    "worst centroid offset": 0.9028848077003317,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 1.2210000000000072,
+    "groups with matched orientation": 3,
+    "worst pair asymmetry (mirror XOR)": 1.2878055893875984,
+    "worst IR drop VDD": 5.677000000000154,
+    "worst IR drop VSS": 19.65974,
+    "worst J / J_max": 0.71589352312809,
+    "supply current at the analysis point": 7.0652,
+    "worst differential \u0394L": 0.7400000000000091,
+    "m1 window density max": 42.335,
+    "m2 window density max": 52.9602,
+    "m3 window density max": 63.97409999999999,
+    "m4 window density max": 40.0,
+    "worst latch-up distance": 9.25,
+    "worst antenna ratio / limit": 0.6171428571428572,
+    "min victim-net to clock-net distance": 0.5,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 14.635700000000009,
+    "headline degradation": 13.399533910973952,
+    "far-end eye height, TX_SWING 2 (extracted)": 363.0296101080469
    }
   }
  }
