@@ -1,4 +1,4 @@
-**Layout quality (bias_gen, `01b4d6b`)**: worst gradient-induced mismatch 0.021 %; worst centroid offset 2.14 µm; worst IR drop VDD 0.55 mV; worst IR drop VSS 0.65 mV; worst J / J_max 0.05. Full report: [modules/layout/bias_gen.md](modules/layout/bias_gen.md).
+**Layout quality (bias_gen, `c7b9bd0+wt`)**: worst gradient-induced mismatch 0.021 %; worst centroid offset 2.14 µm; worst IR drop VDD 0.57 mV; worst IR drop VSS 0.65 mV; worst J / J_max 0.05. Full report: [modules/layout/bias_gen.md](modules/layout/bias_gen.md).
 
 | Layout analysis | Result |
 |:----|:--------|

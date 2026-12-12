@@ -1,8 +1,8 @@
 {
  "block": "serdes_bias",
- "rev": "656e41d+wt",
- "run": "2026-12-10 06:13",
- "elapsed_s": 29.5,
+ "rev": "c7b9bd0+wt",
+ "run": "2026-12-12 10:32",
+ "elapsed_s": 25.5,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,14 +42,14 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 4579.735000000001,
+   "value": 4581.49,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1889, m2 1184, m3 1177, m4 330",
+   "note": "m1 1891, m2 1184, m3 1177, m4 330",
    "level": "info"
   },
   {
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 78.11576,
+   "value": 78.11266,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 614.5492,
+   "value": 614.5399,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -186,7 +186,7 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 1.2240000000001139,
+   "value": 1.2830000000001451,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -198,7 +198,7 @@
   },
   {
    "name": "worst IR drop VSS",
-   "value": 1.0094290000000001,
+   "value": 1.0588170000000001,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -222,7 +222,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.20594400000000002,
+   "value": 0.215588,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -234,7 +234,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 55.96552499999999,
+   "value": 50.11552499999999,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -313,20 +313,20 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-09 04:38",
+   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-12 10:31",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 1.5806000000000135,
+   "value": 7.26214285714287,
    "unit": "%",
    "lo": 10,
    "hi": null,
    "ok": false,
    "fmt": "{:.1f}",
    "area": "Result",
-   "note": "output current min over PVT",
-   "level": "fail"
+   "note": "output current max over PVT",
+   "level": "warn"
   }
  ],
  "figures": [

@@ -22,11 +22,11 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| output current (tt, 27 °C, 1.80 V) | 8.87 µA | 8.86 µA | -0.2 % | 8.50 … 11.00 | pass |
+| output current (tt, 27 °C, 1.80 V) | 9.31 µA | 9.28 µA | -0.3 % | 8.50 … 11.00 | pass |
 | output-to-output spread | 0.00 % | 0.02 % |  | ≤ 2.00 | pass |
-| output current min over PVT | 6.09 µA | 6.09 µA | -0.0 % | ≥ 6.00 | pass |
-| output current max over PVT | 13.29 µA | 13.26 µA | -0.3 % | ≤ 14.00 | pass |
-| supply current incl. 5 × 10 µA outputs | 206 µA | 206 µA | -0.2 % | ≤ 250 | pass |
+| output current min over PVT | 6.66 µA | 6.62 µA | -0.6 % | ≥ 6.00 | pass |
+| output current max over PVT | 12.98 µA | 12.98 µA | -0.0 % | ≤ 14.00 | pass |
+| supply current incl. 5 × 10 µA outputs | 216 µA | 216 µA | -0.4 % | ≤ 250 | pass |
 | vcm output | 1.201 V | 1.201 V | -0.0 % | 1.150 … 1.250 | pass |
 | compliance (within 5 %) up to | 1.18 V | 1.18 V | +0.0 % | ≥ 1.00 | pass |
 | settled (±2 %) after supply ramp start | 10.3 µs | 10.4 µs | +0.2 % | ≤ 15.0 | pass |
@@ -188,25 +188,25 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| mid-band gain (min over corners) | 36.8 dB | 38.7 dB | +5.3 % | ≥ 35.0 | pass |
-| upper −3 dB frequency (min over corners) | 674 MHz | 334 MHz | -50.5 % | ≥ 300 | pass |
-| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.02 MHz | -12.8 % | ≤ 15.00 | pass |
+| mid-band gain (min over corners) | 36.8 dB | 38.5 dB | +4.7 % | ≥ 35.0 | pass |
+| upper −3 dB frequency (min over corners) | 674 MHz | 324 MHz | -51.9 % | ≥ 300 | pass |
+| lower −3 dB frequency (max over corners) | 4.61 MHz | 4.08 MHz | -11.5 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.121 UI | +36.9 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.079 UI | +9.6 % | ≤ 0.200 | pass |
-| latency pin → out | 0.70 ns | 1.01 ns | +44.3 % |  |  |
-| supply current | 0.87 mA | 0.94 mA | +7.7 % | ≤ 3.00 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.129 UI | +46.4 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.080 UI | +11.3 % | ≤ 0.200 | pass |
+| latency pin → out | 0.70 ns | 1.04 ns | +48.6 % |  |  |
+| supply current | 0.87 mA | 0.91 mA | +4.7 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.158 UI | +48.6 % | ≤ 0.250 | pass |
-| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 39.9 dB | +3.1 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 386 MHz | -52.1 % | ≥ 300 | pass |
-| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 43.5 dB | -1.0 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 432 MHz | -48.7 % | ≥ 300 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.167 UI | +57.0 % | ≤ 0.250 | pass |
+| mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 39.4 dB | +1.8 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 378 MHz | -53.1 % | ≥ 300 | pass |
+| mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 44.0 dB | +0.0 % | ≥ 35.0 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 401 MHz | -52.3 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.122 UI | +42.5 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.129 UI | +50.7 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.153 UI | +44.8 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.158 UI | +49.0 % | ≤ 0.250 | pass |
 
 ## CDR phase samplers (rx_samplers)
 
