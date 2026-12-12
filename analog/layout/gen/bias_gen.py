@@ -192,8 +192,8 @@ def small(b):
          dev('n', 1, 0.15, 'enb', 'ota'),                                  # Mpd
          dev('n', 2, 2, 'd1', 'd1'),                                       # M3 (diode)
          dev('n', 2, 2, 'd1', 'ota'),                                      # M4
-         ] + [dev('n', 5, 0.5, 'ota', 'pr', roles=['x', 'D'] if k % 2 else ['D', 'x'])
-              for k in range(4)]                                    # Mn: 4 x W 5
+         ] + [dev('n', 5, 0.5, 'ota', 'pr', roles=['x', 'D'] if k % 2 else ['D', 'x'], vt='lvt')
+              for k in range(4)]                                    # Mn: 4 x W 5 (lvt: OTA headroom)
     return build(b, P, N, RNETS, rail_h=1.5)
 
 
@@ -218,7 +218,7 @@ def test_mirror():
 
 
 # ---------------------------------------------------------------- the block
-PARAMS = dict(rref=10e3, rdiv=200e3, rtail=250e3, wpu=2, cc=1e-12)   # as the bias_gen symbol
+PARAMS = dict(rref=11.1e3, rdiv=200e3, rtail=250e3, wpu=2, cc=1e-12)   # as the bias_gen symbol
 CAP = 22.035            # MIM unit side: Cc 1 pF, Cvcm / Cvref 2 x 1 pF (sqrt(1p / 2.06 fF/um2))
 PLATE = snap(CAP + 2 * CAPM_ENC_M3)
 CGAP = 2.0              # bottom plate to bottom plate (capm.2b 1.2 / magic capm.11)

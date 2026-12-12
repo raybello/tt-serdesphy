@@ -1,8 +1,8 @@
-* serdes_bias: xschem/serdes_bias.sch with {'rref': 10000.0, 'rdiv': 200000.0, 'rtail': 250000.0, 'wpu': 2, 'cc': 1e-12} (lay.write_ref)
+* serdes_bias: xschem/serdes_bias.sch with {'rref': 11100.0, 'rdiv': 200000.0, 'rtail': 250000.0, 'wpu': 2, 'cc': 1e-12} (lay.write_ref)
 ** sch_path: /foss/designs/analog/xschem/serdes_bias.sch
 .subckt serdes_bias en vcm iref_vco iref_cp iref_la iref_tx iref_spare VDD VSS
 *.PININFO VDD:B VSS:B en:B vcm:B iref_vco:B iref_cp:B iref_la:B iref_tx:B iref_spare:B
-xbg en vcm ib60 nc_det nc_comp VDD VSS bias_gen rref=10k rdiv=200k rtail=250k wpu=2 cc=1p
+xbg en vcm ib60 nc_det nc_comp VDD VSS bias_gen rref=11.1k rdiv=200k rtail=250k wpu=2 cc=1p
 XMdc nc_comp nc_comp VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1
 XMdd nc_det nc_det VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=1 nf=1
 XMnd ib60 ib60 VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=2 nf=1 m=6
@@ -39,9 +39,9 @@ XM3 d1 d1 VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=2 nf=1
 XM4 ota d1 VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=2 nf=1
 XCc ota VSS sky130_fd_pr__cap_mim_m3_1 W=22.0326 L=22.0326
 XMpd ota enb VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1
-XMn pr ota x VSS sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=2
-XRref1 xr x VSS sky130_fd_pr__res_high_po_0p69 L=9.50096 mult=1
-XRref2 VSS xr VSS sky130_fd_pr__res_high_po_0p69 L=9.50096 mult=1
+XMn pr ota x VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=20 nf=2
+XRref1 xr x VSS sky130_fd_pr__res_high_po_0p69 L=10.6689 mult=1
+XRref2 VSS xr VSS sky130_fd_pr__res_high_po_0p69 L=10.6689 mult=1
 XMpr pr pr VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=2 nf=1 m=60
 XMpu pr en VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=1 nf=1
 XMo_ib_chain ib_chain pr VDD VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=2 nf=1 m=60

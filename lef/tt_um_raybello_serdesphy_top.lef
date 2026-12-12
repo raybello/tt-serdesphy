@@ -28,14 +28,14 @@ MACRO tt_um_raybello_serdesphy_top
     END
   END rst_n
   PIN ua[0]
-    ANTENNADIFFAREA 6.000000 ;
+    ANTENNADIFFAREA 7.200000 ;
     PORT
       LAYER met4 ;
         RECT 151.810 0.000 152.710 1.000 ;
     END
   END ua[0]
   PIN ua[1]
-    ANTENNADIFFAREA 6.000000 ;
+    ANTENNADIFFAREA 7.200000 ;
     PORT
       LAYER met4 ;
         RECT 132.490 0.000 133.390 1.000 ;
