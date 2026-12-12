@@ -1208,20 +1208,20 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/rx_samplers/samplers_instants.png) |
 
-**Extracted layout (PEX): PASS**: 2 specifications met, 0 failed (simulated 2026-12-10 23:53; blocks simulated from their R + C extraction: `rx_samplers`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_samplers.md](modules/pex/rx_samplers.md).
+**Extracted layout (PEX): PASS**: 2 specifications met, 0 failed (simulated 2026-12-12 10:14; blocks simulated from their R + C extraction: `rx_samplers`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_samplers.md](modules/pex/rx_samplers.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +61.4 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +63.0 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
-| common clock-to-sample delay | 55 ps | 81 ps | +45.8 % |  |  |
+| common clock-to-sample delay | 55 ps | 82 ps | +47.3 % |  |  |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/pex/rx_samplers/samplers_instants.png) |
 
-**Layout quality (rx_samplers, `d0d0d5c+wt`)**: m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %; worst extracted spec margin 80.1 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
+**Layout quality (rx_samplers, `49de825+wt`)**: m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %; worst extracted spec margin 79.9 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
 
 | Layout analysis | Result |
 |:----|:--------|
