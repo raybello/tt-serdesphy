@@ -40,7 +40,8 @@ P = dict(
     wsp=2, wsn=1, lst=0.5,              # head / foot / mirror devices (W, L um)
     wip=2, win=1,                       # ring inverter W (L 0.15)
     wun=1, lun=1, nref=12, nbase=10,    # reference unit, diode units, base-leg units
-    wvi=4, lvi=1, rdeg=43e3,            # V-to-I device and degeneration (43 k: Kvco ~155 MHz/V at the x8 stages)
+    wvi=4, lvi=1, rdeg=50e3,            # V-to-I device and degeneration (50 k: the round-3 layout's lighter ring
+                                        # ran f(trim 8, 0.9 V) at 263 of 215..265 MHz with 43 k; Kvco ~125 MHz/V)
     ks=8,                               # ring stage scale: heads / feet / inverters x ks (stage current ks x the leg sum)
 )
 CW = '22f'                              # ring-node wiring C, from the extracted layout (layout/pex/pll_vco.spice: 20-25 fF)
