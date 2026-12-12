@@ -732,17 +732,17 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pll_pfd/pfd_frequency.png) |
 
-**Extracted layout (PEX): PASS**: 7 specifications met, 0 failed (simulated 2026-12-10 22:45; blocks simulated from their R + C extraction: `pll_pfd`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_pfd.md](modules/pex/pll_pfd.md).
+**Extracted layout (PEX): PASS**: 7 specifications met, 0 failed (simulated 2026-12-12 08:45; blocks simulated from their R + C extraction: `pll_pfd`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_pfd.md](modules/pex/pll_pfd.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| small-signal gain around 0 (normalised) | 1.079  | 1.056  | -2.1 % | 0.900 … 1.100 | pass |
-| linearity error over ±0.8 T | 0.04 % of T | 0.05 % of T | +53.6 % | ≤ 3.00 | pass |
-| reset pulse width at Δt = 0 | 288 ps | 466 ps | +61.9 % | 150 … 800 | pass |
-| reset pulse min over corners | 195 ps | 312 ps | +59.6 % | ≥ 150 | pass |
-| reset pulse max over corners | 456 ps | 748 ps | +64.1 % | ≤ 800 | pass |
+| small-signal gain around 0 (normalised) | 1.079  | 1.055  | -2.2 % | 0.900 … 1.100 | pass |
+| linearity error over ±0.8 T | 0.04 % of T | 0.04 % of T | +22.5 % | ≤ 3.00 | pass |
+| reset pulse width at Δt = 0 | 288 ps | 460 ps | +59.8 % | 150 … 800 | pass |
+| reset pulse min over corners | 195 ps | 309 ps | +58.2 % | ≥ 150 | pass |
+| reset pulse max over corners | 456 ps | 739 ps | +62.0 % | ≤ 800 | pass |
 | frequency detection sign correct | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -20.9 % | ≤ 0.100 | pass |
+| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -29.3 % | ≤ 0.100 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
@@ -750,7 +750,7 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pex/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pex/pll_pfd/pfd_frequency.png) |
 
-**Layout quality (pll_pfd, `d0d0d5c+wt`)**: worst differential ΔC 42 %; m3 window density max 7 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.08; extracted specs met 100 %. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
+**Layout quality (pll_pfd, `49de825+wt`)**: worst differential ΔC 3.91 %; worst differential ΔL 0.1 µm; m3 window density max 6 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
 
 | Layout analysis | Result |
 |:----|:--------|
