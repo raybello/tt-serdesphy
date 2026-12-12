@@ -1,8 +1,8 @@
 {
  "block": "bias_gen",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:14",
- "elapsed_s": 46.1,
+ "rev": "c7b9bd0+wt",
+ "run": "2026-12-12 10:31",
+ "elapsed_s": 21.3,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,14 +42,14 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 2867.185,
+   "value": 2868.94,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1310, m2 841, m3 497, m4 219",
+   "note": "m1 1312, m2 841, m3 497, m4 219",
    "level": "info"
   },
   {
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 126.90411999999999,
+   "value": 126.90371999999998,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 740.8323299999989,
+   "value": 740.8194599999989,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -174,7 +174,7 @@
   },
   {
    "name": "worst pair asymmetry (mirror XOR)",
-   "value": 59.23258353783222,
+   "value": 58.9888986175653,
    "unit": "%",
    "lo": null,
    "hi": 30,
@@ -186,7 +186,7 @@
   },
   {
    "name": "worst IR drop VDD",
-   "value": 0.5459999999999354,
+   "value": 0.5729999999999347,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -198,7 +198,7 @@
   },
   {
    "name": "worst IR drop VSS",
-   "value": 0.6450613000000001,
+   "value": 0.6455572,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -222,7 +222,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.11105200000000001,
+   "value": 0.11615,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -234,7 +234,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 55.68452500000001,
+   "value": 49.834525000000006,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -313,20 +313,20 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-09 04:38",
+   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-12 10:31",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 1.5806000000000135,
+   "value": 7.26214285714287,
    "unit": "%",
    "lo": 10,
    "hi": null,
    "ok": false,
    "fmt": "{:.1f}",
    "area": "Result",
-   "note": "output current min over PVT",
-   "level": "fail"
+   "note": "output current max over PVT",
+   "level": "warn"
   }
  ],
  "figures": [

@@ -38,7 +38,7 @@ from xsch import Sch, inv, mim, mos, poly_r, ports, write_symbol, value_notes
 PVT = 'lvt'
 
 XDIR = os.path.normpath(os.path.join(HERE, '..'))
-BIAS_PARAMS = {'rref': '10k', 'rdiv': '200k', 'rtail': '250k', 'wpu': 2, 'cc': '1p'}
+BIAS_PARAMS = {'rref': '11.1k', 'rdiv': '200k', 'rtail': '250k', 'wpu': 2, 'cc': '1p'}
 OUTS = (('ib_chain', 60), ('ib_det', 2), ('ib_comp', 1))
 NREF = 60
 NDUM = 5           # mirror-array dummies (layout/gen/bias_gen.py)
@@ -118,7 +118,7 @@ def bias_gen():
     s.label(c.pin('c1'), 'VSS', right=True)
     m = mos(s, 'n', 280, -150, W=1, L=0.15, name='Mpd', body='VSS')     # en = 0: pull Mn gate low
     # Mn + rref: I = vref / rref into the PMOS diode Mpr
-    mn = mos(s, 'n', 480, -250, W=20, L=0.5, nf=2, name='Mn', body='VSS')
+    mn = mos(s, 'n', 480, -250, W=20, L=0.5, nf=2, name='Mn', body='VSS', vt='lvt')
     s.bus((-200, -250), mn.pin('G'), [c.pin('c0'), (300, -250)])
     s.label((300, -250), 'ota', right=True)
     s.route((300, -250), m.pin('D'))
