@@ -17,7 +17,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -37,7 +38,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1419,6 +1421,28 @@
     "worst extracted spec margin": 7.657471913681093,
     "headline degradation": 61.95458824106401,
     "reset pulse max over corners (extracted)": 738.7402246905513
+   }
+  },
+  "c7b9bd0+wt": {
+   "pll_lf": {
+    "area": 3626.246125,
+    "device-area utilisation": 66.6216802920403,
+    "wirelength met1\u2013met4 (half perimeter)": 1556.755,
+    "via1\u2013via3 cuts": 323,
+    "weighted placement cost (HPWL)": 286.34,
+    "critical-net HPWL sum": 286.34,
+    "worst critical-net C": 197.86998,
+    "critical-net C, weighted sum": 896.64627,
+    "m1 window density max": 19.5738,
+    "m2 window density max": 9.0,
+    "m3 window density max": 0.75,
+    "m4 window density max": 14.999999999999996,
+    "worst latch-up distance": 6.5,
+    "worst antenna ratio / limit": 0.00019268229166666669,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 10.709410889884353,
+    "headline degradation": -7.572551274156185,
+    "crossover, code 2 (default) (extracted)": 1.737772887285753
    }
   }
  }
