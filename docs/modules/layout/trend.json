@@ -17,7 +17,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -37,7 +38,8 @@
   "8a44dfa+wt",
   "90cbfa9+wt",
   "30c2b0b",
-  "49de825+wt"
+  "49de825+wt",
+  "c7b9bd0+wt"
  ],
  "data": {
   "eec5be2": {
@@ -1419,6 +1421,64 @@
     "worst extracted spec margin": 7.657471913681093,
     "headline degradation": 61.95458824106401,
     "reset pulse max over corners (extracted)": 738.7402246905513
+   }
+  },
+  "c7b9bd0+wt": {
+   "bias_gen": {
+    "area": 3936.3954000000003,
+    "device-area utilisation": 63.983184336614144,
+    "wirelength met1\u2013met4 (half perimeter)": 2868.94,
+    "via1\u2013via3 cuts": 5057,
+    "weighted placement cost (HPWL)": 327.36,
+    "critical-net HPWL sum": 206.98499999999999,
+    "worst critical-net C": 126.90371999999998,
+    "critical-net C, weighted sum": 740.8194599999989,
+    "worst gradient-induced mismatch": 0.021382559407272673,
+    "worst centroid offset": 2.138255940727267,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 0.44015384615384634,
+    "groups with matched orientation": 0,
+    "worst pair asymmetry (mirror XOR)": 58.9888986175653,
+    "worst IR drop VDD": 0.5729999999999347,
+    "worst IR drop VSS": 0.6455572,
+    "worst J / J_max": 0.04740834386988412,
+    "supply current at the analysis point": 0.11615,
+    "m1 window density max": 49.834525000000006,
+    "m2 window density max": 30.851649999999996,
+    "m3 window density max": 33.66909999999999,
+    "m4 window density max": 18.22695,
+    "worst latch-up distance": 8.0,
+    "worst antenna ratio / limit": 0.08524444444444444,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 7.26214285714287
+   },
+   "serdes_bias": {
+    "area": 6081.5205,
+    "device-area utilisation": 43.413996960135215,
+    "wirelength met1\u2013met4 (half perimeter)": 4581.49,
+    "via1\u2013via3 cuts": 10346,
+    "weighted placement cost (HPWL)": 139.98000000000002,
+    "critical-net HPWL sum": 139.98000000000002,
+    "worst critical-net C": 78.11266,
+    "critical-net C, weighted sum": 614.5399,
+    "worst gradient-induced mismatch": 0.05,
+    "worst centroid offset": 5.0,
+    "groups with end dummies": 1,
+    "worst well-edge distance difference": 0.0,
+    "groups with matched orientation": 1,
+    "worst pair asymmetry (mirror XOR)": 8.24004375899074,
+    "worst IR drop VDD": 1.2830000000001451,
+    "worst IR drop VSS": 1.0588170000000001,
+    "worst J / J_max": 0.04740834386812966,
+    "supply current at the analysis point": 0.215588,
+    "m1 window density max": 50.11552499999999,
+    "m2 window density max": 38.622,
+    "m3 window density max": 36.58175,
+    "m4 window density max": 22.502,
+    "worst latch-up distance": 8.0,
+    "worst antenna ratio / limit": 0.007647499999999999,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 7.26214285714287
    }
   }
  }

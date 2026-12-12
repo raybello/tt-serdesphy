@@ -15,8 +15,8 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `01b4d6b` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `90cbfa9+wt` | 87.2 | 0.532 | 13.8 | 6.0 | 0.149 | 15.66 | 5.68 | 19.66 | 0.72 | 8.8 |
-| [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 |
-| [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 |
+| [serdes_bias](layout/serdes_bias.md) | `c7b9bd0+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
+| [bias_gen](layout/bias_gen.md) | `c7b9bd0+wt` | 127 | – | – | – | 0.021 | 2.14 | 0.57 | 0.65 | 0.05 | 8.0 |
 | [pll_pfd](layout/pll_pfd.md) | `49de825+wt` | 4.51 | – | 3.91 | 0.1 | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
 | [pll](layout/pll.md) | `30c2b0b` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
@@ -27,12 +27,14 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `49de825+wt` |
+| Block | Metric | `eec5be2 (baseline)` | `c7b9bd0+wt` |
 |:--|:--|--:|--:|
-| pll_pfd | area | 960 | 217.6 |
-| pll_pfd | worst critical-net C | 7.928 | 4.51 |
-| pll_pfd | worst differential ΔC | 20.99 | 3.91 |
-| pll_pfd | worst extracted spec margin | 5.333 | 7.657 |
+| serdes_bias | weighted placement cost (HPWL) | 290.7 | 140 |
+| serdes_bias | worst critical-net C | 78.9 | 78.11 |
+| serdes_bias | worst gradient-induced mismatch | 0.7415 | 0.05 |
+| serdes_bias | worst centroid offset | 51.35 | 5 |
+| serdes_bias | worst extracted spec margin | 1.581 | 7.262 |
+| bias_gen | worst extracted spec margin | 1.581 | 7.262 |
 
 ## What was tried
 

@@ -3,7 +3,7 @@ v {xschem version=3.4.5 file_version=1.2
 G {}
 K {type=subcircuit
 format="@name @pinlist @symname rref=@rref rdiv=@rdiv rtail=@rtail wpu=@wpu cc=@cc"
-template="name=x1 rref=10k rdiv=200k rtail=250k wpu=2 cc=1p"
+template="name=x1 rref=11.1k rdiv=200k rtail=250k wpu=2 cc=1p"
 }
 V {}
 S {}
