@@ -60,13 +60,13 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| small-signal gain around 0 (normalised) | 1.079  | 1.056  | -2.1 % | 0.900 … 1.100 | pass |
-| linearity error over ±0.8 T | 0.04 % of T | 0.05 % of T | +53.6 % | ≤ 3.00 | pass |
-| reset pulse width at Δt = 0 | 288 ps | 466 ps | +61.9 % | 150 … 800 | pass |
-| reset pulse min over corners | 195 ps | 312 ps | +59.6 % | ≥ 150 | pass |
-| reset pulse max over corners | 456 ps | 748 ps | +64.1 % | ≤ 800 | pass |
+| small-signal gain around 0 (normalised) | 1.079  | 1.055  | -2.2 % | 0.900 … 1.100 | pass |
+| linearity error over ±0.8 T | 0.04 % of T | 0.04 % of T | +22.5 % | ≤ 3.00 | pass |
+| reset pulse width at Δt = 0 | 288 ps | 460 ps | +59.8 % | 150 … 800 | pass |
+| reset pulse min over corners | 195 ps | 309 ps | +58.2 % | ≥ 150 | pass |
+| reset pulse max over corners | 456 ps | 739 ps | +62.0 % | ≤ 800 | pass |
 | frequency detection sign correct | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -20.9 % | ≤ 0.100 | pass |
+| outputs low while rst_n = 0 (max V) | 0.001 V | 0.001 V | -29.3 % | ≤ 0.100 | pass |
 
 ## PLL charge pump (pll_cp)
 
