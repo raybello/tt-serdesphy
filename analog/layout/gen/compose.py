@@ -62,11 +62,11 @@ def cell_pins(cell):
 
 
 # ---------------------------------------------------------------- parts
-def rows_part(b, P, N, nets, rail_h=2.0, tight=False, pairs=None):
+def rows_part(b, P, N, nets, rail_h=2.0, tight=False, pairs=None, center_pairs=False):
     """b: the Block the devices were made in (Block(name, ly)). tight: rows.build tight (sparse rows span only
     their devices; b.rows['free'] is the region freed over the channel). pairs: [(net_a, net_b), ...] for
     symmetric adjacent channel tracks."""
-    build(b, P, N, nets, rail_h=rail_h, tight=tight, pairs=pairs)
+    build(b, P, N, nets, rail_h=rail_h, tight=tight, pairs=pairs, center_pairs=center_pairs)
     b.dedupe_cuts()                      # two stubs of one net side by side: one via array is enough
     x0 = b.rows['vdd_x']
     b.label('m3', box(x0 + 1.0, b.rows['ytop'], x0 + 3.0, b.rows['ytop'] + rail_h), 'VDD')
