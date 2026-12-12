@@ -1,8 +1,8 @@
 {
  "block": "pll_lf",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:11",
- "elapsed_s": 17.7,
+ "rev": "c7b9bd0+wt",
+ "run": "2026-12-12 10:18",
+ "elapsed_s": 6.2,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 66.61781955023805,
+   "value": 66.6216802920403,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,7 +42,7 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 1557.17,
+   "value": 1556.755,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 197.85285,
+   "value": 197.86998,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 896.8208999999999,
+   "value": 896.64627,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -193,36 +193,36 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "10 of 10; docs/modules/pex/pll_lf.md, run 2026-12-09 12:25",
+   "note": "10 of 10; docs/modules/pex/pll_lf.md, run 2026-12-12 10:18",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 3.5067349556909733,
+   "value": 10.709410889884353,
    "unit": "%",
    "lo": 10,
    "hi": null,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.1f}",
    "area": "Result",
-   "note": "phase margin, code 0",
-   "level": "fail"
+   "note": "C at 0.7 V / C at 0.9 V",
+   "level": "pass"
   },
   {
    "name": "headline degradation",
-   "value": -4.702198923918252,
+   "value": -7.572551274156185,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "crossover, code 2 (default): 1.66 \u2192 1.59 MHz",
+   "note": "crossover, code 2 (default): 1.88 \u2192 1.74 MHz",
    "level": "info"
   },
   {
    "name": "crossover, code 2 (default) (extracted)",
-   "value": 1.5863423245346449,
+   "value": 1.737772887285753,
    "unit": "MHz",
    "lo": 0.5,
    "hi": 2.4,

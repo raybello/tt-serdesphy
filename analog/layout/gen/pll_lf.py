@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lay import Block, Fet, REPO, box, snap, ring, tap_stripe, write_ref   # noqa: E402
 from passives import PolyRes, mim, CAPM_ENC_M3                 # noqa: E402
 
-R = 18e3
+R = 21e3
 C2 = 1.1e-12
 UNITS, UW, UL = 54, 10.0, 4.0      # as xschem/gen/pll.py (lf_c1_units, C1_W, C1_L)
 ROWS = 3

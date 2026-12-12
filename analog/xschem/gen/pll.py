@@ -27,7 +27,7 @@ from sgen import XDIR, fet, gate_bus, mim, moscap_tie, poly_r, Sch
 from xsch import stdcell, write_symbol
 
 CP = dict(wn=4, ln=2, wpm=64, lpm=2, wsp=4, wsn=1, wbuf=16, mbuf=10)
-LF = dict(r=18e3, c1=17e-12, c2=1.1e-12)
+LF = dict(r=21e3, c1=17e-12, c2=1.1e-12)
 MOSCAP_F_PER_UM2 = 7.9e-15     # thin nfet in inversion (OOK sim/decap): sets the C1 device area
 
 

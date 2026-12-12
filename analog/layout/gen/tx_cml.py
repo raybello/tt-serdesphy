@@ -27,11 +27,19 @@ from rows import Net                               # noqa: E402
 from autorows import mosfets, make_devs            # noqa: E402
 from compose import Compose, rows_part, power_dev_part, load_part, mim_part   # noqa: E402
 
-POWER = {  # inst: (nf, column row) ; rows 0 = mirrors (bottom) ... 2 = pair
-    'XMt0': (5, 0), 'XMtb': (15, 0), 'XMt1': (10, 0),
-    'XSt0': (3, 1), 'XStb': (8, 1), 'XSt1': (5, 1),
-    'XM1': (10, 2), 'XM2': (10, 2),
-}
+# Common-centroid split power devices: (orig_inst, nf, total_nf, column_row)
+# Row 0 (mirrors): Mt1a(5) | Mtba(7) | Mt0(5) | Mtbb(8) | Mt1b(5) -> centroid & well-edge matched
+# Row 1 (switches): St1a(2) | Stba(4) | St0(3) | Stbb(4) | St1b(3)
+# Row 2 (pair, ABBA): M1a(5) | M2a(5) | M2b(5) | M1b(5)
+POWER_SPEC = [
+    ('XMtba', 'XMtb', 7, 14, 0), ('XMt1a', 'XMt1', 5, 10, 0), ('XMt0', 'XMt0', 5, 5, 0),
+    ('XMt1b', 'XMt1', 5, 10, 0), ('XMtbb', 'XMtb', 7, 14, 0),
+    ('XSt1a', 'XSt1', 2, 4, 1), ('XStba', 'XStb', 4, 8, 1), ('XSt0', 'XSt0', 3, 3, 1),
+    ('XStbb', 'XStb', 4, 8, 1), ('XSt1b', 'XSt1', 2, 4, 1),
+    ('XM1a', 'XM1', 5, 10, 2), ('XM2a', 'XM2', 5, 10, 2),
+    ('XM2b', 'XM2', 5, 10, 2), ('XM1b', 'XM1', 5, 10, 2),
+]
+POWER_ORIG = {orig for _, orig, _, _, _ in POWER_SPEC}
 # Common-centroid interdigitated load pattern: n,p,p,n,n,p,p,n,n,p,p,n (0.0 um centroid offset, 2nd-order gradient cancellation)
 LOAD_PAT = ['outn', 'outp', 'outp', 'outn', 'outn', 'outp', 'outp', 'outn', 'outn', 'outp', 'outp', 'outn']
 LOADS = ['XRn0', 'XRp0', 'XRp1', 'XRn1', 'XRn2', 'XRp2', 'XRp3', 'XRn3', 'XRn4', 'XRp4', 'XRp5', 'XRn5']
@@ -48,10 +56,11 @@ COL_GAP = 6.0                      # rows to power column (wide enough for VDD/V
 COUT = 1e-12                       # xschem/gen/serdes_tx.py P['cout'], split in two MIMs
 # matched groups (layout/viz/matching.py)
 GROUPS = [
-    dict(name='output pair M1 / M2', type='pair', members={'M1': ['XM1'], 'M2': ['XM2']}),
+    dict(name='output pair M1 / M2', type='pair', members={'M1': ['XM1a', 'XM1b'], 'M2': ['XM2a', 'XM2b']}),
     dict(name='tail mirror Mt0 : Mtb : Mt1 (1 : 3 : 2)', type='ratio',
-         members={'Mtb': ['XMtb'], 'Mt0': ['XMt0'], 'Mt1': ['XMt1']}),
-    dict(name='tail switches St0 : Stb : St1', type='ratio', members={'Stb': ['XStb'], 'St0': ['XSt0'], 'St1': ['XSt1']}),
+         members={'Mtb': ['XMtba', 'XMtbb'], 'Mt0': ['XMt0'], 'Mt1': ['XMt1a', 'XMt1b']}),
+    dict(name='tail switches St0 : Stb : St1', type='ratio',
+         members={'Stb': ['XStba', 'XStbb'], 'St0': ['XSt0'], 'St1': ['XSt1a', 'XSt1b']}),
     dict(name='loads outn / outp (6 + 6 x 1.2 k)', type='pair',
          members={'Rn0..5 (outn)': [f'XRn{k}' for k in range(6)], 'Rp0..5 (outp)': [f'XRp{k}' for k in range(6)]}),
 ]
@@ -60,11 +69,13 @@ GROUPS = [
 def make():
     write_ref('tx_cml', 'tx_cml', {})
     devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'tx_cml.spice'), 'tx_cml')
-    assert set(devs) == set(P_ORDER) | set(N_ORDER) | set(POWER), sorted(set(devs) ^ (set(P_ORDER) | set(N_ORDER) | set(POWER)))
+    assert set(devs) == set(P_ORDER) | set(N_ORDER) | POWER_ORIG, sorted(set(devs) ^ (set(P_ORDER) | set(N_ORDER) | POWER_ORIG))
     C = Compose('tx_cml')
     ly = C.ly
-    pw = {n: power_dev_part(ly, f'tx_cml_{n[1:]}', devs[n]['kind'], devs[n]['W'] * devs[n]['m'], devs[n]['L'],
-                            nf, devs[n]['d'], devs[n]['g'], devs[n]['s'], dev=n) for n, (nf, _) in POWER.items()}
+    pw = {nm: power_dev_part(ly, f'tx_cml_{nm[1:]}', devs[orig]['kind'],
+                             devs[orig]['W'] * devs[orig]['m'] * nf / tot, devs[orig]['L'],
+                             nf, devs[orig]['d'], devs[orig]['g'], devs[orig]['s'], dev=nm)
+          for nm, orig, nf, tot, _ in POWER_SPEC}
     loads = load_part(ly, 'tx_cml_loads', None, 'VDD', 1200.0, bar=2.2, names=LOADS,
                       pattern=LOAD_PAT, top_bar=4.0, top_m4=True)
     outside = {'gp', 'gn', 'sw0e', 'sw1e', 'en', 'vbt'}
@@ -79,7 +90,7 @@ def make():
             nets.setdefault(r, Net(track=0.8) if r in outside else Net())
     for n in WEST:
         nets[n] = Net(io='L', track=0.8) if n in outside else Net(io='L')
-    rows = rows_part(rb, P, N, nets, pairs=[('d', 'db'), ('gp', 'gn')])
+    rows = rows_part(rb, P, N, nets, pairs=[('d', 'db'), ('gp', 'gn')], center_pairs=True)
     r0 = C.place('rows', rows, 2.0, 2.0)
     co0 = mim_part(ly, 'tx_cml_Co0', 'outn', 'outp', COUT / 2)
     co1 = mim_part(ly, 'tx_cml_Co1', 'outp', 'outn', COUT / 2)
@@ -90,11 +101,11 @@ def make():
     colw = 0
     for row in range(3):
         x, h = x0, 0
-        for n, (nf, rr) in POWER.items():
+        for nm, _, _, _, rr in POWER_SPEC:
             if rr != row:
                 continue
-            bb = C.place(n, pw[n], x, y)
-            x, h = bb.right + GAP, max(h, bb.height())
+            bb = C.place(nm, pw[nm], x, y)
+            x, h = bb.right + (1.6 if row == 0 else GAP), max(h, bb.height())
         colw = max(colw, x - x0)
         y += h + GAP
     lb = C.place('loads', loads, x0, y)
@@ -108,13 +119,13 @@ def make():
     order = ['cs', 'outp', 'outn', 'tl0', 'tlb', 'tl1', 'vbt', 'gp', 'gn', 'sw0e', 'sw1e', 'en', 'VSS', 'VDD']
     C.route(order, w=WIDE, layers={n: ['m3', 'm4'] for n in WIDE}, branch=('Co0', 'Co1'),
             avoid={'gp': ['vbt', 'iref'], 'gn': ['vbt', 'iref']}, avoid_dist=2.0,
-            follow={'gn': 'gp'}, match=[('gp', 'gn', 1.0), ('outp', 'outn', 1.5)])
+            follow={'gn': 'gp'}, match=[('gp', 'gn', 1.0), ('outp', 'outn', 1.0)])
     for n in WEST:
         C.pin('rows', n)
     C.pin('loads', 'outp')
     C.pin('loads', 'outn')
     C.pin('loads', 'VDD')
-    C.pin('XMtb', 'VSS')
+    C.pin('XMt0', 'VSS')
     C.b.meta['groups'] = GROUPS
     bb = C.b.cell.dbbox()
     print(f'tx_cml: block {bb.width():.2f} x {bb.height():.2f} um')

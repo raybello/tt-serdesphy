@@ -2,7 +2,7 @@
 ** sch_path: /foss/designs/analog/xschem/pll_lf.sch
 .subckt pll_lf vctrl VSS
 *.PININFO VSS:B vctrl:B
-XR1 vz vctrl VSS sky130_fd_pr__res_xhigh_po_0p35 L=2.43935 mult=1
+XR1 vz vctrl VSS sky130_fd_pr__res_xhigh_po_0p35 L=2.84591 mult=1
 XMc1 VSS vz VSS VSS sky130_fd_pr__nfet_01v8 L=4 W=10 nf=1 m=54
 XC2 vctrl VSS sky130_fd_pr__cap_mim_m3_1 W=23.108 L=23.108
 .ends
