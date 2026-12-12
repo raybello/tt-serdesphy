@@ -1541,6 +1541,20 @@
     "worst extracted spec margin": 8.12760506667602,
     "headline degradation": -51.87222038476367,
     "upper \u22123 dB frequency (min over corners) (extracted)": 324.38281520002806
+   },
+   "tile": {
+    "area": 154112.8064,
+    "device-area utilisation": 5.990588057320589,
+    "wirelength met1\u2013met4 (half perimeter)": 37334.61,
+    "weighted placement cost (HPWL)": 7066.0650000000005,
+    "worst differential \u0394L": 1.6000000000000014,
+    "bus spread ph1..ph4": 4.400000000000006,
+    "m1 window density max": 52.737199999999994,
+    "m2 window density max": 50.73749999999999,
+    "m3 window density max": 74.0,
+    "m4 window density max": 74.27999999999999,
+    "worst latch-up distance": 10.965856099730654,
+    "min victim\u2013aggressor distance": 8.0
    }
   },
   "bb56f1b+wt": {
