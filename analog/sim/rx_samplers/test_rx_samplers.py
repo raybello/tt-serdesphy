@@ -17,11 +17,13 @@ SUMMARY = ('Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the
            '[`serdes_cdr.py`](../../analog/xschem/gen/serdes_cdr.py).')
 
 T = 1 / 240e6
-T0 = 10 * T                       # the measured cycle starts here (ph0 rising)
+T0 = 3 * T                        # the measured cycle starts here (ph0 rising): ideal taps, two inverters and a
+                                  # flop settle in one cycle (was 10 T: 3x the simulated time for the same result)
+RES = 4e-12                       # sampling-instant resolution (the bisection stops when every bracket is this narrow)
 TAP_RISE = {0: 0, 1: 6, 2: 2, 3: 8, 4: 4}         # tenths of T
 INVERTED = [False, True, False, True, False, True, False, True, False, True]
 TAP_OF = [0, 1, 2, 3, 4, 0, 1, 2, 3, 4]
-CORNERS = [sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)] if not sk.PEX else [sk.NOMINAL]   # (extracted: ~10x slower)
+CORNERS = sk.corners([sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)] if not sk.PEX else [sk.NOMINAL])   # (extracted: ~10x slower)
 
 
 def deck(corner, td):
@@ -51,33 +53,37 @@ def captured(row, k, vdd):
     return row[f's{k}'] > vdd / 2
 
 
-def sweep(corner, tds):
-    runs = sk.run_decks(f'rx_samplers/{sk.ctag(corner)}', [sk.Deck(f'td{i}', deck(corner, td), td) for i, td in enumerate(tds)])
+def sweep(corner, tds, tag=''):
+    runs = sk.run_decks(f'rx_samplers/{sk.ctag(corner)}{tag and "/" + tag}',
+                        [sk.Deck(f'td{i}', deck(corner, td), td) for i, td in enumerate(tds)])
     return {d.tag: sk.results(log)[0] for d, wd, log in runs}
 
 
 def instants(corner):
-    """Sampling instant of each phase (s after T0), found coarse then fine."""
+    """Sampling instant of each phase (s after T0): a bisection per flop, all ten at once.
+
+    Each flop's output is read half a period after its own edge in the measured cycle [T0, T0 + T) (before its
+    next edge); with the data stepping high at td it reads 1 iff td was before that edge's sampling instant, so
+    'captured' is monotonic in td on [T0 - 0.15 T, read time]. Every round simulates one td per unresolved flop
+    (its bracket's middle) and every deck's ten outputs narrow all ten brackets. The instant is the latest
+    captured td, to RES (as the old 50 ps coarse + 4 ps fine sweep: ~290 decks per corner, now ~10 rounds)."""
     vdd = corner[2]
-    # each flop's output is read half a period after its own edge in the measured cycle [T0, T0 + T)
-    # (before its next edge); with the data stepping high at td it reads 1 iff td was before that
-    # edge's sampling instant
-    coarse = T0 - 0.15 * T + np.arange(0, 1.3 * T, 50e-12)
-    res = sweep(corner, coarse)
-    first = {}
-    for k in range(10):
-        # the last capture in the window is by the edge in the measured cycle; find where it turns 0 -> 1
-        # as td moves earlier: instant = largest td that still gets captured
-        cap = [td for td in coarse if captured(res[td], k, vdd)]
-        first[k] = max(cap) if cap else np.nan
-    fine_tds = sorted({round(first[k] + d, 13) for k in range(10) if not np.isnan(first[k])
-                       for d in np.arange(-10e-12, 62e-12, 4e-12)})
-    res2 = sweep(corner, fine_tds)
-    out = {}
-    for k in range(10):
-        cap = [td for td in fine_tds if abs(td - first[k]) < 70e-12 and captured(res2[td], k, vdd)]
-        out[k] = (max(cap) - T0) if cap else np.nan
-    return out
+    lo = {k: T0 - 0.15 * T for k in range(10)}                       # captured
+    hi = {k: T0 + (k / 10 + 0.5) * T for k in range(10)}            # the read time: not captured
+    rnd = 0
+    while any(hi[k] - lo[k] > RES for k in range(10)):
+        tds = sorted({round((lo[k] + hi[k]) / 2, 13) for k in range(10) if hi[k] - lo[k] > RES})
+        res = sweep(corner, tds, tag=f'r{rnd}')
+        for td in tds:
+            row = res[td]
+            for k in range(10):
+                if lo[k] < td < hi[k]:
+                    if captured(row, k, vdd):
+                        lo[k] = td
+                    else:
+                        hi[k] = td
+        rnd += 1
+    return {k: lo[k] - T0 for k in range(10)}
 
 
 def run(r):

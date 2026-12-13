@@ -11,7 +11,8 @@ receiver, FIFOs, PRBS-7 and an I²C register interface.
 - Analog module pages with every simulation plot: [docs/modules/](docs/modules/)
 - **Interactive analog schematics** (every circuit, hierarchy, net tracing, netlists): <https://raybello.github.io/tt-serdesphy/schematics/>,
   part of the project site <https://raybello.github.io/tt-serdesphy/> (3D GDS viewer, UVM regression report, slides)
-- Tool environment: [docs/analog_env.md](docs/analog_env.md)
+- Tool environment: [docs/analog_env.md](docs/analog_env.md); **every tool, flag and regeneration flow, the
+  green / yellow / red quality bar and the working rules: [AGENTS.md](AGENTS.md)**
 - Implementation plan and decisions: [docs/implementation/03-ook-integration-plan.md](docs/implementation/03-ook-integration-plan.md)
   (index of all design notes: [docs/implementation/](docs/implementation/README.md))
 

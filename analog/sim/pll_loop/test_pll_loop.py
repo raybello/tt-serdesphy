@@ -21,7 +21,7 @@ FREF, N = 24e6, 10
 F0 = FREF * N
 T_RST = 0.2e-6
 TSTOP = 5e-6
-CORNERS = [sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)]
+CORNERS = sk.corners([sk.NOMINAL, ('ss', 85, 1.62), ('ff', -40, 1.98)])
 
 
 def trim_for(corner):

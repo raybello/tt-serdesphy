@@ -64,6 +64,24 @@ PVT_FULL = [(p, t, v) for p in PROCESSES for t in TEMPS for v in SUPPLIES]
 PVT_PEX = [NOMINAL, ('ss', 85, 1.62), ('ss', -40, 1.62), ('ff', -40, 1.98), ('ff', 85, 1.98)]
 PVT_EDGES = [NOMINAL] + [(p, t, v) for p in PROCESSES for (t, v) in ((-40, 1.98), (85, 1.62), (27, 1.80))
                          if (p, t, v) != NOMINAL]
+# fast iteration mode (tools/regress --fast, or SIM_FAST=1): every corner list is the nominal corner only. For layout
+# loops: check the nominal specs in minutes, then sign off with a full run. A fast run never writes docs/
+FAST = bool(os.environ.get('SIM_FAST'))
+
+
+def corners(cs):
+    """A test's own corner list, or only the nominal corner in fast mode."""
+    return [NOMINAL] if FAST else list(cs)
+
+
+def set_fast():
+    global FAST, PVT_FULL, PVT_EDGES, PVT_PEX
+    FAST = True
+    PVT_FULL = PVT_EDGES = PVT_PEX = [NOMINAL]
+
+
+if FAST:
+    set_fast()
 
 
 def ctag(c):

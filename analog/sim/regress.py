@@ -7,6 +7,9 @@
                                   layout/pex.sh): pages in docs/modules/pex/, and docs/modules/pex.md
                                   compares every metric with the schematic run; docs/info.md section 12 gets
                                   each module's extracted results and plots under its schematic ones
+    tools/regress --fast [--pex] m    nominal corner only (layout / design iteration: minutes, not hours);
+                                  results in analog/build/regress_fast/{sch,pex}/, docs/ and info.md untouched
+                                  (SIM_FAST=1 does the same). Sign off with a full run.
 
 For each module: analog/sim/<m>/test_<m>.py run(report) -> docs/modules/<m>.md + figures +
 metrics.json; then the status table between the AUTO markers in docs/info.md is rebuilt
@@ -230,11 +233,16 @@ def main(argv):
         print('\n'.join(discover()))
         return 0
     pex = '--pex' in argv
+    fast = '--fast' in argv or simkit.FAST
     if pex:
         simkit.PEX = {f[:-6] for f in os.listdir(simkit.PEX_DIR) if f.endswith('.spice')}
         simkit.DOCS = os.path.join(simkit.DOCS, 'pex')
         # extracted decks run ~10-50x slower: the PVT sweeps use the extremes only
         simkit.PVT_FULL = simkit.PVT_EDGES = simkit.PVT_PEX
+    if fast:
+        # nominal corner only, results under analog/build/regress_fast/ (docs/ keeps the signed-off full runs)
+        simkit.set_fast()
+        simkit.DOCS = os.path.join(simkit.ANA, 'build', 'regress_fast', 'pex' if pex else 'sch')
     mods = [a for a in argv if not a.startswith('-')] or [m for m in discover() if not (pex and m in PEX_SKIP)]
     unknown = set(mods) - set(discover())
     if unknown:
@@ -279,12 +287,16 @@ def main(argv):
             mark = {True: 'ok  ', False: 'FAIL', None: '    '}[x['ok']]
             v = x['value']
             print(f"   {mark} {x['name']:<44} {v if not isinstance(v, float) else f'{v:.4g}'} {x['unit']}  {x['cond']}")
-        print(f"   -> docs/modules/{m}.md  {'PASS' if d['passed'] else 'FAIL'}  ({d['elapsed_s']:.0f} s)", flush=True)
+        page = os.path.relpath(os.path.join(simkit.DOCS, f'{m}.md'), simkit.REPO)
+        print(f"   -> {page}  {'PASS' if d['passed'] else 'FAIL'}  ({d['elapsed_s']:.0f} s)", flush=True)
         if not d['passed']:
             bad.append(m)
-    if pex:
-        pex_compare()
-    update_info()
+    if fast:
+        print(f'fast mode (nominal corner only): results in {os.path.relpath(simkit.DOCS, simkit.REPO)}/, docs/ untouched')
+    else:
+        if pex:
+            pex_compare()
+        update_info()
     print('ALL PASS' if not bad else 'FAILED: ' + ', '.join(bad))
     return 1 if bad else 0
 
