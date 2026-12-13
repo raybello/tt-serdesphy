@@ -1,8 +1,8 @@
 {
  "block": "tile",
  "rev": "?",
- "run": "2026-12-12 20:44",
- "elapsed_s": 5.9,
+ "run": "2026-12-13 18:16",
+ "elapsed_s": 7.0,
  "metrics": [
   {
    "name": "bounding box",
@@ -30,7 +30,7 @@
   },
   {
    "name": "device-area utilisation",
-   "value": 5.990588057320589,
+   "value": 6.009110203965502,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -42,19 +42,19 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 37334.61,
+   "value": 38093.08,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 9915, m2 8476, m3 14606, m4 4337",
+   "note": "m1 10162, m2 8604, m3 15023, m4 4304",
    "level": "info"
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 7066.0650000000005,
+   "value": 7055.2025,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -78,14 +78,14 @@
   },
   {
    "name": "bus spread ph1..ph4",
-   "value": 4.400000000000006,
+   "value": 2.3999999999999915,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 10.0,
    "ok": true,
    "fmt": "{:.1f}",
    "area": "Matching",
-   "note": "144.4 \u2026 148.8 \u00b5m",
+   "note": "126.8 \u2026 129.2 \u00b5m",
    "level": "pass"
   },
   {

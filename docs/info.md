@@ -980,7 +980,7 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
 
-**Layout quality (pll, `?`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 7.99 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 1.8 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `?`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 7.99 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; worst differential ΔL 1.8 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|
