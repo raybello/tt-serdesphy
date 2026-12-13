@@ -73,8 +73,11 @@ One-time, per checkout (gitignored caches the flows need):
 - The user's zsh has a `cmp` function (runs cmake): use `/usr/bin/cmp`.
 - ngspice instance names are case-insensitive (`VD` vs `Vd` collide).
 - Restarting Colima kills running simulations.
-- Concurrency: several `tools/regress` runs in parallel share the 10 CPUs; the 12 GiB VM is the limit for
-  big extracted decks (`PEX_WORKERS` caps tx_cml / rx_la at 4 parallel decks).
+- Concurrency: several `tools/regress` runs in parallel share the 10 CPUs; the **12 GiB VM (no swap) is the
+  real limit**. Extracted decks take up to ~3.5 GB each (`PEX_WORKERS` caps tx_cml / rx_la at 4 parallel decks).
+  When memory runs out the kernel kills an ngspice deck silently and the test fails later with
+  `FileNotFoundError: …/<deck>/w.txt` (seen on a pll_loop run next to 4 other jobs). Run at most ~2 extracted
+  regressions at once, never next to an rx_la / tx_cml PEX run; check `colima ssh -- free -m`.
 
 ---
 
