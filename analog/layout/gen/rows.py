@@ -520,10 +520,12 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
     # for generators that add to the block (caps, extra wiring): rails, tracks, extents
     free = None
     fy0 = snap(max(t['y1'] for t in tracks) + M3S if tracks else ybot)
-    if tight and prails[0].left > 2.0:                  # over the channel, west of the first P ring
-        free = (0.0, fy0, snap(prails[0].left - 0.5), snap(ytop + rail_h))
-    elif tight and xmax - prails[-1].right > 2.0:       # over the channel, east of the last P ring
-        free = (snap(prails[-1].right + 0.5), fy0, xmax, snap(ytop + rail_h))
+    if tight:                                           # over the channel, west of the first / east of the last
+        sides = [(0.0, fy0, snap(prails[0].left - 0.5), snap(ytop + rail_h)),           # P ring: the wider side
+                 (snap(prails[-1].right + 0.5), fy0, xmax, snap(ytop + rail_h))]
+        sides = [f for f in sides if f[2] - f[0] > 1.5]
+        if sides:
+            free = max(sides, key=lambda f: f[2] - f[0])
     b.rows = dict(ytop=ytop, ybot=ybot, rail_h=rail_h, xmax=xmax, tracks=tby, free=free, vdd_x=prails[0].left,
                   xs={n: (min(v), max(v)) for n, v in xs.items()})
     print(f'{b.name}: net     where      via1  via2   need via1/via2 (2x margin)')

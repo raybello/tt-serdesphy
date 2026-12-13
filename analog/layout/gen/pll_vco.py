@@ -51,21 +51,22 @@ FOLD = [0, 4, 1, 3, 2]
 # stages, length-matched (match_bus) so every stage sees the same rail C.
 SPLIT = {f'XM{k}{j}': (f'XM{k}{j}a', f'XM{k}{j}b') for k in 'hf' for j in range(NST)}
 # the trim DAC (reference Mr, Mb, binary legs Mt0..3) as one centroid line about Mr: the big ones (Mb, Mt3) as
-# mirrored halves, the small legs right beside Mr (was one device per slot: 10 um centroid offset). At the west
-# end, under the part's only PMOS (its nwell): every unit then sees the same, vertical, well distance (further
-# east some see the well's corner: 3.8 um spread)
+# mirrored halves, the small legs right beside Mr (was one device per slot: 10 um centroid offset). The part's
+# only PMOS sit right over it (p_over): every unit sees the same, vertical, well distance (beside the nwell some
+# saw its corner: 3.8 um spread). The trim / enable switches stay first, at their west pins: with the DAC
+# between, the trim tracks crossed it (Elmore 0.8-1.5 -> 3.4-3.8 ps)
 SPLIT.update({n: (n + 'a', n + 'b') for n in ('XMb', 'XMt3')})
 DAC = ['XMba', 'XMt3a', 'XMt2', 'XMt1', 'XMr', 'XMt0', 'XMt3b', 'XMbb']
 # One 'bank' part between the bias part and the stages: heads over feet, each as halves mirrored about the middle
 # (its own short channel: the rails, isum, vbn; merged into the bias part the shared channel grew 30 tracks tall)
-P_EXTRA = ['XMpd', 'XMpu', 'XMpm', 'xenb.XMp']
-N_EXTRA = DAC + ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv', 'XMv', 'XMnd', 'XMpd0', 'xenb.XMn']
+P_EXTRA = ['xenb.XMp', 'XMpu', 'XMpd', 'XMpm']
+N_EXTRA = ['XSt0', 'XSt1', 'XSt2', 'XSt3', 'XSte', 'XSb', 'XSv'] + DAC + ['XMv', 'XMnd', 'XMpd0', 'xenb.XMn']
 BANK_P = [f'XMh{j}a' for j in range(NST)] + [f'XMh{j}b' for j in reversed(range(NST))]
 BANK_N = [f'XMf{j}a' for j in range(NST)] + [f'XMf{j}b' for j in reversed(range(NST))]
 WEST = ['iref', 'vctrl', 'en', 'trim0', 'trim1', 'trim2', 'trim3']
 RDEG = 50e3                 # as xschem/gen/pll_vco.py P['rdeg']
 GAP = 1.3                   # between parts (their nwells: nwell.2a 1.27 um)
-RDEG_SEG = 1.8              # Rdeg low and wide: within the bias part's height in its free PMOS-row area
+RDEG_SEG = 2.5              # Rdeg low and wide: within the bias part's height in its free PMOS-row area
 QUIET = ['en', 'enb', 'iref', 'isum', 'vbn', 'vctrl', 'sdeg']    # bias / static nets: ring nodes keep away
 # the folded order's one-slot ring nodes (n0: 4 -> 0, n3: 2 -> 3) against the two-slot ones (n1, n2, n4): padded
 # by part of the difference, as far as the C spread needs (each fF of ring C is supply current at lock)
@@ -160,7 +161,8 @@ def make():
     assert set(devs) == set(P_EXTRA) | set(N_EXTRA) | set(stages), sorted(set(devs) ^ (set(P_EXTRA) | set(N_EXTRA) | set(stages)))
     C = Compose('pll_vco')
     ly = C.ly
-    bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST, compact=True, nfmax=6.0, tight=True)
+    bias = part(ly, 'pll_vco_bias', devs, P_EXTRA, N_EXTRA, west=WEST, compact=True, nfmax=6.0, tight=True,
+                p_over=DAC[0])
     bank = part(ly, 'pll_vco_bank', devs, BANK_P, BANK_N, compact=True, bank=True)   # (0.5 um tracks: 4 um lower)
     st = {j: part(ly, f'pll_vco_st{j}', devs, p_stage(j), n_stage(j), compact=True, slots=True)
           for j in range(NST)}

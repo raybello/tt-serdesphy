@@ -11,7 +11,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | Block | Revision | worst critical-net C | worst clock-to-high-Z coupling | worst differential ΔC | worst differential ΔL | worst gradient-induced mismatch | worst centroid offset | worst IR drop VDD | worst IR drop VSS | worst J / J_max | worst latch-up distance |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `8a44dfa+wt` | 82.9 | 1.61 | 34.1 | 13.7 | 0.252 | 25.18 | 1.49 | 5.07 | 0.04 | 6.8 |
-| [pll_vco](layout/pll_vco.md) | `?` | 45.3 | 0.00297 | – | – | 0.057 | 4.83 | 6.78 | 2.28 | 0.03 | 4.8 |
+| [pll_vco](layout/pll_vco.md) | `?` | 39.6 | 0.00297 | – | – | 0.057 | 4.83 | 6.83 | 2.31 | 0.03 | 4.8 |
 | [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `c7b9bd0+wt` | 91.2 | 0.77 | 8.14 | 0.7 | 0.013 | 0.90 | 5.68 | 19.66 | 0.72 | 9.2 |
@@ -29,15 +29,15 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 | Block | Metric | `eec5be2 (baseline)` | `?` |
 |:--|:--|--:|--:|
-| pll_vco | area | 6726 | 3724 |
-| pll_vco | weighted placement cost (HPWL) | 2776 | 2425 |
-| pll_vco | worst critical-net C | 51.9 | 45.31 |
+| pll_vco | area | 6726 | 3713 |
+| pll_vco | weighted placement cost (HPWL) | 2776 | 2358 |
+| pll_vco | worst critical-net C | 51.9 | 39.56 |
 | pll_vco | worst clock-to-high-Z coupling | 2.183 | 0.00297 |
 | pll_vco | worst gradient-induced mismatch | 0.561 | 0.05738 |
-| pll_vco | worst J / J_max | 0.05503 | 0.03484 |
-| pll_vco | worst J / J_max | 0.05503 | 0.03484 |
+| pll_vco | worst J / J_max | 0.05503 | 0.03456 |
+| pll_vco | worst J / J_max | 0.05503 | 0.03456 |
 | pll_vco | worst centroid offset | 28.73 | 4.829 |
-| pll_vco | C spread n0..n4 | 20.7 | 8.255 |
+| pll_vco | C spread n0..n4 | 20.7 | 7.268 |
 | pll_vco | worst extracted spec margin | 4.253 | 6.532 |
 
 ## What was tried

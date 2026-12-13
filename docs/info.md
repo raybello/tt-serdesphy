@@ -690,7 +690,7 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO taps at the lock point (241.4 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
 | **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.86 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
 
-**Layout quality (pll_vco, `?`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.78 mV; worst IR drop VSS 2.28 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
+**Layout quality (pll_vco, `?`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.83 mV; worst IR drop VSS 2.31 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
 
 | Layout analysis | Result |
 |:----|:--------|
