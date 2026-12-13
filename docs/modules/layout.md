@@ -12,34 +12,25 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [pll_cp](layout/pll_cp.md) | `?` | 81.2 | 1.29 | 8.67 | 1.6 | 0.070 | 6.61 | 1.51 | 5.08 | 0.04 | 6.8 |
 | [pll_vco](layout/pll_vco.md) | `90cbfa9+wt` | 44.9 | 1.2 | – | – | 0.561 | 28.73 | 6.86 | 6.35 | 0.05 | 5.0 |
-| [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
+| [rx_la](layout/rx_la.md) | `?` | 43.9 | 0.238 | 9.46 | 3.7 | 0.038 | 3.77 | 3.25 | 6.30 | 0.08 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `c7b9bd0+wt` | 91.2 | 0.77 | 8.14 | 0.7 | 0.013 | 0.90 | 5.68 | 19.66 | 0.72 | 9.2 |
-| [serdes_bias](layout/serdes_bias.md) | `656e41d+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.22 | 1.01 | 0.05 | 8.0 |
-| [bias_gen](layout/bias_gen.md) | `01b4d6b` | 127 | – | – | – | 0.021 | 2.14 | 0.55 | 0.65 | 0.05 | 8.0 |
+| [serdes_bias](layout/serdes_bias.md) | `c7b9bd0+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
+| [bias_gen](layout/bias_gen.md) | `c7b9bd0+wt` | 127 | – | – | – | 0.021 | 2.14 | 0.57 | 0.65 | 0.05 | 8.0 |
 | [pll_pfd](layout/pll_pfd.md) | `49de825+wt` | 4.51 | – | 3.91 | 0.1 | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
-| [pll](layout/pll.md) | `30c2b0b` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
+| [pll](layout/pll.md) | `?` | 137 | 1.29 | 7.99 | 1.8 | 0.561 | 28.73 | – | – | – | 6.8 |
 | [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
-| [tile](layout/tile.md) | `90cbfa9+wt` | – | – | – | 2.2 | – | – | – | – | – | 11.0 |
+| [tile](layout/tile.md) | `?` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `?` |
+| Block | Metric | `eec5be2 (baseline)` | `bb56f1b+wt` |
 |:--|:--|--:|--:|
-| pll_cp | area | 5016 | 4946 |
-| pll_cp | weighted placement cost (HPWL) | 2195 | 1990 |
-| pll_cp | worst critical-net C | 73.62 | 81.18 |
-| pll_cp | worst clock-to-high-Z coupling | 1.816 | 1.294 |
-| pll_cp | worst gradient-induced mismatch | 0.2753 | 0.07 |
-| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
-| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
-| pll_cp | worst centroid offset | 27.53 | 6.611 |
-| pll_cp | worst differential ΔC | 196.6 | 8.671 |
-| pll_cp | extracted specs met | 100 | 93.75 |
-| pll_cp | worst extracted spec margin | 6.965 | -12.15 |
+| tile | weighted placement cost (HPWL) | 1.234e+04 | 7068 |
+| tile | min victim–aggressor distance | 3.6 | 8 |
 
 ## What was tried
 

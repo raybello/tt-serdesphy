@@ -1,8 +1,8 @@
 {
  "block": "pll_cp",
  "rev": "?",
- "run": "2026-12-12 22:11",
- "elapsed_s": 61.5,
+ "run": "2026-12-13 17:44",
+ "elapsed_s": 25.6,
  "metrics": [
   {
    "name": "bounding box",
@@ -366,51 +366,51 @@
   },
   {
    "name": "extracted specs met",
-   "value": 93.75,
+   "value": 100.0,
    "unit": "%",
    "lo": 100,
    "hi": null,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "15 of 16; docs/modules/pex/pll_cp.md, run 2026-12-12 20:20",
-   "level": "warn"
+   "note": "16 of 16; docs/modules/pex/pll_cp.md, run 2026-12-12 22:54",
+   "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": -12.146499999999989,
+   "value": 7.061905277777786,
    "unit": "%",
    "lo": 10,
    "hi": null,
    "ok": false,
    "fmt": "{:.1f}",
    "area": "Result",
-   "note": "static phase offset from CP (max |\u00b7|)",
-   "level": "fail"
+   "note": "min current over PVT, code 2",
+   "level": "warn"
   },
   {
    "name": "headline degradation",
-   "value": 204.84201541790347,
+   "value": 57.34171641060768,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "static phase offset from CP (max |\u00b7|): 18.4 \u2192 56.1 ps",
+   "note": "static phase offset from CP (max |\u00b7|): 18.4 \u2192 28.9 ps",
    "level": "info"
   },
   {
    "name": "static phase offset from CP (max |\u00b7|) (extracted)",
-   "value": 56.073249999999994,
+   "value": 28.941749999999995,
    "unit": "ps",
    "lo": null,
    "hi": 50,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.1f}",
    "area": "Result",
    "note": "",
-   "level": "warn"
+   "level": "pass"
   }
  ],
  "figures": [

@@ -1536,10 +1536,10 @@
     "worst latch-up distance": 6.75,
     "worst antenna ratio / limit": 0.18326666666666672,
     "min victim-net to clock-net distance": 0.25,
-    "extracted specs met": 93.75,
-    "worst extracted spec margin": -12.146499999999989,
-    "headline degradation": 204.84201541790347,
-    "static phase offset from CP (max |\u00b7|) (extracted)": 56.073249999999994
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 7.061905277777786,
+    "headline degradation": 57.34171641060768,
+    "static phase offset from CP (max |\u00b7|) (extracted)": 28.941749999999995
    },
    "rx_la": {
     "area": 5349.9882,
@@ -1590,6 +1590,36 @@
     "m4 window density max": 74.27999999999999,
     "worst latch-up distance": 10.965856099730654,
     "min victim\u2013aggressor distance": 8.0
+   },
+   "pll": {
+    "area": 17746.85975,
+    "device-area utilisation": 22.812904970413147,
+    "wirelength met1\u2013met4 (half perimeter)": 11520.570000000002,
+    "via1\u2013via3 cuts": 13146,
+    "weighted placement cost (HPWL)": 2768.654999999999,
+    "critical-net HPWL sum": 510.70500000000004,
+    "worst critical-net C": 136.61403000000004,
+    "critical-net C, weighted sum": 1009.5228700000001,
+    "worst clock-to-high-Z coupling": 1.2949600000000003,
+    "worst differential \u0394C": 7.986880803785508,
+    "clock-to-victim proximity area": 6.120050000000002,
+    "worst clock-net Elmore delay": 2.289728551090701,
+    "worst gradient-induced mismatch": 0.5609999999999999,
+    "worst centroid offset": 28.726045672873244,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 3.809000000000001,
+    "groups with matched orientation": 10,
+    "worst pair asymmetry (mirror XOR)": 17.614335335407773,
+    "worst differential \u0394L": 1.7800000000000011,
+    "m1 window density max": 43.238,
+    "m2 window density max": 41.50465,
+    "m3 window density max": 48.82749999999999,
+    "m4 window density max": 24.0724,
+    "worst latch-up distance": 6.75,
+    "worst antenna ratio / limit": 0.5738000000000001,
+    "min victim-net to clock-net distance": 0.25,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 33.06583000000021
    }
   },
   "bb56f1b+wt": {
