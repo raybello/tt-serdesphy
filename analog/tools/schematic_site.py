@@ -12,7 +12,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 ANA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ANA)
@@ -64,13 +63,13 @@ def export_svgs(cells, svgdir):
                    f'xschem print svg {{{out}}} [expr {{int($x2-$x1+2*$m)}}] [expr {{int($y2-$y1+2*$m)}}] '
                    f'[expr {{$x1-$m}}] [expr {{$y1-$m}}] [expr {{$x2+$m}}] [expr {{$y2+$m}}]')
     tcl.append('exit')
-    with tempfile.NamedTemporaryFile('w', suffix='.tcl', delete=False) as fh:
-        fh.write('\n'.join(tcl) + '\n')
-        script = fh.name
+    # a fixed script path, overwritten each run (tools never delete files)
+    script = os.path.join(ANA, 'build', 'schematic_site_svg.tcl')
+    os.makedirs(os.path.dirname(script), exist_ok=True)
+    open(script, 'w').write('\n'.join(tcl) + '\n')
     subprocess.run(['timeout', '600', 'xvfb-run', '-a', '-s', '-screen 0 2400x1600x24', 'xschem',
                     '--preinit', 'set dark_colorscheme 0', '--script', script],
                    cwd=ANA, capture_output=True, text=True)
-    os.unlink(script)
 
 
 def netlist(cell, spicedir):
