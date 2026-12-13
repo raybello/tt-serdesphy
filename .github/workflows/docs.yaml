@@ -5,6 +5,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  # analysis results under docs/ are referenced from other documents: a branch must never delete them
+  # (tools/hooks/pre-commit refuses it locally; this catches what was committed without the hook)
+  no_doc_deletions:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No deleted files under docs/ against main
+        run: |
+          base=$(git merge-base HEAD origin/main)
+          del=$(git diff --diff-filter=D --name-only "$base" HEAD -- docs)
+          if [ -n "$del" ]; then
+            echo "::error::this branch deletes analysis results under docs/:"; echo "$del"; exit 1
+          fi
+
   docs:
     runs-on: ubuntu-24.04
     steps:

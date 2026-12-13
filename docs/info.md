@@ -1173,7 +1173,7 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 
 ### 12.10 CDR phase samplers (rx_samplers)
 
-**PASS**: 6 specifications met, 0 failed (simulated 2026-12-08 00:41).
+**PASS**: 6 specifications met, 0 failed (simulated 2026-12-13 05:30).
 
 Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten phases; the complements of the five VCO taps come from std-cell inverters. The test finds each flop's effective sampling instant by sweeping a data edge across the period, giving the CDR's actual sampling grid. Schematic: [`analog/xschem/rx_samplers.sch`](../analog/xschem/rx_samplers.sch), generator [`serdes_cdr.py`](../analog/xschem/gen/serdes_cdr.py).
 
@@ -1183,9 +1183,9 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 | phases in order, tt | tt 27°C 1.80 V | 1 | ≥ 1 | pass |
 | sampling-grid error max \|·\|, ss | ss 85°C 1.62 V | 0.009 UI | ≤ 0.050 UI | pass |
 | phases in order, ss | ss 85°C 1.62 V | 1 | ≥ 1 | pass |
-| sampling-grid error max \|·\|, ff | ff -40°C 1.98 V | 0.006 UI | ≤ 0.050 UI | pass |
+| sampling-grid error max \|·\|, ff | ff -40°C 1.98 V | 0.005 UI | ≤ 0.050 UI | pass |
 | phases in order, ff | ff -40°C 1.98 V | 1 | ≥ 1 | pass |
-| complement vs true phase skew | tt | 50 ps | — |  |
+| complement vs true phase skew | tt | 51 ps | — |  |
 | common clock-to-sample delay | tt | 55 ps | — |  |
 
 **Notes**
@@ -1200,10 +1200,10 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +63.0 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +60.0 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
-| common clock-to-sample delay | 55 ps | 82 ps | +47.3 % |  |  |
+| complement vs true phase skew | 51 ps | 74 ps | +44.9 % |  |  |
+| common clock-to-sample delay | 55 ps | 82 ps | +47.1 % |  |  |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|

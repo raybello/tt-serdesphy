@@ -1,0 +1,27 @@
+#!/bin/bash
+# One layout iteration of a block, the fast way (sign off with the full flow before a PR):
+#   tools/iterate <block>          generate + DRC / antenna / LVS (tools/layout), extract (layout/pex.sh),
+#                                  layout report (tools/layout_report), then print the non-green metrics
+#   tools/iterate --sim <block>    ... plus the nominal-corner extracted regression (tools/regress --fast --pex):
+#                                  minutes instead of hours; results in analog/build/regress_fast/pex/
+# Sign-off: tools/regress --pex <module> (all corners, writes docs/), and tools/tile for the tile.
+set -u
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO"
+sim=; [ "${1:-}" = --sim ] && { sim=1; shift; }
+b=${1:?usage: tools/iterate [--sim] <block>}
+tools/layout "$b" | tail -1
+grep -qE "ERROR|Traceback" "analog/build/lvs/$b.gen.log" && { tail -3 "analog/build/lvs/$b.gen.log"; exit 1; }
+(cd analog && ../tools/osic bash layout/pex.sh "$b" | tail -1)
+tools/layout_report "$b" > /dev/null
+python3 - "$b" <<'PY'
+import json, sys
+d = json.load(open(f'docs/modules/layout/{sys.argv[1]}/metrics.json'))
+for m in d['metrics']:
+    if m['level'] in ('fail', 'warn') or m['name'] in ('bounding box', 'area'):
+        v = m['value']
+        print(f"  {m['level']:5s} {m['name']}: {round(v, 3) if isinstance(v, float) else v}  {m['note']}")
+PY
+case "$b" in pll) m=pll_loop ;; bias_gen|serdes_bias) m=bias ;; *) m=$b ;; esac   # block -> regress module
+[ -n "$sim" ] && tools/regress --fast --pex "$m" | grep -E "^\s+(ok|FAIL)|->|fast mode"
+exit 0

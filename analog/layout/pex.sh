@@ -8,6 +8,7 @@
 set -eu
 B=$1
 REPO=$(pwd)
+PEX_CTHRESH=${PEX_CTHRESH:-0}   # fF: coupling caps below this are dropped (0 keeps all)
 GDS=$REPO/layout/$B.gds
 OUT=$REPO/build/pex/$B
 # Work in local /tmp inside the container (avoids thousands of .ext/.sim/.res.ext writes over sshfs).
@@ -41,7 +42,7 @@ ext2sim
 extresist tolerance 10
 extresist
 ext2spice lvs
-ext2spice cthresh 0
+ext2spice cthresh ${PEX_CTHRESH}
 ext2spice extresist on
 ext2spice -o ${B}_raw.spice
 quit -noprompt
