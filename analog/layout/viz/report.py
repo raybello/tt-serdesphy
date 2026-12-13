@@ -70,9 +70,8 @@ BEFORE_AFTER = ['render_simple', 'fp_flylines', 'pex_cbars', 'match_groups', 'pw
 def analyse(block, rev, outdir, sens=False):
     """Every analysis of one block at git revision rev (None: working tree) into outdir."""
     t0 = time.time()
-    if os.path.isdir(outdir):
-        shutil.rmtree(outdir)
-    os.makedirs(outdir)
+    # never delete a block's analysis files (referenced from other documents): overwrite in place
+    os.makedirs(outdir, exist_ok=True)
     lay = C.Lay(block, rev)
     label = C.rev_label(rev, block)
     nets = C.nets(lay) if block != 'tile' else None

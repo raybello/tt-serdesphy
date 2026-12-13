@@ -1,0 +1,14 @@
+#!/bin/bash
+# Refuse a commit that deletes generated analysis results (docs/**: figures, metrics / json, pages). They are
+# referenced from other documents (docs/info.md, the datasheet, the module pages); a run that stops halfway, or a
+# tool that clears its output directory, must never land as deletions. Restore them with:
+#   git checkout HEAD -- <paths>
+# A deliberate removal (a module retired) can pass with ALLOW_DOC_DELETE=1 git commit ...
+# Install (all worktrees share it): cp tools/hooks/pre-commit "$(git rev-parse --git-common-dir)/hooks/"
+del=$(git diff --cached --diff-filter=D --name-only -- docs)
+if [ -n "$del" ] && [ -z "${ALLOW_DOC_DELETE:-}" ]; then
+  echo "pre-commit: this commit deletes analysis results under docs/ (never allowed):" >&2
+  echo "$del" | sed 's/^/  /' >&2
+  echo "restore with: git checkout HEAD -- <paths>   (deliberate: ALLOW_DOC_DELETE=1)" >&2
+  exit 1
+fi
