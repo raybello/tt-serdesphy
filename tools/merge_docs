@@ -1,0 +1,38 @@
+#!/bin/bash
+# Resolve merge conflicts in the generated aggregate docs after `git merge origin/main` on a block branch, then
+# rebuild them from every block's committed results (they are generated, so neither side's copy is "right"):
+#   tools/merge_docs            resolve + rebuild (tools/layout_report --docs); then review and `git commit`
+# docs/modules/layout/trend.json: the union of both sides' revisions (each side adds its own block's points).
+# Every other conflicted file under docs/: this branch's copy, overwritten by the rebuild. Files outside docs/
+# are left conflicted (resolve them by hand). Nothing is deleted.
+set -eu
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$REPO"
+python3 - <<'PY'
+import json, subprocess
+files = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=U'], text=True).split()
+left = []
+for f in files:
+    if f.endswith('trend.json'):
+        a = json.loads(subprocess.check_output(['git', 'show', f':2:{f}']))
+        b = json.loads(subprocess.check_output(['git', 'show', f':3:{f}']))
+        for r in b['revs']:
+            if r not in a['revs']:
+                a['revs'].append(r)
+                a['labels'].append(b['labels'][b['revs'].index(r)])
+            for blk, v in b['data'].get(r, {}).items():
+                a['data'].setdefault(r, {}).setdefault(blk, v)
+        json.dump(a, open(f, 'w'), indent=1)
+    elif f.startswith('docs/'):
+        subprocess.check_call(['git', 'checkout', '--ours', '--', f])
+    else:
+        left.append(f)
+        continue
+    subprocess.check_call(['git', 'add', '--', f])
+    print('resolved', f)
+if left:
+    print('still conflicted (not generated docs, resolve by hand):', ' '.join(left))
+PY
+tools/layout_report --docs
+git add --ignore-removal docs        # (never stages a deletion)
+echo "merge_docs: aggregate docs rebuilt; review, then git commit"
