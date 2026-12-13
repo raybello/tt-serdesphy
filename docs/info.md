@@ -782,31 +782,31 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pll_cp/cp_charge.png) |
 
-**Extracted layout (PEX): PASS**: 16 specifications met, 0 failed (simulated 2026-12-11 12:29; blocks simulated from their R + C extraction: `pll_cp`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_cp.md](modules/pex/pll_cp.md).
+**Extracted layout (PEX): PASS**: 16 specifications met, 0 failed (simulated 2026-12-12 22:54; blocks simulated from their R + C extraction: `pll_cp`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_cp.md](modules/pex/pll_cp.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| I_up at 0.9 V, code 0 | 9.9 µA | 9.9 µA | -0.3 % | 9.0 … 11.0 | pass |
-| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.2 % | 9.0 … 11.0 | pass |
+| I_up at 0.9 V, code 0 | 9.9 µA | 9.9 µA | +0.0 % | 9.0 … 11.0 | pass |
+| I_dn at 0.9 V, code 0 | 10.0 µA | 10.0 µA | -0.0 % | 9.0 … 11.0 | pass |
 | compliance (both within ±10 %), code 0 | 0.20 … 1.68 V | 0.20 … 1.68 V |  |  |  |
-| I_up at 0.9 V, code 1 | 19.7 µA | 19.7 µA | -0.3 % | 18.0 … 22.0 | pass |
-| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | -0.1 % | 18.0 … 22.0 | pass |
+| I_up at 0.9 V, code 1 | 19.7 µA | 19.7 µA | +0.0 % | 18.0 … 22.0 | pass |
+| I_dn at 0.9 V, code 1 | 20.0 µA | 20.0 µA | -0.0 % | 18.0 … 22.0 | pass |
 | compliance (both within ±10 %), code 1 | 0.20 … 1.64 V | 0.20 … 1.64 V |  |  |  |
-| I_up at 0.9 V, code 2 | 39.3 µA | 39.1 µA | -0.3 % | 36.0 … 44.0 | pass |
-| I_dn at 0.9 V, code 2 | 40.0 µA | 39.9 µA | -0.1 % | 36.0 … 44.0 | pass |
+| I_up at 0.9 V, code 2 | 39.3 µA | 39.2 µA | -0.0 % | 36.0 … 44.0 | pass |
+| I_dn at 0.9 V, code 2 | 40.0 µA | 40.0 µA | -0.1 % | 36.0 … 44.0 | pass |
 | compliance (both within ±10 %), code 2 | 0.22 … 1.60 V | 0.22 … 1.60 V |  |  |  |
 | compliance low edge, code 2 | 0.22 V | 0.22 V | +0.0 % | ≤ 0.50 | pass |
 | compliance high edge, code 2 | 1.60 V | 1.60 V | +0.0 % | ≥ 1.30 | pass |
-| I_up at 0.9 V, code 3 | 77.8 µA | 77.6 µA | -0.3 % | 72.0 … 88.0 | pass |
+| I_up at 0.9 V, code 3 | 77.8 µA | 77.8 µA | -0.1 % | 72.0 … 88.0 | pass |
 | I_dn at 0.9 V, code 3 | 79.7 µA | 79.6 µA | -0.2 % | 72.0 … 88.0 | pass |
 | compliance (both within ±10 %), code 3 | 0.24 … 1.50 V | 0.24 … 1.50 V |  |  |  |
-| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.73 % | +3.4 % | ≤ 5.00 | pass |
-| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.55 % | -16.8 % | ≤ 10.00 | pass |
-| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.1 µA |  |  |  |
-| min current over PVT, code 2 | 38.5 µA | 38.5 µA | -0.2 % | ≥ 36.0 | pass |
-| max current over PVT, code 2 | 40.2 µA | 40.1 µA | -0.2 % | ≤ 44.0 | pass |
-| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | +111.7 % | ≤ 50.00 | pass |
-| static phase offset from CP (max \|·\|) | 18.4 ps | 34.2 ps | +86.2 % | ≤ 50.0 | pass |
+| max \|mismatch\| in 0.5–1.3 V, all codes | 3.61 % | 3.52 % | -2.5 % | ≤ 5.00 | pass |
+| worst \|mismatch\| over PVT, code 2 | 6.67 % | 5.38 % | -19.3 % | ≤ 10.00 | pass |
+| current spread over PVT, code 2 | 38.5 … 40.2 µA | 38.5 … 40.2 µA |  |  |  |
+| min current over PVT, code 2 | 38.5 µA | 38.5 µA | +0.0 % | ≥ 36.0 | pass |
+| max current over PVT, code 2 | 40.2 µA | 40.2 µA | -0.0 % | ≤ 44.0 | pass |
+| idle output current at 0.9 V (up = dn = 0) | 0.00 nA | 0.00 nA | +536.3 % | ≤ 50.00 | pass |
+| static phase offset from CP (max \|·\|) | 18.4 ps | 28.9 ps | +57.3 % | ≤ 50.0 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
@@ -815,7 +815,7 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pex/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pex/pll_cp/cp_charge.png) |
 
-**Layout quality (pll_cp, `8a44dfa+wt`)**: worst clock-to-high-Z coupling 1.61 fF; worst differential ΔC 34.1 %; worst gradient-induced mismatch 0.252 %; worst centroid offset 25.18 µm; worst IR drop VDD 1.49 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
+**Layout quality (pll_cp, `?`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 8.67 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; worst IR drop VDD 1.51 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -952,35 +952,35 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pll_loop/pll_inlock.png) |
 
-**Extracted layout (PEX): PASS**: 15 specifications met, 0 failed (simulated 2026-12-11 23:54; blocks simulated from their R + C extraction: `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_loop.md](modules/pex/pll_loop.md).
+**Extracted layout (PEX): PASS**: 15 specifications met, 0 failed (simulated 2026-12-13 17:43; blocks simulated from their R + C extraction: `pll`, `pll_cp`, `pll_div`, `pll_lf`, `pll_pfd`, `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_loop.md](modules/pex/pll_loop.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.09 µs | +1.1 % | ≤ 10.00 | pass |
-| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +22.7 % | -100.0 … 100.0 | pass |
+| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.39 µs | +28.0 % | ≤ 10.00 | pass |
+| frequency error in lock, tt | -1.0 ppm | -0.5 ppm | +48.3 % | -100.0 … 100.0 | pass |
 | vctrl in lock, tt | 0.871 V | 0.851 V | -2.2 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, tt | 4.40 mV | 9.35 mV | +112.6 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, tt | 0.17 ps | 0.19 ps | +15.6 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, tt | -89 ps | -328 ps | -269.7 % |  |  |
-| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.63 µs | -21.6 % | ≤ 10.00 | pass |
-| frequency error in lock, ss | -1.0 ppm | -0.8 ppm | +13.5 % | -100.0 … 100.0 | pass |
+| vctrl ripple p-p, tt | 4.40 mV | 9.41 mV | +114.1 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, tt | 0.17 ps | 0.21 ps | +25.9 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, tt | -89 ps | -343 ps | -286.9 % |  |  |
+| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.10 µs | -46.9 % | ≤ 10.00 | pass |
+| frequency error in lock, ss | -1.0 ppm | -0.8 ppm | +12.8 % | -100.0 … 100.0 | pass |
 | vctrl in lock, ss | 0.928 V | 0.834 V | -10.2 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ss | 6.26 mV | 13.38 mV | +113.7 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ss | 0.11 ps | 0.40 ps | +271.2 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ss | -146 ps | -570 ps | -291.3 % |  |  |
-| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.21 µs | -1.1 % | ≤ 10.00 | pass |
-| frequency error in lock, ff | -0.9 ppm | -0.8 ppm | +16.4 % | -100.0 … 100.0 | pass |
+| vctrl ripple p-p, ss | 6.26 mV | 13.39 mV | +113.9 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ss | 0.11 ps | 0.40 ps | +268.6 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ss | -146 ps | -596 ps | -309.4 % |  |  |
+| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.47 µs | +20.1 % | ≤ 10.00 | pass |
+| frequency error in lock, ff | -0.9 ppm | -0.6 ppm | +35.3 % | -100.0 … 100.0 | pass |
 | vctrl in lock, ff | 0.906 V | 0.784 V | -13.5 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ff | 3.28 mV | 6.85 mV | +108.6 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ff | 0.14 ps | 0.17 ps | +24.7 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ff | -51 ps | -190 ps | -270.0 % |  |  |
+| vctrl ripple p-p, ff | 3.28 mV | 6.84 mV | +108.2 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ff | 0.14 ps | 0.16 ps | +17.8 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ff | -51 ps | -206 ps | -300.8 % |  |  |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
 
-**Layout quality (pll, `30c2b0b`)**: worst clock-to-high-Z coupling 1.63 fF; worst differential ΔC 14 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 13.3 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `?`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 7.99 %; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst differential ΔL 1.8 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|
