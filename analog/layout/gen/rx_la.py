@@ -21,6 +21,13 @@
 # f_H at ss 85 C 349 -> 364 MHz). Tried and rejected: the tails grouped west with Mr and the pairs side by side
 # (M1 Mf M2 M3): o2 47.6 -> 22 fF, tail mismatch 0.82 -> 0.34 %, but f_H tt 475 -> 393 MHz: the offset loop's
 # lfp / lfn then ran beside both o1 and o3, a capacitive path from stage 3 back to stage 1 around two gain stages.
+# Round 3 (matching, SERDESPHY-7): the tails left their stages for one common-centroid cluster about Mr between
+# stages 2 and 3 (each output tail as two mirror-symmetric halves): tail-mirror centroid offset 18.6 -> 2.3 um,
+# gradient mismatch 0.35 -> 0.03 %, well-edge spread 21.9 -> 1.9 um. A cluster at the west end left stages 2 and 3
+# 3.3 um apart (their loads collided); one ending within 12.4 um of the converter's nwell mixed the halves'
+# well-distance regimes (2.5 um spread). The offset filters as a cross-quad of 500 k halves (15.6 -> 0 um), over
+# the rows' east end (side by side whole they cost +28 um of width). o1..o3 on paired centred channel tracks
+# (ΔL 6.7 -> 3.7 um, ΔC 16.6 -> 9.5 %). Cost: 78 x 64 -> 82 x 66 um, f_H min over corners 334 -> 324 MHz.
 # Pins: iref, en (west of the rows), out (east), inp / inn (the MIM top plates), VDD / VSS (the rows' rails).
 # Run: tools/osic klayout -b -r layout/gen/rx_la.py   (from analog/)
 import os
@@ -38,17 +45,30 @@ RES = [  # inst, a, b, R, type: in placement order
     ('XR3n', 'o3n', 'VDD', 5.0e3, H), ('XR3p', 'o3p', 'VDD', 5.0e3, H),
     ('XRd0', 'vcm', 'VDD', 60e3, XH), ('XRd1', 'vdx', 'vcm', 60e3, XH), ('XRd2', 'vds', 'vdx', 60e3, XH),
     ('XRbn', 'vcm', 'g1n', 50e3, XH), ('XRbp', 'vcm', 'g1p', 50e3, XH),
-    ('XRfp', 'lfp', 'o3p', 1e6, XH), ('XRfn', 'lfn', 'o3n', 1e6, XH),
+    # offset filters: each 1 M as two 500 k halves in series (netgen merges them back) in a cross-quad
+    # (Rfpa Rfna over Rfnb Rfpb): both centroids at the quad's centre (stacked whole: 15.6 um apart)
+    ('XRfpa', 'lfp', 'rfpm', 0.5e6, XH), ('XRfna', 'lfn', 'rfnm', 0.5e6, XH),
+    ('XRfnb', 'rfnm', 'o3n', 0.5e6, XH), ('XRfpb', 'rfpm', 'o3p', 0.5e6, XH),
 ]
+RF = ('XRfpa', 'XRfna', 'XRfnb', 'XRfpb')
+RF_SEG = float(os.environ.get('RF_SEG', 9.0))     # their serpentine segment length (um)
 CAPS = ['XMcv', 'XMcfp', 'XMcfn']
 P_ORDER = ['XMc3', 'XMc4', 'xo1.XMp', 'xo2.XMp']
 # the offset loop's aux pair (Mfa / Mfb, tail Mta) right after stage 1, whose loads it shares: stage 1's outputs
 # (o1) then stay local instead of running past stages 2 and 3 to the far end (their coupling to o2 / o3 cost
 # bandwidth at ss and made the response peak at ff in the extracted layout); only the slow lf nets travel
-N_ORDER = ['XSdv', 'XSt1', 'XSt2', 'XSt3', 'XSta', 'XStc', 'XMr', 'XMt1', 'XM1b', 'XM1a', 'XMfa', 'XMfb', 'XMta',
-           'XMt2', 'XM2a', 'XM2b', 'XMt3', 'XM3a', 'XM3b', 'XMtc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
-TAILS = {'XMr', 'XMt1', 'XMt2', 'XMt3', 'XMta', 'XMtc'}
-DIFF_PAIRS = [('o1p', 'o1n')]
+# tail mirror: every output tail split in two halves (m/2 each) placed mirror-symmetric about the reference Mr, one
+# common-centroid cluster between stages 2 and 3 with the enable switches (each tail's tl net stays local; the switched t nets run to the
+# pairs as before): all member centroids on Mr's, equal well-edge distances (was: each tail beside its stage, 18.6 um
+# centroid offset, 0.35 % gradient mismatch)
+TAIL_SPLIT = {'XMt1': ('XMt1a', 'XMt1b'), 'XMt2': ('XMt2a', 'XMt2b'), 'XMt3': ('XMt3a', 'XMt3b'),
+              'XMta': ('XMtaa', 'XMtab'), 'XMtc': ('XMtca', 'XMtcb')}
+TAIL_CC = ['XMt1a', 'XMt2a', 'XMtca', 'XMt3a', 'XMtaa', 'XMr', 'XMtab', 'XMt3b', 'XMtcb', 'XMt2b', 'XMt1b']
+# (St2, Sta, Sdv east of the cluster: the cluster then sits > 12.4 um (the PMOS nwell's height over the row) west of
+# the converter's nwell, so every half's well-edge distance is its horizontal one and the halves average to Mr's)
+N_ORDER = ['XM1b', 'XM1a', 'XMfa', 'XMfb', 'XM2a', 'XM2b', 'XSt1'] + TAIL_CC + \
+          ['XSt2', 'XSta', 'XSdv', 'XM3a', 'XM3b', 'XSt3', 'XStc', 'XMc1', 'XMc2', 'xo1.XMn', 'xo2.XMn']
+DIFF_PAIRS = [('o1p', 'o1n'), ('o2p', 'o2n'), ('o3p', 'o3n')]
 WEST, EAST = ['iref', 'en'], ['out']
 GAP = 2.5
 VGAP = 2.0
@@ -65,10 +85,9 @@ GROUPS = [
     dict(name='stage-2 loads R2n / R2p', type='pair', members={'R2n': ['XR2n'], 'R2p': ['XR2p']}),
     dict(name='stage-3 loads R3n / R3p', type='pair', members={'R3n': ['XR3n'], 'R3p': ['XR3p']}),
     dict(name='input bias Rbn / Rbp', type='pair', members={'Rbn': ['XRbn'], 'Rbp': ['XRbp']}),
-    dict(name='offset filters Rfn / Rfp', type='pair', members={'Rfn': ['XRfn'], 'Rfp': ['XRfp']}),
+    dict(name='offset filters Rfn / Rfp', type='pair', members={'Rfn': ['XRfna', 'XRfnb'], 'Rfp': ['XRfpa', 'XRfpb']}),
     dict(name='tail mirror Mr : Mt1..3, Mta, Mtc', type='ratio',
-         members={'Mr (ref)': ['XMr'], 'Mt1': ['XMt1'], 'Mt2': ['XMt2'], 'Mt3': ['XMt3'], 'Mta': ['XMta'],
-                  'Mtc': ['XMtc']}),
+         members={'Mr (ref)': ['XMr'], **{k[2:]: list(v) for k, v in TAIL_SPLIT.items()}}),
 ]
 XOFF = 1.35
 
@@ -76,11 +95,17 @@ XOFF = 1.35
 def make():
     write_ref('rx_la', 'rx_la', {})
     devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'rx_la.spice'), 'rx_la')
+    for n, halves in TAIL_SPLIT.items():          # parallel halves (LVS merges them back into the schematic's one)
+        dv = devs.pop(n)
+        assert dv['m'] % 2 == 0, n
+        for h in halves:
+            devs[h] = dict(dv, name=h, m=dv['m'] // 2)
     assert set(devs) == set(P_ORDER) | set(N_ORDER) | set(CAPS), sorted(set(devs) ^ (set(P_ORDER) | set(N_ORDER) | set(CAPS)))
     C = Compose('rx_la')
     ly = C.ly
     # passives first (their nets decide which row tracks need router landings)
-    res = [res_part(ly, f'rx_la_{n[1:]}', a, b, r, t, dev=n) for n, a, b, r, t in RES]
+    res = [res_part(ly, f'rx_la_{n[1:]}', a, b, r, t, dev=n, **({'seg': RF_SEG} if n in RF else {}))
+           for n, a, b, r, t in RES]
     # bottom plate on the pin (driven: the plate's parasitic to substrate loads the pin, not the amplifier input)
     mims = [mim_part(ly, 'rx_la_Cin', 'g1n', 'inn', 1e-12), mim_part(ly, 'rx_la_Cip', 'g1p', 'inp', 1e-12)]
     caps = [moscap_part(ly, f'rx_la_{n[2:]}', devs[n]['g'], devs[n]['W'], devs[n]['L'], devs[n]['m'])
@@ -112,7 +137,7 @@ def make():
         nets[n] = Net(io='L')
     for n in EAST:
         nets[n] = Net(io='R')
-    rows = rows_part(tmp, P, N, nets, tight=True, pairs=DIFF_PAIRS)
+    rows = rows_part(tmp, P, N, nets, tight=True, pairs=DIFF_PAIRS, center_pairs=True)
     # placement: rows at the bottom; the resistors in the rows' free PMOS-row area (tight rows: only the converter's
     # PMOS at the east end), each stage's loads over its pair; one top row of MOS caps with the input MIMs over the
     # offset-filter MOS caps (MIM is met3 / met4, the MOS caps poly / met1 / met2) and the 1 M filters east of them
@@ -138,7 +163,7 @@ def make():
     rest = []
     for (n, *_), part in zip(RES, res):
         w = part.cell.dbbox().width()
-        if n in ('XRfp', 'XRfn'):
+        if n in RF:
             rest.append((n, part))
             continue
         if n in want:
@@ -151,7 +176,7 @@ def make():
         assert x + w < fx1 + rdx, (n, x)
         bb = C.place(n, part, x, yr)
         top = max(top, bb.top)
-    # top row over rows: XMcfp (+ Cin) and XMcfn (+ Cip); east column: XRfp, XRfn, XMcv stacked beside rows/caps
+    # top row over rows: XMcfp (+ Cin) and XMcfn (+ Cip); XMcv east of the rows; the filters' quad east of XMcfn
     y = top + VGAP
     capd = dict(zip(CAPS, caps))
     x = 2.0
@@ -160,12 +185,15 @@ def make():
     C.place('Cin', mims[0], bfp.left + (bfp.width() - mims[0].cell.dbbox().width()) / 2, y)
     C.place('Cip', mims[1], bfn.left + (bfn.width() - mims[1].cell.dbbox().width()) / 2, y)
     xe = max(r0.right, bfn.right) + GAP
-    # XMcv at bottom-east, XRfp / XRfn stacked at top-east beside XMcfp / XMcfn so lfp / lfn stay off rows (cd / out)
+    # XMcv at bottom-east, the filters' quad at top-east beside XMcfp / XMcfn so lfp / lfn stay off rows (cd / out)
     C.place('XMcv', capd['XMcv'], xe, 2.0)
-    ye = y - 8.0
-    for n, part in rest:
-        bb = C.place(n, part, xe, ye)
-        ye = bb.top + GAP
+    # the filters' cross-quad over the rows' east end (the converter's PMOS ring), beside XMcfn
+    rd = dict(rest)
+    xq, yq = bfn.right + GAP, r0.top + VGAP
+    ba = C.place('XRfnb', rd['XRfnb'], xq, yq)
+    C.place('XRfpb', rd['XRfpb'], ba.right + LOAD_GAP, yq)
+    bt = C.place('XRfpa', rd['XRfpa'], xq, ba.top + GAP)
+    C.place('XRfna', rd['XRfna'], bt.right + LOAD_GAP, ba.top + GAP)
     prio = ['o1p', 'o1n', 'o2p', 'o2n', 'o3p', 'o3n', 'g1p', 'g1n', 'lfp', 'lfn']
     rest_nets = sorted((set(nets) | outside | {'VSS'}) - set(prio), key=lambda n: (n in ('VDD', 'VSS'), n))
     allnets = [n for n in prio if n in (set(nets) | outside)] + rest_nets

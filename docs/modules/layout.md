@@ -10,25 +10,35 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 
 | Block | Revision | worst critical-net C | worst clock-to-high-Z coupling | worst differential ΔC | worst differential ΔL | worst gradient-induced mismatch | worst centroid offset | worst IR drop VDD | worst IR drop VSS | worst J / J_max | worst latch-up distance |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| [pll_cp](layout/pll_cp.md) | `8a44dfa+wt` | 82.9 | 1.61 | 34.1 | 13.7 | 0.252 | 25.18 | 1.49 | 5.07 | 0.04 | 6.8 |
+| [pll_cp](layout/pll_cp.md) | `?` | 81.2 | 1.29 | 8.67 | 1.6 | 0.070 | 6.61 | 1.51 | 5.08 | 0.04 | 6.8 |
 | [pll_vco](layout/pll_vco.md) | `?` | 39.6 | 0.00297 | – | – | 0.057 | 4.83 | 6.83 | 2.31 | 0.03 | 4.8 |
-| [rx_la](layout/rx_la.md) | `8a44dfa+wt` | 39.8 | 0.214 | 16.6 | 6.7 | 0.349 | 18.58 | 3.22 | 8.16 | 0.10 | 10.5 |
+| [rx_la](layout/rx_la.md) | `?` | 43.9 | 0.238 | 9.46 | 3.7 | 0.038 | 3.77 | 3.25 | 6.30 | 0.08 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `c7b9bd0+wt` | 91.2 | 0.77 | 8.14 | 0.7 | 0.013 | 0.90 | 5.68 | 19.66 | 0.72 | 9.2 |
 | [serdes_bias](layout/serdes_bias.md) | `c7b9bd0+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
 | [bias_gen](layout/bias_gen.md) | `c7b9bd0+wt` | 127 | – | – | – | 0.021 | 2.14 | 0.57 | 0.65 | 0.05 | 8.0 |
 | [pll_pfd](layout/pll_pfd.md) | `49de825+wt` | 4.51 | – | 3.91 | 0.1 | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
-| [pll](layout/pll.md) | `30c2b0b` | 138 | 1.63 | 14 | 13.3 | 0.561 | 28.73 | – | – | – | 6.8 |
+| [pll](layout/pll.md) | `?` | 137 | 1.29 | 7.99 | 1.8 | 0.561 | 28.73 | – | – | – | 6.8 |
 | [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
-| [tile](layout/tile.md) | `bb56f1b+wt` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
+| [tile](layout/tile.md) | `?` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
 | Block | Metric | `eec5be2 (baseline)` | `?` |
 |:--|:--|--:|--:|
+| pll_cp | area | 5016 | 4946 |
+| pll_cp | weighted placement cost (HPWL) | 2195 | 1990 |
+| pll_cp | worst critical-net C | 73.62 | 81.18 |
+| pll_cp | worst clock-to-high-Z coupling | 1.816 | 1.294 |
+| pll_cp | worst gradient-induced mismatch | 0.2753 | 0.07 |
+| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
+| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
+| pll_cp | worst centroid offset | 27.53 | 6.611 |
+| pll_cp | worst differential ΔC | 196.6 | 8.671 |
+| pll_cp | worst extracted spec margin | 6.965 | 7.062 |
 | pll_vco | area | 6726 | 3713 |
 | pll_vco | weighted placement cost (HPWL) | 2776 | 2358 |
 | pll_vco | worst critical-net C | 51.9 | 39.56 |
@@ -39,6 +49,23 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | pll_vco | worst centroid offset | 28.73 | 4.829 |
 | pll_vco | C spread n0..n4 | 20.7 | 7.268 |
 | pll_vco | worst extracted spec margin | 4.253 | 6.627 |
+| rx_la | area | 1.129e+04 | 5350 |
+| rx_la | weighted placement cost (HPWL) | 4589 | 2851 |
+| rx_la | worst critical-net C | 41.58 | 43.92 |
+| rx_la | worst clock-to-high-Z coupling | 0.00901 | 0.2385 |
+| rx_la | worst gradient-induced mismatch | 0.8165 | 0.0377 |
+| rx_la | worst J / J_max | 0.101 | 0.08491 |
+| rx_la | worst J / J_max | 0.101 | 0.08491 |
+| rx_la | worst centroid offset | 42.27 | 3.77 |
+| rx_la | worst differential ΔC | 24 | 9.464 |
+| rx_la | worst extracted spec margin | 8.811 | 8.128 |
+| pll | area | 2.489e+04 | 1.775e+04 |
+| pll | weighted placement cost (HPWL) | 3011 | 2769 |
+| pll | worst critical-net C | 142.8 | 136.6 |
+| pll | worst clock-to-high-Z coupling | 3.784 | 1.295 |
+| pll | worst differential ΔC | 92.73 | 7.987 |
+| tile | weighted placement cost (HPWL) | 1.234e+04 | 7066 |
+| tile | min victim–aggressor distance | 3.6 | 8 |
 
 ## What was tried
 
