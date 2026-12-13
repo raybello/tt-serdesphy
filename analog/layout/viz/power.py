@@ -12,6 +12,7 @@ an entry (digital macros, the loop filter) draw no DC current and are skipped.
 """
 import os
 import re
+import time
 import subprocess
 
 import numpy as np
@@ -68,9 +69,7 @@ def op(block, pex, ports):
     d = os.path.join(os.path.dirname(pex), 'op')
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'deck.spice'), 'w').write(deck)
-    for f in ('op.txt', 'ib.txt'):
-        if os.path.exists(os.path.join(d, f)):
-            os.remove(os.path.join(d, f))
+    t0 = time.time()                # (no deleting: a stale op.txt / ib.txt from an older run is ignored by its mtime)
     # one deck: let ngspice evaluate the devices on 8 threads (OpenMP); the repo's .spiceinit otherwise
     init = open(os.path.join(C.ROOT, '.spiceinit')).read()
     open(os.path.join(d, '.spiceinit'), 'w').write(re.sub(r'set num_threads=\d+', 'set num_threads=8', init))
@@ -78,7 +77,7 @@ def op(block, pex, ports):
     v, ib = {}, {}
     for f, out in (('op.txt', v), ('ib.txt', ib)):
         p = os.path.join(d, f)
-        if not os.path.exists(p):
+        if not os.path.exists(p) or os.path.getmtime(p) < t0 - 1:
             continue
         for ln in open(p):
             m = re.match(r'\s*(\S+)\s*=\s*([-+0-9.eE]+)', ln)
