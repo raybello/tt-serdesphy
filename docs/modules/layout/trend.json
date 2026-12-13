@@ -19,7 +19,8 @@
   "30c2b0b",
   "49de825+wt",
   "c7b9bd0+wt",
-  "bb56f1b+wt"
+  "bb56f1b+wt",
+  "?"
  ],
  "labels": [
   "eec5be2 (baseline)",
@@ -41,7 +42,8 @@
   "30c2b0b",
   "49de825+wt",
   "c7b9bd0+wt",
-  "bb56f1b+wt"
+  "bb56f1b+wt",
+  "?"
  ],
  "data": {
   "eec5be2": {
@@ -1517,6 +1519,43 @@
     "m4 window density max": 75.47999999999999,
     "worst latch-up distance": 10.965856099730654,
     "min victim\u2013aggressor distance": 8.0
+   }
+  },
+  "?": {
+   "pll_vco": {
+    "area": 3724.05,
+    "device-area utilisation": 9.100925068138183,
+    "wirelength met1\u2013met4 (half perimeter)": 4881.295,
+    "via1\u2013via3 cuts": 6122,
+    "weighted placement cost (HPWL)": 2425.0950000000003,
+    "critical-net HPWL sum": 1512.0600000000002,
+    "worst critical-net C": 45.31291,
+    "critical-net C, weighted sum": 969.8049000000001,
+    "worst clock-to-high-Z coupling": 0.0029700000000000004,
+    "C spread n0..n4": 8.25505183899114,
+    "C spread ph0..ph4": 7.477678399884409,
+    "clock-to-victim proximity area": 0.0,
+    "worst clock-net Elmore delay": 0.1578856487048355,
+    "worst gradient-induced mismatch": 0.05737813172280884,
+    "worst centroid offset": 4.828697389632406,
+    "groups with end dummies": 0,
+    "worst well-edge distance difference": 0.5609999999999999,
+    "groups with matched orientation": 2,
+    "worst IR drop VDD": 6.780000000000008,
+    "worst IR drop VSS": 2.276448,
+    "worst J / J_max": 0.03484320557591483,
+    "supply current at the analysis point": 0.404646,
+    "m1 window density max": 54.21125,
+    "m2 window density max": 41.565000000000005,
+    "m3 window density max": 55.87250000000002,
+    "m4 window density max": 13.651875000000002,
+    "worst latch-up distance": 4.75,
+    "worst antenna ratio / limit": 0.7501333333333333,
+    "min victim-net to clock-net distance": 4.670385423067351,
+    "extracted specs met": 100.0,
+    "worst extracted spec margin": 6.5321601307365045,
+    "headline degradation": 16.42830458249802,
+    "supply current at lock (incl. iref) (extracted)": 280.4035196077905
    }
   }
  }

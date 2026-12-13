@@ -162,12 +162,17 @@ def plan(d, nets, strip_w):
     return dict(sw=sw, groups=groups, gst=gst)
 
 
-def assign_tracks(P, N, nets, plans, order=None, pairs=None, center_pairs=False):
+def assign_tracks(P, N, nets, plans, order=None, pairs=None, center_pairs=False, nest_pairs=False, last=(),
+                  center_frac=0.5):
     """Constrained left-edge channel routing over the planned stubs. order (optional):
     the tracks top to bottom as lists of net names, checked against the stub constraints
     instead of assigned; a name with no stubs reserves an empty track (e.g. a shield the
     generator draws itself). pairs (optional): [(net_a, net_b), ...] differential pairs
-    placed on adjacent dedicated tracks with equalized horizontal spans."""
+    placed on adjacent dedicated tracks with equalized horizontal spans. nest_pairs: the pairs ready together
+    are emitted nested (a1 a2 .. b2 b1, the first pair innermost), so every pair straddles the same line and the
+    two members' stubs (one to each row) are equally long. last: N-row-only nets held back for the bottom
+    tracks (next to their row) instead of the first free track. center_frac: the share of the other nets placed
+    (top down) before the centred pairs are released (0.5: the middle by net count, not by track)."""
     stubs = []                                       # (net, x0, x1, 'P'/'N')
     for row, side in ((P, 'P'), (N, 'N')):
         for d in row:
@@ -209,7 +214,7 @@ def assign_tracks(P, N, nets, plans, order=None, pairs=None, center_pairs=False)
         # check if any differential pair is ready to be placed on two adjacent dedicated tracks;
         # when center_pairs=True, defer pairs until half of non-paired nets are placed (or none are ready)
         non_pair_placed = len(placed - set(pair_of))
-        can_emit_pair = (not center_pairs) or (non_pair_placed >= non_pair_total // 2)
+        can_emit_pair = (not center_pairs) or (non_pair_placed >= int(non_pair_total * center_frac))
         ready_pair = None
         if can_emit_pair:
             for a, b in (pairs or ()):
@@ -217,17 +222,26 @@ def assign_tracks(P, N, nets, plans, order=None, pairs=None, center_pairs=False)
                     ready_pair = (a, b)
                     break
         if ready_pair is not None:
-            a, b = ready_pair
-            pw = max(nets[a].track, nets[b].track)
-            tracks.append(dict(nets=[a], w=pw, paired=b))
-            tracks.append(dict(nets=[b], w=pw, paired=a))
-            placed |= {a, b}
-            todo -= {a, b}
+            group = [ready_pair]
+            if nest_pairs:
+                group = [(a, b) for a, b in (pairs or ()) if a in todo and b in todo and a in pair_of
+                         and above[a] <= placed and above[b] <= placed]
+            tops = [(a, b) for a, b in reversed(group)]          # outermost first on top
+            for a, b in tops:
+                pw = max(nets[a].track, nets[b].track)
+                tracks.append(dict(nets=[a], w=pw, paired=b))
+            for a, b in reversed(tops):
+                pw = max(nets[a].track, nets[b].track)
+                tracks.append(dict(nets=[b], w=pw, paired=a))
+            for a, b in group:
+                placed |= {a, b}
+                todo -= {a, b}
             continue
         t = dict(nets=[], w=0)
         end = -1e9
+        held = set(last) if todo - set(last) else set()
         for net in sorted(todo, key=lambda n: (span[n][0], n)):   # ties: by name (deterministic)
-            if net in pair_of:
+            if net in pair_of or net in held:
                 continue
             if above[net] <= placed and span[net][0] > end + 1.0:
                 t['nets'].append(net)
@@ -262,7 +276,7 @@ def assign_tracks(P, N, nets, plans, order=None, pairs=None, center_pairs=False)
 
 
 def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, order=None, tight=False, pairs=None,
-          center_pairs=False):
+          center_pairs=False, nest_pairs=False, last=(), center_frac=0.5, extend=None):
     """Place, ring, rail and route rows P (top) and N (bottom) into Block b.
     order: a fixed track order (see assign_tracks).
     tight: each row's ring / well spans only its own devices and the P (VDD) rail only the P rings, instead of both
@@ -298,7 +312,8 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
 
     # --- channel: plan stubs, assign tracks; then the rows either side
     plans = {id(d): plan(d, nets, strip_w) for d in P + N}
-    tracks = assign_tracks(P, N, nets, plans, order, pairs=pairs, center_pairs=center_pairs)
+    tracks = assign_tracks(P, N, nets, plans, order, pairs=pairs, center_pairs=center_pairs, nest_pairs=nest_pairs,
+                           last=last, center_frac=center_frac)
     ch_h = sum(t['w'] for t in tracks) + M3S * (len(tracks) + 1)
     padP = min(p.bottom for d in P for p in d.f.pads)
     padN = max(max(p.top for p in d.f.pads) - d.f.w for d in N)
@@ -485,6 +500,9 @@ def build(b, P, N, nets, rail_h=3.0, out_w=3.0, align_last=False, strip_w=0.45, 
         else:
             xa = 0 if io == 'L' else min(xs[net]) - 0.1
             xb = xmax if io == 'R' else max(xs[net]) + 0.1
+        if extend and net in extend:                 # length matching: the track runs on past its last stub
+            assert t['nets'] == [net], f'extend: {net} needs a track of its own'
+            xb = snap(min(xb + extend[net], rx0 - M3S))
         b.rect('m3', box(xa, t['y0'], xb, t['y1']))
         if io in ('L', 'R') and not nets[net].pin:
             b.label('m3', box(xa, t['y0'], xb, t['y1']), net)

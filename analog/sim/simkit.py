@@ -23,7 +23,6 @@ import datetime
 import json
 import os
 import re
-import shutil
 import subprocess
 
 import numpy as np
@@ -374,9 +373,9 @@ class Report:
         self.module, self.title, self.summary = module, title, summary
         self.metrics, self.figures, self.blocks = [], [], []
         self.figdir = os.path.join(DOCS, module)
-        if os.path.isdir(self.figdir):
-            shutil.rmtree(self.figdir)
-        os.makedirs(self.figdir)
+        # never delete a module's results: its figures / json are referenced from other documents (info.md, the
+        # datasheet). Each run overwrites what it writes; anything it does not write stays as it was
+        os.makedirs(self.figdir, exist_ok=True)
         self.headline = None
 
     def metric(self, name, value, unit='', lo=None, hi=None, cond='', fmt='{:.3g}', note=''):

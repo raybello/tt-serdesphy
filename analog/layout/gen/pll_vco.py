@@ -22,6 +22,16 @@
 # 4 PMOS sit at the west end, freeing x = 12..78 over the channel), Rdeg placed in that freed space right over
 # the bias channel (keeping sdeg short and completely off the 5 ring stages), and the 5 folded stages east of
 # bias, all bottom-aligned.
+# Round 3 (matching, SERDESPHY-9): the stage current sources (heads Mh, feet Mf) left the stages for one 'bank'
+# part between bias and stages, each as two halves mirrored about the bank's middle (common centroid: offset
+# 28.7 -> 0 um); the virtual rails h / f are routed to the stages (quiet nets, length-matched). The trim DAC on one
+# centroid line about Mr at the bias part's west end, under its PMOS (one well-distance regime: 3.8 -> 0 um). The
+# stages on fixed device columns (one outline whatever row the park device is in: ph C 4.6 .. 7.4 -> 5.0 .. 5.4 fF
+# with the taps ending at their buffer and width trims on the lightest), ring nodes steered onto met4 over the
+# other stages (n C spread 18 -> 8 %). The ring inverters Mip / Min carry no matching group (decision 2026-12-12:
+# switches in a current-starved ring; phase spacing is checked by the extracted regression). The bank's rail C
+# (h 18-29 fF, f 13-21 fF) stiffens the stages: f(trim 8, 0.9 V) 231 -> 263 MHz, so Rdeg 43 -> 50 k (244.5 MHz) and
+# the schematic carries the rails' C as Ch / Cf (like Cw). Area 109 x 31 -> 122 x 30.5 um (parts at the nwell gap).
 # Pins: iref, vctrl, en, trim0..3 west (bias part); ph0..ph4 (the stage parts); VDD / VSS.
 # Run: tools/osic klayout -b -r layout/gen/pll_vco.py   (from analog/)
 import os
@@ -61,6 +71,8 @@ QUIET = ['en', 'enb', 'iref', 'isum', 'vbn', 'vctrl', 'sdeg']    # bias / static
 # by part of the difference, as far as the C spread needs (each fF of ring C is supply current at lock)
 SHORT = ['n0', 'n3']
 RING_PAD = 12.0
+WIDE_TRACK = {'n3': 1.6,    # n3 (the lightest: stages 2 -> 3 sit side by side) on wider tracks in both its stages
+              'ph2': 2.2, 'ph1': 0.9, 'ph3': 0.9}   # and the taps with the fewest rails overhead (st2 at the east end)
 RAILS = [f'{k}{j}' for k in 'hf' for j in range(NST)]       # the stage virtual rails: routed with the quiet nets,
 # the ring nodes keep away from them too, and they keep off the ph taps (else they set the ring / ph C spread)
 RING_AVOID = 2.0
@@ -128,7 +140,8 @@ def part(ly, name, devs, pn, nn, west=(), east=(), compact=False, nfmax=8.0, tig
             # a stage's nets that leave it (ring nodes, bias, enables) get 0.8 um tracks: router landings
             out = (r[0] in 'hf' and r[1:].isdigit() and not bank) or \
                 (not tight and not bank and (r.startswith('n') and r[1:].isdigit() or r in ('isum', 'vbn', 'en', 'enb')))
-            nets.setdefault(r, Net(track=0.8) if out else Net())
+            nets.setdefault(r, Net(track=WIDE_TRACK.get(r, 0.8)) if out else
+                            Net(track=WIDE_TRACK[r]) if r in WIDE_TRACK else Net())
     for n in west:
         nets[n] = Net(io='L')
     for n in east:
@@ -137,7 +150,7 @@ def part(ly, name, devs, pn, nn, west=(), east=(), compact=False, nfmax=8.0, tig
 
 
 def make():
-    write_ref('pll_vco', 'pll_vco', {}, drop=r'^Cw')            # (wiring-estimate caps)
+    write_ref('pll_vco', 'pll_vco', {}, drop=r'^C[whf]')        # (wiring-estimate caps)
     devs = mosfets(os.path.join(REPO, 'layout', 'ref', 'pll_vco.spice'), 'pll_vco')
     for n, halves in SPLIT.items():                 # parallel halves (LVS merges them back)
         dv = devs.pop(n)
