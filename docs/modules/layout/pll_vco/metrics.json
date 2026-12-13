@@ -1,8 +1,8 @@
 {
  "block": "pll_vco",
  "rev": "?",
- "run": "2026-12-13 03:16",
- "elapsed_s": 41.8,
+ "run": "2026-12-13 06:33",
+ "elapsed_s": 30.5,
  "metrics": [
   {
    "name": "bounding box",
@@ -373,12 +373,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "17 of 17; docs/modules/pex/pll_vco.md, run 2026-12-13 02:24",
+   "note": "17 of 17; docs/modules/pex/pll_vco.md, run 2026-12-13 06:24",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 6.5321601307365045,
+   "value": 6.626501541826637,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -390,7 +390,7 @@
   },
   {
    "name": "headline degradation",
-   "value": 16.42830458249802,
+   "value": 16.310788113084495,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -402,7 +402,7 @@
   },
   {
    "name": "supply current at lock (incl. iref) (extracted)",
-   "value": 280.4035196077905,
+   "value": 280.1204953745201,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 300,

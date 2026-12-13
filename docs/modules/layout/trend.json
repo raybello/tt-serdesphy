@@ -1553,9 +1553,9 @@
     "worst antenna ratio / limit": 0.30899894625922025,
     "min victim-net to clock-net distance": 4.8541219597369,
     "extracted specs met": 100.0,
-    "worst extracted spec margin": 6.5321601307365045,
-    "headline degradation": 16.42830458249802,
-    "supply current at lock (incl. iref) (extracted)": 280.4035196077905
+    "worst extracted spec margin": 6.626501541826637,
+    "headline degradation": 16.310788113084495,
+    "supply current at lock (incl. iref) (extracted)": 280.1204953745201
    }
   }
  }

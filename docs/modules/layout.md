@@ -38,7 +38,7 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | pll_vco | worst J / J_max | 0.05503 | 0.03456 |
 | pll_vco | worst centroid offset | 28.73 | 4.829 |
 | pll_vco | C spread n0..n4 | 20.7 | 7.268 |
-| pll_vco | worst extracted spec margin | 4.253 | 6.532 |
+| pll_vco | worst extracted spec margin | 4.253 | 6.627 |
 
 ## What was tried
 

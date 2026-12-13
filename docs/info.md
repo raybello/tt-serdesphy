@@ -657,27 +657,27 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO taps at the lock point (240.1 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pll_vco/vco_phases.png) |
 | **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.74 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pll_vco/vco_supply.png) |
 
-**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-13 02:24; blocks simulated from their R + C extraction: `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_vco.md](modules/pex/pll_vco.md).
+**Extracted layout (PEX): PASS**: 17 specifications met, 0 failed (simulated 2026-12-13 06:24; blocks simulated from their R + C extraction: `pll_vco`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/pll_vco.md](modules/pex/pll_vco.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| f at trim 8, vctrl 0.9 V | 263 MHz | 244 MHz | -7.2 % | 215 … 265 | pass |
-| lock vctrl at trim 8 | 0.74 V | 0.86 V | +16.1 % | 0.60 … 1.20 | pass |
+| f at trim 8, vctrl 0.9 V | 263 MHz | 249 MHz | -5.5 % | 215 … 265 | pass |
+| lock vctrl at trim 8 | 0.74 V | 0.83 V | +12.3 % | 0.60 … 1.20 | pass |
 | tuning range low (trim 0, min vctrl) | 128 MHz | 120 MHz | -6.3 % | ≤ 200 | pass |
-| tuning range high (trim 15, max vctrl) | 359 MHz | 337 MHz | -6.2 % | ≥ 300 | pass |
-| coarse step (min … max) | 8.5 … 10.7 MHz | 7.6 … 12.5 MHz |  |  |  |
+| tuning range high (trim 15, max vctrl) | 359 MHz | 343 MHz | -4.7 % | ≥ 300 | pass |
+| coarse step (min … max) | 8.5 … 10.7 MHz | 8.0 … 12.7 MHz |  |  |  |
 | coarse steps monotonic | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| fine range / largest coarse step | 8.41 × | 5.51 × | -34.5 % | ≥ 1.3 | pass |
-| Kvco at lock point | 132 MHz/V | 109 MHz/V | -17.3 % | 50 … 300 | pass |
-| worst-case lock margin over PVT | 0.25 V | 0.15 V | -42.6 % | ≥ 0.10 | pass |
+| fine range / largest coarse step | 8.41 × | 5.88 × | -30.0 % | ≥ 1.3 | pass |
+| Kvco at lock point | 132 MHz/V | 119 MHz/V | -9.5 % | 50 … 300 | pass |
+| worst-case lock margin over PVT | 0.25 V | 0.21 V | -15.6 % | ≥ 0.10 | pass |
 | corners lockable at 240 MHz | 47 of 7 | 7 of 7 | -85.1 % | ≥ 7 | pass |
-| phase position error (max \|·\|) | 0.035 UI | 0.019 UI | -46.5 % | ≤ 0.050 | pass |
-| phase spacing error (max \|·\|) | 146 ps | 68 ps | -53.6 % |  |  |
+| phase position error (max \|·\|) | 0.035 UI | 0.018 UI | -49.0 % | ≤ 0.050 | pass |
+| phase spacing error (max \|·\|) | 146 ps | 66 ps | -54.7 % |  |  |
 | ten phases in order | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | tap duty cycle (min) | 53.5 % | 50.7 % | -5.1 % | 45.0 … 55.0 | pass |
-| tap duty cycle (max) | 53.5 % | 51.8 % | -3.1 % | 45.0 … 55.0 | pass |
-| supply current at lock (incl. iref) | 241 µA | 280 µA | +16.4 % | ≤ 300 | pass |
-| normalised supply sensitivity | -0.10  | -0.30  | -205.9 % | -1.50 … 1.50 | pass |
+| tap duty cycle (max) | 53.5 % | 51.8 % | -3.2 % | 45.0 … 55.0 | pass |
+| supply current at lock (incl. iref) | 241 µA | 280 µA | +16.3 % | ≤ 300 | pass |
+| normalised supply sensitivity | -0.10  | -0.32  | -231.1 % | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
 | supply current, en = 0 (excl. iref) | 0.03 µA | 0.02 µA | -40.3 % | ≤ 1.00 | pass |
 
@@ -687,8 +687,8 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO gain vs. vctrl (tt, 27 °C, 1.80 V).** Kvco = df/dvctrl. The PLL loop filter is sized for the value at the lock point; the spread across codes and vctrl sets the loop-bandwidth variation. | ![vco_kvco](modules/pex/pll_vco/vco_kvco.png) |
 | **VCO coverage at every PVT corner (bar: trim 0 @ min vctrl … trim 15 @ max vctrl).** Tuning span at all 45 process/temperature/supply corners plus ±30 % bias current (the bias generator's spread). Green: some trim code puts the 240 MHz lock point inside the charge-pump range with ≥ 0.1 V to spare. | ![vco_pvt_coverage](modules/pex/pll_vco/vco_pvt_coverage.png) |
 | **Best VCO_TRIM code for 240 MHz per corner (auto-trim result).** The trim code (from 0/3/6/9/12/15) that centres the 240 MHz lock point in the vctrl window. The digital auto-trim must reach this spread; firmware can also set it over I²C. | ![vco_trim_map](modules/pex/pll_vco/vco_trim_map.png) |
-| **VCO taps at the lock point (241.4 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
-| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.86 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
+| **VCO taps at the lock point (240.7 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
+| **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.83 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
 
 **Layout quality (pll_vco, `?`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.83 mV; worst IR drop VSS 2.31 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
 
