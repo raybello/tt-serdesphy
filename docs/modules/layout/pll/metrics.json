@@ -1,8 +1,8 @@
 {
  "block": "pll",
- "rev": "?",
- "run": "2026-12-14 05:29",
- "elapsed_s": 19.5,
+ "rev": "f364116",
+ "run": "2026-12-14 19:15",
+ "elapsed_s": 19.4,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,7 +42,7 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 12383.535,
+   "value": 12383.475,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 135.83460000000002,
+   "value": 135.83461000000003,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 978.0845800000002,
+   "value": 978.0846300000002,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -126,7 +126,7 @@
   },
   {
    "name": "worst differential \u0394C",
-   "value": 7.986880803785509,
+   "value": 7.986880803785493,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
@@ -246,7 +246,7 @@
   },
   {
    "name": "m1 window density max",
-   "value": 44.85125,
+   "value": 44.85125000000001,
    "unit": "%",
    "lo": null,
    "hi": 60,
@@ -337,12 +337,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "15 of 15; docs/modules/pex/pll_loop.md, run 2026-12-14 05:27",
+   "note": "15 of 15; docs/modules/pex/pll_loop.md, run 2026-12-14 19:13",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 27.005072177349554,
+   "value": 27.005478420943874,
    "unit": "%",
    "lo": 10,
    "hi": null,

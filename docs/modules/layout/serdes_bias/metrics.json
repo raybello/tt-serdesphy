@@ -1,8 +1,8 @@
 {
  "block": "serdes_bias",
- "rev": "c7b9bd0+wt",
- "run": "2026-12-12 10:32",
- "elapsed_s": 25.5,
+ "rev": "f364116",
+ "run": "2026-12-14 19:15",
+ "elapsed_s": 55.8,
  "metrics": [
   {
    "name": "bounding box",
@@ -198,7 +198,7 @@
   },
   {
    "name": "worst IR drop VSS",
-   "value": 1.0588170000000001,
+   "value": 1.05882,
    "unit": "mV",
    "lo": null,
    "hi": 10.0,
@@ -222,7 +222,7 @@
   },
   {
    "name": "supply current at the analysis point",
-   "value": 0.215588,
+   "value": 0.21559199999999998,
    "unit": "mA",
    "lo": null,
    "hi": null,
@@ -313,12 +313,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-12 10:31",
+   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-14 07:07",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 7.26214285714287,
+   "value": 7.261857142857143,
    "unit": "%",
    "lo": 10,
    "hi": null,

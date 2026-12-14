@@ -1,8 +1,8 @@
 {
  "block": "tile",
- "rev": "?",
- "run": "2026-12-13 18:16",
- "elapsed_s": 7.0,
+ "rev": "f364116",
+ "run": "2026-12-14 19:15",
+ "elapsed_s": 5.0,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,7 +42,7 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 38093.08,
+   "value": 38092.94,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -66,14 +66,14 @@
   },
   {
    "name": "worst differential \u0394L",
-   "value": 1.6000000000000014,
+   "value": 1.1999999999999993,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 2.0,
    "ok": true,
    "fmt": "{:.1f}",
    "area": "Matching",
-   "note": "tx_d / tx_db: 20.0 vs 18.4 \u00b5m (+8.0%)",
+   "note": "tx_d / tx_db: 12.2 vs 11.0 \u00b5m (+9.8%)",
    "level": "pass"
   },
   {

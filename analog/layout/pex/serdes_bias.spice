@@ -4,7 +4,7 @@ X0 ib60 bias_gen_0.pr VDD.t128 VDD.t56 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3
 X1 bias_gen_0.pr bias_gen_0.pr VDD.t136 VDD.t64 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X2 VDD.t146 bias_gen_0.pr ib60 VDD.t80 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X3 bias_gen_0.rt2 bias_gen_0.tsw VSS.t51 sky130_fd_pr__res_xhigh_po_0p35 l=8.47
-X4 bias_gen_0.vref bias_gen_0.rd3 VSS.t37 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
+X4 bias_gen_0.rd4 vcm.t0 VSS.t0 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
 X5 VDD.t149 bias_gen_0.pr bias_gen_0.pr VDD.t92 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X6 ib60 bias_gen_0.pr VDD.t39 VDD.t38 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X7 bias_gen_0.pr bias_gen_0.pr VDD.t61 VDD.t60 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
@@ -18,7 +18,7 @@ X14 ib60 bias_gen_0.pr VDD.t126 VDD.t38 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.
 X15 iref_la.t0 pd VDD.t15 VDD.t14 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
 X16 bias_gen_0.pr bias_gen_0.pr VDD.t130 VDD.t60 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X17 bias_gen_0.rt2 bias_gen_0.rt1 VSS.t55 sky130_fd_pr__res_xhigh_po_0p35 l=8.47
-X18 bias_gen_0.vref bias_gen_0.rd1 VSS.t38 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
+X18 bias_gen_0.rd4 bias_gen_0.rd3 VSS.t36 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
 X19 VDD.t132 bias_gen_0.pr ib60 VDD.t88 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X20 VDD.t144 bias_gen_0.pr bias_gen_0.pr VDD.t82 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
 X21 bias_gen_0.xr bias_gen_0.x VSS.t56 sky130_fd_pr__res_high_po_0p69 l=10.67
@@ -27,162 +27,162 @@ X23 VDD.t118 bias_gen_0.pr bias_gen_0.pr VDD.t40 sky130_fd_pr__pfet_01v8_lvt ad=
 X24 pd pd VDD.t25 VDD.t24 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=1.2 ps=8.6 w=4 l=1
 X25 bias_gen_0.vref VSS.t26 sky130_fd_pr__cap_mim_m3_1 l=22.035 w=22.035
 X26 bias_gen_0.rt0 bias_gen_0.rt1 VSS.t44 sky130_fd_pr__res_xhigh_po_0p35 l=8.47
-X27 bias_gen_0.rd0 bias_gen_0.rd1 VSS.t50 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X28 nc_comp nc_comp VSS.t41 VSS.t40 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=1
-X29 ib60 ib60 VSS.t12 VSS.t11 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X30 VDD.t208 VDD.t205 VDD.t207 VDD.t206 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
-X31 VDD.t195 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X32 iref_vco.t0 pd VDD.t17 VDD.t16 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
-X33 bias_gen_0.rt0 bias_gen_0.pb VSS.t48 sky130_fd_pr__res_xhigh_po_0p35 l=8.47
-X34 bias_gen_0.rd0 bias_gen_0.dsw VSS.t47 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X35 bias_gen_0.pr bias_gen_0.pr VDD.t107 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X36 VSS.t22 ib60 ib60 VSS.t21 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X37 nc_comp bias_gen_0.pr VDD.t113 VDD.t112 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X38 bias_gen_0.ota bias_gen_0.d1 VSS.t33 VSS.t32 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.6 ps=4.6 w=2 l=2
-X39 iref_tx.t0 pd VDD.t21 VDD.t20 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
-X40 bias_gen_0.pr bias_gen_0.pr VDD.t156 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X41 VDD.t196 bias_gen_0.rd7 VSS.t49 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X42 nc_det bias_gen_0.pr VDD.t115 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X43 bias_gen_0.tail bias_gen_0.x bias_gen_0.ota VDD.t30 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
-X44 bias_gen_0.pr bias_gen_0.ota bias_gen_0.x VSS.t30 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
-X45 bias_gen_0.pr bias_gen_0.pr VDD.t186 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X46 VDD.t175 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X47 VDD.t172 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X48 ib60 bias_gen_0.pr VDD.t162 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X49 ib60 bias_gen_0.pr VDD.t190 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X50 VDD.t7 bias_gen_0.pb bias_gen_0.tail VDD.t6 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X51 bias_gen_0.ota VSS.t31 sky130_fd_pr__cap_mim_m3_1 l=22.035 w=22.035
-X52 VDD.t217 VDD.t216 VDD.t217 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0 ps=0 w=2 l=1
-X53 VDD.t43 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X54 ib60 bias_gen_0.pr VDD.t69 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X55 bias_gen_0.rd6 bias_gen_0.rd7 VSS.t52 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X56 VDD.t49 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X57 VDD.t55 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X58 bias_gen_0.pr bias_gen_0.pr VDD.t75 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X59 ib60 bias_gen_0.pr VDD.t85 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X60 iref_cp.t0 pd VDD.t19 VDD.t18 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
-X61 pd pd VDD.t29 VDD.t28 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0.6 ps=4.3 w=4 l=1
-X62 VDD.t169 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X63 bias_gen_0.pr bias_gen_0.pr VDD.t188 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X64 ib60 bias_gen_0.pr VDD.t184 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X65 VDD.t174 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X66 VDD.t119 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X67 VDD.t123 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X68 ib60 bias_gen_0.pr VDD.t138 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X69 ib60 bias_gen_0.pr VDD.t192 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X70 VDD.t177 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X71 bias_gen_0.pr bias_gen_0.pr VDD.t163 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X72 VDD.t127 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X73 bias_gen_0.pr bias_gen_0.pr VDD.t141 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X74 bias_gen_0.pr bias_gen_0.pr VDD.t158 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X75 ib60 bias_gen_0.pr VDD.t145 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X76 bias_gen_0.rd6 vcm.t1 VSS.t39 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X77 VDD.t37 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X78 VDD.t53 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X79 ib60 bias_gen_0.pr VDD.t33 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X80 bias_gen_0.pr bias_gen_0.pr VDD.t79 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X81 VDD.t101 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X82 bias_gen_0.x bias_gen_0.ota bias_gen_0.pr VSS.t29 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
-X83 VSS.t18 ib60 pd VSS.t17 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X84 VDD.t3 bias_gen_0.pb bias_gen_0.pb VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X85 VDD.t121 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X86 ib60 bias_gen_0.pr VDD.t139 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X87 VDD.t212 VDD.t209 VDD.t211 VDD.t210 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0 ps=0 w=2 l=1
-X88 VDD.t125 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X89 bias_gen_0.pr bias_gen_0.pr VDD.t143 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X90 bias_gen_0.rd4 vcm.t0 VSS.t0 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X91 bias_gen_0.tsw en.t0 VSS.t60 VSS.t59 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
-X92 VDD.t152 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X93 pd pd VDD.t13 VDD.t12 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0.6 ps=4.3 w=4 l=1
-X94 ib60 bias_gen_0.pr VDD.t160 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X95 VDD.t97 bias_gen_0.pr bias_gen_0.pr VDD.t96 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X96 VDD.t105 bias_gen_0.pr ib60 VDD.t104 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X97 VDD.t215 VDD.t213 VDD.t214 VDD.t210 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0 ps=0 w=2 l=1
-X98 bias_gen_0.rd4 bias_gen_0.rd3 VSS.t36 sky130_fd_pr__res_xhigh_po_0p35 l=9.04
-X99 VDD.t204 VDD.t201 VDD.t203 VDD.t202 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
-X100 VDD.t151 bias_gen_0.pr bias_gen_0.pr VDD.t96 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X101 bias_gen_0.pr bias_gen_0.ota bias_gen_0.x VSS.t28 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
-X102 VDD.t154 bias_gen_0.pr ib60 VDD.t104 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X103 VSS.t10 ib60 ib60 VSS.t9 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X104 pd pd VDD.t9 VDD.t8 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=1.2 ps=8.6 w=4 l=1
-X105 bias_gen_0.enb en.t2 VSS.t64 VSS.t63 sky130_fd_pr__nfet_01v8 ad=0.15 pd=1.6 as=0.15 ps=1.6 w=0.5 l=0.15
-X106 ib60 ib60 VSS.t20 VSS.t19 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
-X107 pd ib60 VSS.t2 VSS.t1 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
-X108 bias_gen_0.enb en.t4 VDD.t226 VDD.t225 sky130_fd_pr__pfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
-X109 ib60 ib60 VSS.t24 VSS.t23 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X110 VDD.t109 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X111 pd ib60 VSS.t14 VSS.t13 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
-X112 VDD.t157 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X113 nc_det nc_det VSS.t43 VSS.t42 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=1
-X114 VDD.t179 bias_gen_0.pr bias_gen_0.pr VDD.t76 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X115 bias_gen_0.pr bias_gen_0.pr VDD.t165 VDD.t50 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X116 VDD.t117 bias_gen_0.pr nc_det VDD.t116 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X117 VDD.t181 bias_gen_0.pr ib60 VDD.t80 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X118 ib60 bias_gen_0.pr VDD.t168 VDD.t56 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X119 VDD.t187 bias_gen_0.pr bias_gen_0.pr VDD.t92 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X120 bias_gen_0.pr bias_gen_0.pr VDD.t173 VDD.t64 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X121 VDD.t63 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X122 ib60 bias_gen_0.pr VDD.t45 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X123 VDD.t71 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X124 bias_gen_0.pr bias_gen_0.pr VDD.t91 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X125 ib60 bias_gen_0.pr VDD.t99 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X126 VDD.t182 bias_gen_0.pr bias_gen_0.pr VDD.t82 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X127 ib60 bias_gen_0.pr VDD.t134 VDD.t38 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X128 VDD.t135 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X129 VDD.t185 bias_gen_0.pr ib60 VDD.t88 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X130 bias_gen_0.pr bias_gen_0.pr VDD.t170 VDD.t60 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X131 bias_gen_0.pr bias_gen_0.pr VDD.t148 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X132 ib60 bias_gen_0.pr VDD.t120 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X133 VDD.t131 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X134 ib60 bias_gen_0.pr VDD.t133 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X135 bias_gen_0.xr VSS.t58 VSS.t57 sky130_fd_pr__res_high_po_0p69 l=10.67
-X136 VDD.t159 bias_gen_0.pr bias_gen_0.pr VDD.t40 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X137 VDD.t59 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X138 ib60 bias_gen_0.pr VDD.t87 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X139 VDD.t200 VDD.t197 VDD.t199 VDD.t198 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
-X140 VDD.t67 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X141 bias_gen_0.pr bias_gen_0.pr VDD.t95 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X142 bias_gen_0.d1 bias_gen_0.vref bias_gen_0.tail VDD.t31 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
-X143 bias_gen_0.pr bias_gen_0.pr VDD.t47 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X144 VDD.t73 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X145 ib60 bias_gen_0.pr VDD.t103 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X146 bias_gen_0.pr bias_gen_0.pr VDD.t35 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X147 VDD.t129 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X148 bias_gen_0.dsw en.t1 VSS.t62 VSS.t61 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
-X149 ib60 bias_gen_0.pr VDD.t147 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X150 bias_gen_0.pr bias_gen_0.pr VDD.t122 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X151 VDD.t137 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X152 bias_gen_0.pr bias_gen_0.pr VDD.t150 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X153 VDD.t140 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X154 ib60 bias_gen_0.pr VDD.t153 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X155 bias_gen_0.pr bias_gen_0.pr VDD.t111 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X156 ib60 ib60 VSS.t8 VSS.t7 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
-X157 bias_gen_0.ota bias_gen_0.enb VSS.t46 VSS.t45 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
-X158 ib60 bias_gen_0.pr VDD.t42 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X159 ib60 bias_gen_0.pr VDD.t110 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X160 bias_gen_0.pr bias_gen_0.pr VDD.t194 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X161 VDD.t27 pd pd VDD.t26 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=0.6 ps=4.3 w=4 l=1
-X162 bias_gen_0.pb bias_gen_0.pb VDD.t1 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
-X163 bias_gen_0.pr en.t3 VDD.t224 VDD.t223 sky130_fd_pr__pfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
-X164 VDD.t222 VDD.t221 VDD.t222 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0 ps=0 w=2 l=1
-X165 VSS.t4 ib60 pd VSS.t3 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X166 ib60 bias_gen_0.pr VDD.t171 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X167 VDD.t161 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X168 bias_gen_0.pr bias_gen_0.pr VDD.t178 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X169 VDD.t164 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X170 bias_gen_0.tail bias_gen_0.pb VDD.t5 VDD.t4 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
-X171 ib60 bias_gen_0.pr VDD.t183 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X172 VDD.t167 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X173 vcm.t2 VSS.t54 sky130_fd_pr__cap_mim_m3_1 l=22.035 w=22.035
-X174 bias_gen_0.d1 bias_gen_0.d1 VSS.t35 VSS.t34 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.6 ps=4.6 w=2 l=2
-X175 VDD.t11 pd pd VDD.t10 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=0.6 ps=4.3 w=4 l=1
-X176 VDD.t191 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X177 ib60 bias_gen_0.pr VDD.t176 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X178 VDD.t166 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X179 VDD.t155 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X180 bias_gen_0.pr bias_gen_0.pr VDD.t180 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X181 bias_gen_0.pr bias_gen_0.pr VDD.t51 VDD.t50 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
-X182 VDD.t77 bias_gen_0.pr bias_gen_0.pr VDD.t76 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X27 nc_comp nc_comp VSS.t41 VSS.t40 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=1
+X28 ib60 ib60 VSS.t12 VSS.t11 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X29 VDD.t208 VDD.t205 VDD.t207 VDD.t206 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
+X30 VDD.t195 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X31 iref_vco.t0 pd VDD.t17 VDD.t16 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
+X32 bias_gen_0.rt0 bias_gen_0.pb VSS.t48 sky130_fd_pr__res_xhigh_po_0p35 l=8.47
+X33 bias_gen_0.pr bias_gen_0.pr VDD.t107 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X34 VSS.t22 ib60 ib60 VSS.t21 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X35 nc_comp bias_gen_0.pr VDD.t113 VDD.t112 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X36 bias_gen_0.ota bias_gen_0.d1 VSS.t33 VSS.t32 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.6 ps=4.6 w=2 l=2
+X37 iref_tx.t0 pd VDD.t21 VDD.t20 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
+X38 bias_gen_0.pr bias_gen_0.pr VDD.t156 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X39 nc_det bias_gen_0.pr VDD.t115 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X40 bias_gen_0.tail bias_gen_0.x bias_gen_0.ota VDD.t30 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
+X41 bias_gen_0.pr bias_gen_0.ota bias_gen_0.x VSS.t30 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
+X42 bias_gen_0.pr bias_gen_0.pr VDD.t186 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X43 VDD.t175 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X44 VDD.t172 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X45 ib60 bias_gen_0.pr VDD.t162 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X46 ib60 bias_gen_0.pr VDD.t190 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X47 VDD.t7 bias_gen_0.pb bias_gen_0.tail VDD.t6 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X48 bias_gen_0.ota VSS.t31 sky130_fd_pr__cap_mim_m3_1 l=22.035 w=22.035
+X49 VDD.t217 VDD.t216 VDD.t217 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0 ps=0 w=2 l=1
+X50 VDD.t43 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X51 ib60 bias_gen_0.pr VDD.t69 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X52 VDD.t49 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X53 VDD.t55 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X54 bias_gen_0.pr bias_gen_0.pr VDD.t75 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X55 ib60 bias_gen_0.pr VDD.t85 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X56 iref_cp.t0 pd VDD.t19 VDD.t18 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
+X57 pd pd VDD.t29 VDD.t28 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0.6 ps=4.3 w=4 l=1
+X58 VDD.t169 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X59 bias_gen_0.pr bias_gen_0.pr VDD.t188 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X60 ib60 bias_gen_0.pr VDD.t184 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X61 VDD.t174 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X62 VDD.t119 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X63 VDD.t123 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X64 ib60 bias_gen_0.pr VDD.t138 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X65 ib60 bias_gen_0.pr VDD.t192 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X66 VDD.t177 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X67 bias_gen_0.pr bias_gen_0.pr VDD.t163 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X68 VDD.t127 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X69 bias_gen_0.pr bias_gen_0.pr VDD.t141 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X70 bias_gen_0.pr bias_gen_0.pr VDD.t158 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X71 ib60 bias_gen_0.pr VDD.t145 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X72 VDD.t37 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X73 VDD.t53 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X74 ib60 bias_gen_0.pr VDD.t33 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X75 bias_gen_0.pr bias_gen_0.pr VDD.t79 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X76 VDD.t101 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X77 bias_gen_0.x bias_gen_0.ota bias_gen_0.pr VSS.t29 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
+X78 VSS.t18 ib60 pd VSS.t17 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X79 VDD.t3 bias_gen_0.pb bias_gen_0.pb VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X80 VDD.t121 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X81 ib60 bias_gen_0.pr VDD.t139 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X82 VDD.t212 VDD.t209 VDD.t211 VDD.t210 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0 ps=0 w=2 l=1
+X83 VDD.t125 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X84 bias_gen_0.pr bias_gen_0.pr VDD.t143 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X85 bias_gen_0.tsw en.t0 VSS.t60 VSS.t59 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
+X86 VDD.t152 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X87 pd pd VDD.t13 VDD.t12 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0.6 ps=4.3 w=4 l=1
+X88 ib60 bias_gen_0.pr VDD.t160 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X89 VDD.t97 bias_gen_0.pr bias_gen_0.pr VDD.t96 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X90 VDD.t105 bias_gen_0.pr ib60 VDD.t104 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X91 VDD.t215 VDD.t213 VDD.t214 VDD.t210 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.6 as=0 ps=0 w=2 l=1
+X92 VDD.t204 VDD.t201 VDD.t203 VDD.t202 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
+X93 VDD.t151 bias_gen_0.pr bias_gen_0.pr VDD.t96 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X94 bias_gen_0.pr bias_gen_0.ota bias_gen_0.x VSS.t28 sky130_fd_pr__nfet_01v8_lvt ad=1.5 pd=10.6 as=1.5 ps=10.6 w=5 l=0.5
+X95 VDD.t154 bias_gen_0.pr ib60 VDD.t104 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X96 VSS.t10 ib60 ib60 VSS.t9 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X97 pd pd VDD.t9 VDD.t8 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=1.2 ps=8.6 w=4 l=1
+X98 bias_gen_0.enb en.t2 VSS.t64 VSS.t63 sky130_fd_pr__nfet_01v8 ad=0.15 pd=1.6 as=0.15 ps=1.6 w=0.5 l=0.15
+X99 ib60 ib60 VSS.t20 VSS.t19 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
+X100 pd ib60 VSS.t2 VSS.t1 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
+X101 bias_gen_0.enb en.t4 VDD.t226 VDD.t225 sky130_fd_pr__pfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
+X102 ib60 ib60 VSS.t24 VSS.t23 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X103 VDD.t109 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X104 pd ib60 VSS.t14 VSS.t13 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.3 ps=2.3 w=2 l=1
+X105 VDD.t157 bias_gen_0.pr bias_gen_0.pr VDD.t108 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X106 nc_det nc_det VSS.t43 VSS.t42 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=1
+X107 VDD.t179 bias_gen_0.pr bias_gen_0.pr VDD.t76 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X108 bias_gen_0.pr bias_gen_0.pr VDD.t165 VDD.t50 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X109 VDD.t117 bias_gen_0.pr nc_det VDD.t116 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X110 VDD.t181 bias_gen_0.pr ib60 VDD.t80 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X111 ib60 bias_gen_0.pr VDD.t168 VDD.t56 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X112 VDD.t187 bias_gen_0.pr bias_gen_0.pr VDD.t92 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X113 bias_gen_0.pr bias_gen_0.pr VDD.t173 VDD.t64 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X114 VDD.t63 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X115 ib60 bias_gen_0.pr VDD.t45 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X116 VDD.t71 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X117 bias_gen_0.pr bias_gen_0.pr VDD.t91 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X118 ib60 bias_gen_0.pr VDD.t99 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X119 VDD.t182 bias_gen_0.pr bias_gen_0.pr VDD.t82 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X120 ib60 bias_gen_0.pr VDD.t134 VDD.t38 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X121 VDD.t135 bias_gen_0.pr bias_gen_0.pr VDD.t62 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X122 VDD.t185 bias_gen_0.pr ib60 VDD.t88 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X123 bias_gen_0.pr bias_gen_0.pr VDD.t170 VDD.t60 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X124 bias_gen_0.pr bias_gen_0.pr VDD.t148 VDD.t90 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X125 ib60 bias_gen_0.pr VDD.t120 VDD.t44 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X126 VDD.t131 bias_gen_0.pr ib60 VDD.t70 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X127 ib60 bias_gen_0.pr VDD.t133 VDD.t98 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X128 bias_gen_0.xr VSS.t58 VSS.t57 sky130_fd_pr__res_high_po_0p69 l=10.67
+X129 VDD.t159 bias_gen_0.pr bias_gen_0.pr VDD.t40 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X130 VDD.t59 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X131 ib60 bias_gen_0.pr VDD.t87 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X132 VDD.t200 VDD.t197 VDD.t199 VDD.t198 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=0 ps=0 w=4 l=1
+X133 VDD.t67 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X134 bias_gen_0.pr bias_gen_0.pr VDD.t95 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X135 bias_gen_0.vref bias_gen_0.rd3 VSS.t37 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X136 bias_gen_0.d1 bias_gen_0.vref bias_gen_0.tail VDD.t31 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
+X137 bias_gen_0.pr bias_gen_0.pr VDD.t47 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X138 VDD.t73 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X139 ib60 bias_gen_0.pr VDD.t103 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X140 bias_gen_0.pr bias_gen_0.pr VDD.t35 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X141 VDD.t129 bias_gen_0.pr ib60 VDD.t58 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X142 bias_gen_0.dsw en.t1 VSS.t62 VSS.t61 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
+X143 ib60 bias_gen_0.pr VDD.t147 VDD.t86 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X144 bias_gen_0.pr bias_gen_0.pr VDD.t122 VDD.t46 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X145 VDD.t137 bias_gen_0.pr bias_gen_0.pr VDD.t66 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X146 bias_gen_0.pr bias_gen_0.pr VDD.t150 VDD.t94 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X147 VDD.t140 bias_gen_0.pr ib60 VDD.t72 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X148 ib60 bias_gen_0.pr VDD.t153 VDD.t102 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X149 bias_gen_0.pr bias_gen_0.pr VDD.t111 VDD.t34 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X150 bias_gen_0.vref bias_gen_0.rd1 VSS.t38 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X151 ib60 ib60 VSS.t8 VSS.t7 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
+X152 bias_gen_0.ota bias_gen_0.enb VSS.t46 VSS.t45 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
+X153 ib60 bias_gen_0.pr VDD.t42 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X154 bias_gen_0.rd0 bias_gen_0.rd1 VSS.t50 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X155 ib60 bias_gen_0.pr VDD.t110 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X156 bias_gen_0.pr bias_gen_0.pr VDD.t194 VDD.t106 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X157 VDD.t27 pd pd VDD.t26 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=0.6 ps=4.3 w=4 l=1
+X158 bias_gen_0.rd0 bias_gen_0.dsw VSS.t47 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X159 bias_gen_0.pb bias_gen_0.pb VDD.t1 VDD.t0 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
+X160 bias_gen_0.pr en.t3 VDD.t224 VDD.t223 sky130_fd_pr__pfet_01v8 ad=0.3 pd=2.6 as=0.3 ps=2.6 w=1 l=0.15
+X161 VDD.t222 VDD.t221 VDD.t222 VDD.t114 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0 ps=0 w=2 l=1
+X162 VSS.t4 ib60 pd VSS.t3 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X163 ib60 bias_gen_0.pr VDD.t171 VDD.t68 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X164 VDD.t161 bias_gen_0.pr ib60 VDD.t2 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X165 VDD.t196 bias_gen_0.rd7 VSS.t49 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X166 bias_gen_0.pr bias_gen_0.pr VDD.t178 VDD.t74 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X167 VDD.t164 bias_gen_0.pr bias_gen_0.pr VDD.t48 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X168 bias_gen_0.tail bias_gen_0.pb VDD.t5 VDD.t4 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
+X169 ib60 bias_gen_0.pr VDD.t183 VDD.t84 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X170 VDD.t167 bias_gen_0.pr ib60 VDD.t54 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X171 vcm.t2 VSS.t54 sky130_fd_pr__cap_mim_m3_1 l=22.035 w=22.035
+X172 bias_gen_0.d1 bias_gen_0.d1 VSS.t35 VSS.t34 sky130_fd_pr__nfet_01v8 ad=0.6 pd=4.6 as=0.6 ps=4.6 w=2 l=2
+X173 VDD.t11 pd pd VDD.t10 sky130_fd_pr__pfet_01v8_lvt ad=0.6 pd=4.3 as=0.6 ps=4.3 w=4 l=1
+X174 bias_gen_0.rd6 bias_gen_0.rd7 VSS.t52 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
+X175 VDD.t191 bias_gen_0.pr ib60 VDD.t100 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X176 ib60 bias_gen_0.pr VDD.t176 VDD.t32 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X177 VDD.t166 bias_gen_0.pr bias_gen_0.pr VDD.t52 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X178 VDD.t155 bias_gen_0.pr ib60 VDD.t36 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X179 bias_gen_0.pr bias_gen_0.pr VDD.t180 VDD.t78 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X180 bias_gen_0.pr bias_gen_0.pr VDD.t51 VDD.t50 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X181 VDD.t77 bias_gen_0.pr bias_gen_0.pr VDD.t76 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
+X182 bias_gen_0.rd6 vcm.t1 VSS.t39 sky130_fd_pr__res_xhigh_po_0p35 l=9.03
 X183 iref_spare.t0 pd VDD.t23 VDD.t22 sky130_fd_pr__pfet_01v8_lvt ad=1.2 pd=8.6 as=1.2 ps=8.6 w=4 l=1
 X184 pd ib60 VSS.t16 VSS.t15 sky130_fd_pr__nfet_01v8 ad=0.3 pd=2.3 as=0.6 ps=4.6 w=2 l=1
 X185 ib60 bias_gen_0.pr VDD.t57 VDD.t56 sky130_fd_pr__pfet_01v8_lvt ad=0.3 pd=2.3 as=0.3 ps=2.3 w=2 l=1
@@ -210,7 +210,7 @@ R12 vcm.n13 vcm.n12 13.1662
 R13 vcm.n11 vcm.n1 13.1662
 R14 vcm.n11 vcm.n6 13.1662
 R15 vcm.n17 vcm.n7 13.1662
-R16 vcm.n31 vcm.n30 12.2125
+R16 vcm.n31 vcm.n30 12.2121
 R17 vcm.n17 vcm.n8 9.3005
 R18 vcm.n9 vcm.n8 9.3005
 R19 vcm.n23 vcm.n7 9.3005
@@ -231,14 +231,14 @@ R33 vcm.n30 vcm.n29 9.3005
 R34 vcm.n29 vcm.n28 9.3005
 R35 vcm.n28 vcm.t0 7.13193
 R36 vcm.n10 vcm.t1 7.13193
-R37 vcm.n21 vcm.n4 6.76621
-R38 vcm.n22 vcm.n5 6.76621
-R39 vcm.n16 vcm.n15 6.76621
-R40 vcm.n14 vcm.n7 6.76621
-R41 vcm.n26 vcm.n4 6.4005
-R42 vcm.n25 vcm.n5 6.4005
-R43 vcm.n15 vcm.n13 6.4005
-R44 vcm.n14 vcm.n6 6.4005
+R37 vcm.n26 vcm.n4 6.58336
+R38 vcm.n21 vcm.n4 6.58336
+R39 vcm.n25 vcm.n5 6.58336
+R40 vcm.n22 vcm.n5 6.58336
+R41 vcm.n15 vcm.n13 6.58336
+R42 vcm.n16 vcm.n15 6.58336
+R43 vcm.n14 vcm.n6 6.58336
+R44 vcm.n14 vcm.n7 6.58336
 R45 vcm.n20 vcm.n9 2.72607
 R46 vcm.n18 vcm.n17 2.72607
 R47 vcm.n0 vcm.t2 0.848764
@@ -249,8 +249,8 @@ R51 vcm.n24 vcm.n2 0.0326429
 R52 vcm.n23 vcm.n8 0.0326429
 R53 vcm.n19 vcm.n8 0.0326429
 R54 vcm.n0 vcm.t3 0.0282778
-R55 vcm.n24 vcm 0.0165714
-R56 vcm vcm.n23 0.0165714
+R55 vcm.n24 vcm 0.0170179
+R56 vcm vcm.n23 0.016125
 R57 en.n1 en.t0 422.092
 R58 en.n0 en.t1 420.219
 R59 en.n2 en.t4 418.538
@@ -3922,7 +3922,7 @@ R3724 VDD.n1321 VDD.t22 16.8359
 R3725 VDD.t16 VDD.n1396 16.8359
 R3726 VDD.t98 VDD.n3536 16.7976
 R3727 VDD.n3496 VDD.t86 16.2469
-R3728 VDD.n1698 VDD.n1674 15.9167
+R3728 VDD.n1698 VDD.n1674 15.9151
 R3729 VDD.n3498 VDD.t88 15.6962
 R3730 VDD.n3530 VDD.t96 15.1454
 R3731 VDD.n3270 VDD.t212 14.7755
@@ -5145,7 +5145,7 @@ R4947 VDD.n3578 VDD.t114 10.1889
 R4948 VDD.t74 VDD.n3449 10.1889
 R4949 VDD.t114 VDD.n2003 9.63818
 R4950 VDD.n3450 VDD.t74 9.63818
-R4951 VDD.n1687 VDD.n1686 9.33019
+R4951 VDD.n1687 VDD.n1686 9.33175
 R4952 VDD.n1475 VDD.n163 9.3005
 R4953 VDD.n1477 VDD.n1476 9.3005
 R4954 VDD.n1479 VDD.n162 9.3005
@@ -6991,10 +6991,10 @@ R6793 VDD.n1684 VDD.n1683 0.1005
 R6794 VDD.n1688 VDD.n1684 0.1005
 R6795 VDD.n3608 VDD.n3607 0.0958125
 R6796 VDD.n3847 VDD.n3846 0.0958125
-R6797 VDD.n1690 VDD.n1689 0.0958125
-R6798 VDD.n1677 VDD.n1675 0.0926875
-R6799 VDD.n1687 VDD.n1681 0.0833125
-R6800 VDD.n1698 VDD.n1697 0.0801875
+R6797 VDD.n1677 VDD.n1675 0.09425
+R6798 VDD.n1690 VDD.n1689 0.09425
+R6799 VDD.n1698 VDD.n1697 0.08175
+R6800 VDD.n1687 VDD.n1681 0.08175
 R6801 VDD.n2813 VDD.n2812 0.0710592
 R6802 VDD.n3607 VDD.n3606 0.063625
 R6803 VDD.n3847 VDD.n1816 0.063625
@@ -7409,14 +7409,14 @@ R7211 VDD.n1502 VDD.n142 0.023
 R7212 VDD.n2041 VDD.n2040 0.022375
 R7213 VDD.n2237 VDD.n2236 0.022375
 R7214 VDD.n3230 VDD.n3229 0.022375
-R7215 VDD.n1697 VDD.n1675 0.0208125
-R7216 VDD.n2871 VDD.n2255 0.0205658
-R7217 VDD.n1520 VDD.n125 0.019875
-R7218 VDD.n1531 VDD.n115 0.018625
-R7219 VDD.n2127 VDD.n2126 0.018625
-R7220 VDD.n3050 VDD.n3049 0.018625
-R7221 VDD.n1672 VDD.n1671 0.0176875
-R7222 VDD.n1689 VDD.n1681 0.0176875
+R7215 VDD.n2871 VDD.n2255 0.0205658
+R7216 VDD.n1520 VDD.n125 0.019875
+R7217 VDD.n1697 VDD.n1675 0.01925
+R7218 VDD.n1689 VDD.n1681 0.01925
+R7219 VDD.n1531 VDD.n115 0.018625
+R7220 VDD.n2127 VDD.n2126 0.018625
+R7221 VDD.n3050 VDD.n3049 0.018625
+R7222 VDD.n1672 VDD.n1671 0.0176875
 R7223 VDD.n1598 VDD.n1597 0.017375
 R7224 VDD.n1542 VDD.n106 0.017375
 R7225 VDD.n2150 VDD.n2149 0.017375
@@ -7592,27 +7592,27 @@ R7394 VDD.n1567 VDD.n88 0.008625
 R7395 VDD.n1512 VDD.n134 0.008625
 R7396 VDD.n2104 VDD.n2102 0.008625
 R7397 VDD.n2998 VDD.n2997 0.008625
-R7398 VDD.n1682 VDD.n1677 0.0083125
-R7399 VDD.n1804 VDD.n1800 0.00806579
-R7400 VDD.n3860 VDD.n1800 0.00773684
-R7401 VDD.n3904 VDD.n1753 0.00740789
-R7402 VDD.n713 VDD.n653 0.007375
-R7403 VDD.n731 VDD.n730 0.007375
-R7404 VDD.n1617 VDD.n1616 0.007375
-R7405 VDD.n1611 VDD.n1610 0.007375
-R7406 VDD.n1556 VDD.n97 0.007375
-R7407 VDD.n1504 VDD.n138 0.007375
-R7408 VDD.n147 VDD.n142 0.007375
-R7409 VDD.n2166 VDD.n2165 0.007375
-R7410 VDD.n3124 VDD.n2463 0.007375
-R7411 VDD.n1791 VDD.n1787 0.00707895
-R7412 VDD.n1728 VDD.n1724 0.00675
-R7413 VDD.n1599 VDD.n1598 0.006125
-R7414 VDD.n1545 VDD.n106 0.006125
-R7415 VDD.n3954 VDD.n1701 0.00609211
-R7416 VDD.n1672 VDD.n0 0.0058125
-R7417 VDD.n2377 VDD.n1805 0.00543421
-R7418 VDD.n1690 VDD.n1680 0.0051875
+R7398 VDD.n1804 VDD.n1800 0.00806579
+R7399 VDD.n3860 VDD.n1800 0.00773684
+R7400 VDD.n3904 VDD.n1753 0.00740789
+R7401 VDD.n713 VDD.n653 0.007375
+R7402 VDD.n731 VDD.n730 0.007375
+R7403 VDD.n1617 VDD.n1616 0.007375
+R7404 VDD.n1611 VDD.n1610 0.007375
+R7405 VDD.n1556 VDD.n97 0.007375
+R7406 VDD.n1504 VDD.n138 0.007375
+R7407 VDD.n147 VDD.n142 0.007375
+R7408 VDD.n2166 VDD.n2165 0.007375
+R7409 VDD.n3124 VDD.n2463 0.007375
+R7410 VDD.n1791 VDD.n1787 0.00707895
+R7411 VDD.n1728 VDD.n1724 0.00675
+R7412 VDD.n1682 VDD.n1677 0.00675
+R7413 VDD.n1690 VDD.n1680 0.00675
+R7414 VDD.n1599 VDD.n1598 0.006125
+R7415 VDD.n1545 VDD.n106 0.006125
+R7416 VDD.n3954 VDD.n1701 0.00609211
+R7417 VDD.n1672 VDD.n0 0.0058125
+R7418 VDD.n2377 VDD.n1805 0.00543421
 R7419 VDD.n1534 VDD.n115 0.004875
 R7420 VDD.n2875 VDD.n2255 0.00411842
 R7421 VDD.n3884 VDD.n1774 0.00378947
@@ -13094,202 +13094,202 @@ R12896 VSS.n2760 VSS.n137 0.002375
 R12897 VSS.n2813 VSS.n2812 0.002375
 R12898 VSS.n17 VSS.n12 0.00133333
 R12899 VSS.n2728 VSS.n2727 0.001125
-C0 en bias_gen_0.tail 0.01232f
-C1 VDD nc_comp 0.76792f
-C2 iref_vco nc_det 0
-C3 bias_gen_0.vref bias_gen_0.tsw 2.27689f
-C4 bias_gen_0.pb bias_gen_0.d1 0.04944f
-C5 bias_gen_0.pr bias_gen_0.rd0 0
-C6 bias_gen_0.tail bias_gen_0.ota 1.14713f
-C7 bias_gen_0.x bias_gen_0.dsw 0.14785f
-C8 iref_spare nc_comp 0.01023f
-C9 VDD en 0.85629f
-C10 bias_gen_0.rd4 bias_gen_0.rd6 0.25114f
-C11 vcm bias_gen_0.pr 0.32509f
-C12 bias_gen_0.rt2 bias_gen_0.x 0
-C13 VDD bias_gen_0.ota 2.85675f
-C14 en bias_gen_0.enb 2.01298f
-C15 bias_gen_0.rd3 bias_gen_0.x 0.01745f
-C16 bias_gen_0.rd4 bias_gen_0.vref 0.25133f
-C17 bias_gen_0.x bias_gen_0.rd0 0
-C18 bias_gen_0.enb bias_gen_0.ota 1.35598f
-C19 bias_gen_0.tail bias_gen_0.tsw 0.00333f
-C20 bias_gen_0.pb bias_gen_0.dsw 3.22202f
-C21 pd nc_det 0.01954f
-C22 ib60 bias_gen_0.pr 11.513f
-C23 vcm bias_gen_0.x 1.03538f
-C24 iref_cp nc_det 0.00143f
-C25 vcm nc_det 0.19762f
-C26 VDD bias_gen_0.tsw 0.01464f
-C27 bias_gen_0.rt0 bias_gen_0.rt2 0.2514f
-C28 vcm bias_gen_0.rd7 0.25133f
-C29 en bias_gen_0.ota 0.8105f
-C30 bias_gen_0.xr VDD 0.00358f
-C31 bias_gen_0.rd6 bias_gen_0.pr 0
-C32 bias_gen_0.rd3 bias_gen_0.pb 0
-C33 bias_gen_0.d1 bias_gen_0.dsw 0.04853f
-C34 bias_gen_0.vref bias_gen_0.rd1 0.00299f
-C35 bias_gen_0.enb bias_gen_0.tsw 0.5399f
-C36 bias_gen_0.pb bias_gen_0.rd0 0.00448f
-C37 ib60 bias_gen_0.x 0
-C38 VDD bias_gen_0.rd4 0.00668f
-C39 vcm bias_gen_0.pb 0.12604f
-C40 ib60 nc_det 0.76443f
-C41 iref_la nc_det 0.0022f
-C42 bias_gen_0.pr bias_gen_0.vref 0.42208f
-C43 en bias_gen_0.tsw 0.45153f
-C44 bias_gen_0.rd6 bias_gen_0.x 0
-C45 bias_gen_0.ota bias_gen_0.tsw 0.55736f
-C46 ib60 bias_gen_0.pb 0
-C47 bias_gen_0.rt1 bias_gen_0.tsw 0.25358f
-C48 bias_gen_0.pr bias_gen_0.tail 0.26815f
-C49 bias_gen_0.vref bias_gen_0.x 0.09418f
-C50 iref_vco pd 1.34079f
-C51 bias_gen_0.rd3 bias_gen_0.dsw 0
-C52 bias_gen_0.rd6 bias_gen_0.pb 0.00604f
-C53 iref_tx nc_det 0.01011f
-C54 VDD bias_gen_0.pr 80.045f
-C55 bias_gen_0.dsw bias_gen_0.rd0 0.01886f
-C56 iref_vco iref_cp 7.37756f
-C57 iref_vco vcm 0.12416f
-C58 bias_gen_0.rd6 bias_gen_0.rt0 0
-C59 vcm bias_gen_0.dsw 0.22602f
-C60 bias_gen_0.vref bias_gen_0.pb 0.47816f
-C61 bias_gen_0.x bias_gen_0.tail 0.74313f
-C62 bias_gen_0.pr bias_gen_0.enb 0.13863f
-C63 bias_gen_0.rd4 bias_gen_0.tsw 0
-C64 bias_gen_0.rt0 bias_gen_0.vref 0.00158f
-C65 bias_gen_0.ota bias_gen_0.rd1 0
-C66 VDD bias_gen_0.x 0.65053f
-C67 iref_vco ib60 0.00154f
-C68 VDD nc_det 0.80825f
-C69 iref_cp pd 1.13046f
-C70 vcm bias_gen_0.rd3 0.2539f
-C71 iref_spare nc_det 6.32845f
-C72 vcm pd 0.04325f
-C73 nc_comp bias_gen_0.pr 0.10313f
-C74 vcm bias_gen_0.rd0 0
-C75 iref_vco iref_la 0.07266f
-C76 en bias_gen_0.pr 0.72658f
-C77 iref_cp vcm 0.10761f
-C78 bias_gen_0.tail bias_gen_0.pb 1.65282f
-C79 bias_gen_0.pr bias_gen_0.ota 4.0291f
-C80 bias_gen_0.vref bias_gen_0.d1 0.90448f
-C81 bias_gen_0.x bias_gen_0.enb 0
-C82 VDD bias_gen_0.pb 3.48649f
-C83 bias_gen_0.tsw bias_gen_0.rd1 0.00147f
-C84 pd ib60 2.38789f
-C85 VDD bias_gen_0.rt0 0.0763f
-C86 nc_det nc_comp 10.4727f
-C87 iref_cp ib60 0.00286f
-C88 iref_la pd 2.12437f
-C89 vcm ib60 0.24485f
-C90 bias_gen_0.pb bias_gen_0.enb 0.02024f
-C91 bias_gen_0.tail bias_gen_0.d1 0.3666f
-C92 bias_gen_0.x bias_gen_0.ota 2.77885f
-C93 bias_gen_0.pr bias_gen_0.tsw 0.22575f
-C94 bias_gen_0.vref bias_gen_0.dsw 0.25583f
-C95 iref_vco iref_tx 0.07133f
-C96 iref_cp iref_la 7.09769f
-C97 iref_la vcm 0.11751f
-C98 bias_gen_0.rt1 bias_gen_0.x 0.02457f
-C99 VDD bias_gen_0.d1 0.38112f
-C100 bias_gen_0.xr bias_gen_0.pr 0
-C101 bias_gen_0.rd7 bias_gen_0.rt1 0
-C102 en bias_gen_0.pb 0.11425f
-C103 bias_gen_0.rd4 bias_gen_0.pr 0
-C104 bias_gen_0.pb bias_gen_0.ota 0.85341f
-C105 bias_gen_0.enb bias_gen_0.d1 0.0077f
-C106 bias_gen_0.tail bias_gen_0.dsw 0.16702f
-C107 bias_gen_0.vref bias_gen_0.rd0 0.25178f
-C108 bias_gen_0.x bias_gen_0.tsw 1.10928f
-C109 iref_la ib60 0.00246f
-C110 iref_tx pd 1.73832f
-C111 VDD iref_vco 4.58191f
-C112 bias_gen_0.rd7 bias_gen_0.tsw 0.00147f
-C113 vcm bias_gen_0.vref 1.35691f
-C114 bias_gen_0.rt1 bias_gen_0.pb 0.25182f
-C115 iref_cp iref_tx 0.05497f
-C116 iref_vco iref_spare 0.0712f
-C117 VDD bias_gen_0.dsw 0.17987f
-C118 iref_tx vcm 0.11751f
-C119 VDD bias_gen_0.rt2 0.00171f
-C120 en bias_gen_0.d1 0
-C121 bias_gen_0.rd4 bias_gen_0.x 0
-C122 bias_gen_0.pr bias_gen_0.rd1 0
-C123 bias_gen_0.d1 bias_gen_0.ota 1.03138f
-C124 bias_gen_0.pb bias_gen_0.tsw 0.31933f
-C125 bias_gen_0.enb bias_gen_0.dsw 0.09704f
-C126 ib60 bias_gen_0.vref 0.00881f
-C127 bias_gen_0.rt0 bias_gen_0.tsw 0.00123f
-C128 VDD pd 13.7039f
-C129 iref_tx ib60 0.15141f
-C130 VDD bias_gen_0.rd0 0.00306f
-C131 iref_spare pd 0.85089f
-C132 iref_vco nc_comp 0
-C133 VDD iref_cp 1.27085f
-C134 iref_cp iref_spare 0.05468f
-C135 VDD vcm 1.56447f
-C136 iref_la iref_tx 2.82884f
-C137 iref_spare vcm 0.10761f
-C138 bias_gen_0.xr bias_gen_0.rt0 0
-C139 en bias_gen_0.dsw 1.29125f
-C140 bias_gen_0.rd4 bias_gen_0.pb 0.00604f
-C141 bias_gen_0.rd6 bias_gen_0.vref 0
-C142 bias_gen_0.x bias_gen_0.rd1 0.01745f
-C143 bias_gen_0.ota bias_gen_0.dsw 0.10542f
-C144 bias_gen_0.d1 bias_gen_0.tsw 0.54924f
-C145 bias_gen_0.rd4 bias_gen_0.rt0 0
-C146 pd nc_comp 0.0118f
-C147 VDD ib60 23.4184f
-C148 bias_gen_0.pr bias_gen_0.x 2.84424f
-C149 iref_spare ib60 0.1512f
-C150 nc_det bias_gen_0.pr 0.24215f
-C151 iref_cp nc_comp 0
-C152 VDD iref_la 1.143f
-C153 vcm nc_comp 0.19189f
-C154 pd bias_gen_0.ota 0.00804f
-C155 iref_la iref_spare 0.05486f
-C156 bias_gen_0.dsw bias_gen_0.tsw 0.13501f
-C157 bias_gen_0.pb bias_gen_0.rd1 0
-C158 VDD bias_gen_0.rd6 0.2874f
-C159 vcm bias_gen_0.ota 0.09759f
-C160 bias_gen_0.rt2 bias_gen_0.tsw 0.00705f
-C161 bias_gen_0.pr bias_gen_0.pb 0.79641f
-C162 bias_gen_0.vref bias_gen_0.tail 0.69247f
-C163 bias_gen_0.xr bias_gen_0.rt2 0.04268f
-C164 ib60 nc_comp 0.12798f
-C165 bias_gen_0.rd3 bias_gen_0.tsw 0.00147f
-C166 bias_gen_0.rd7 bias_gen_0.x 0.0208f
-C167 bias_gen_0.rt0 bias_gen_0.pr 0
-C168 VDD bias_gen_0.vref 0.90372f
-C169 bias_gen_0.tsw bias_gen_0.rd0 0
-C170 iref_la nc_comp 0.00138f
-C171 VDD iref_tx 1.0346f
-C172 ib60 bias_gen_0.ota 0.12523f
-C173 iref_tx iref_spare 6.60535f
-C174 vcm bias_gen_0.tsw 0.98638f
-C175 bias_gen_0.vref bias_gen_0.enb 0.00939f
-C176 bias_gen_0.x bias_gen_0.pb 0.16089f
-C177 bias_gen_0.pr bias_gen_0.d1 0.07556f
-C178 bias_gen_0.rt0 bias_gen_0.x 0
-C179 bias_gen_0.rd7 bias_gen_0.pb 0.07169f
-C180 bias_gen_0.dsw bias_gen_0.rd1 0.25155f
-C181 VDD bias_gen_0.tail 1.83363f
-C182 vcm bias_gen_0.rd4 0.00147f
-C183 en bias_gen_0.vref 0.00186f
-C184 iref_tx nc_comp 0.00465f
-C185 VDD iref_spare 1.01134f
-C186 bias_gen_0.vref bias_gen_0.ota 1.79489f
-C187 bias_gen_0.x bias_gen_0.d1 0.70651f
-C188 bias_gen_0.pr bias_gen_0.dsw 2.78336f
-C189 bias_gen_0.rd6 bias_gen_0.tsw 0
-C190 bias_gen_0.rt2 bias_gen_0.pr 0
-C191 bias_gen_0.rt0 bias_gen_0.pb 0.01043f
-C192 bias_gen_0.rd3 bias_gen_0.rd1 0.25114f
-C193 VDD bias_gen_0.enb 0.43939f
-C194 vcm bias_gen_0.rd1 0.00261f
-C195 vcm VSS 21.00052f
+C0 bias_gen_0.pb bias_gen_0.rt0 0.01043f
+C1 bias_gen_0.pr bias_gen_0.rt2 0
+C2 bias_gen_0.rd4 VDD 0.00668f
+C3 pd bias_gen_0.ota 0.00804f
+C4 iref_tx VDD 1.0346f
+C5 nc_det iref_la 0.0022f
+C6 bias_gen_0.dsw vcm 0.22602f
+C7 bias_gen_0.pr bias_gen_0.ota 4.0291f
+C8 iref_la iref_spare 0.05486f
+C9 bias_gen_0.x bias_gen_0.d1 0.70651f
+C10 bias_gen_0.dsw bias_gen_0.rd1 0.25192f
+C11 bias_gen_0.enb VDD 0.43939f
+C12 bias_gen_0.x bias_gen_0.rd6 0
+C13 bias_gen_0.x bias_gen_0.rt2 0
+C14 bias_gen_0.rd6 bias_gen_0.rt0 0
+C15 bias_gen_0.rt0 bias_gen_0.rt2 0.2514f
+C16 nc_det VDD 0.80825f
+C17 bias_gen_0.rd0 vcm 0
+C18 bias_gen_0.x bias_gen_0.ota 2.77885f
+C19 bias_gen_0.pr bias_gen_0.tsw 0.22575f
+C20 bias_gen_0.vref bias_gen_0.dsw 0.25583f
+C21 pd nc_comp 0.0118f
+C22 ib60 bias_gen_0.ota 0.12523f
+C23 bias_gen_0.pb bias_gen_0.d1 0.04944f
+C24 iref_spare VDD 1.01134f
+C25 pd iref_vco 1.34079f
+C26 nc_det iref_tx 0.01011f
+C27 bias_gen_0.vref en 0.00186f
+C28 nc_comp bias_gen_0.pr 0.10313f
+C29 bias_gen_0.tsw bias_gen_0.rd7 0.00148f
+C30 bias_gen_0.pb bias_gen_0.rd6 0.00606f
+C31 iref_tx iref_spare 6.60535f
+C32 bias_gen_0.pb bias_gen_0.ota 0.85341f
+C33 bias_gen_0.tail bias_gen_0.dsw 0.16702f
+C34 bias_gen_0.vref bias_gen_0.rd0 0.25212f
+C35 bias_gen_0.x bias_gen_0.tsw 1.10928f
+C36 bias_gen_0.dsw VDD 0.17987f
+C37 bias_gen_0.tsw bias_gen_0.rd3 0.00147f
+C38 bias_gen_0.tail en 0.01232f
+C39 bias_gen_0.tsw bias_gen_0.rt0 0.00123f
+C40 ib60 nc_comp 0.12798f
+C41 pd iref_cp 1.13046f
+C42 ib60 iref_vco 0.00154f
+C43 en VDD 0.85629f
+C44 pd vcm 0.04325f
+C45 nc_det iref_spare 6.32845f
+C46 bias_gen_0.xr VDD 0.00358f
+C47 bias_gen_0.pr vcm 0.32509f
+C48 bias_gen_0.pr bias_gen_0.rd1 0.001f
+C49 bias_gen_0.d1 bias_gen_0.ota 1.03138f
+C50 bias_gen_0.pb bias_gen_0.tsw 0.31933f
+C51 bias_gen_0.enb bias_gen_0.dsw 0.09704f
+C52 vcm bias_gen_0.rd7 0.25167f
+C53 bias_gen_0.rd0 VDD 0.00306f
+C54 bias_gen_0.enb en 2.01298f
+C55 bias_gen_0.x vcm 1.03543f
+C56 ib60 iref_cp 0.00286f
+C57 bias_gen_0.pr bias_gen_0.vref 0.42208f
+C58 pd iref_la 2.12437f
+C59 ib60 vcm 0.24485f
+C60 bias_gen_0.rd3 vcm 0.25424f
+C61 bias_gen_0.x bias_gen_0.rd1 0.0175f
+C62 bias_gen_0.d1 bias_gen_0.tsw 0.54924f
+C63 bias_gen_0.rd1 bias_gen_0.rd3 0.25146f
+C64 bias_gen_0.tsw bias_gen_0.rd6 0
+C65 bias_gen_0.tsw bias_gen_0.rt2 0.00705f
+C66 bias_gen_0.pb vcm 0.12604f
+C67 bias_gen_0.pr bias_gen_0.tail 0.26815f
+C68 bias_gen_0.vref bias_gen_0.x 0.09418f
+C69 pd VDD 13.7039f
+C70 bias_gen_0.ota bias_gen_0.tsw 0.55736f
+C71 ib60 bias_gen_0.vref 0.00881f
+C72 bias_gen_0.pr VDD 80.045f
+C73 bias_gen_0.pb bias_gen_0.rd1 0
+C74 bias_gen_0.pr bias_gen_0.rd4 0
+C75 pd iref_tx 1.73832f
+C76 ib60 iref_la 0.00246f
+C77 bias_gen_0.vref bias_gen_0.rt0 0.00158f
+C78 bias_gen_0.dsw en 1.29125f
+C79 bias_gen_0.vref bias_gen_0.pb 0.47818f
+C80 bias_gen_0.x bias_gen_0.tail 0.74313f
+C81 bias_gen_0.pr bias_gen_0.enb 0.13863f
+C82 bias_gen_0.dsw bias_gen_0.rd0 0.0189f
+C83 bias_gen_0.x VDD 0.65053f
+C84 bias_gen_0.x bias_gen_0.rd4 0
+C85 ib60 VDD 23.4184f
+C86 pd nc_det 0.01954f
+C87 bias_gen_0.rt0 VDD 0.07641f
+C88 bias_gen_0.rd4 bias_gen_0.rt0 0
+C89 pd iref_spare 0.85089f
+C90 ib60 iref_tx 0.15141f
+C91 nc_det bias_gen_0.pr 0.24215f
+C92 bias_gen_0.rd7 bias_gen_0.rt1 0
+C93 nc_comp iref_vco 0
+C94 bias_gen_0.ota vcm 0.09759f
+C95 bias_gen_0.tail bias_gen_0.pb 1.65282f
+C96 bias_gen_0.vref bias_gen_0.d1 0.90448f
+C97 bias_gen_0.x bias_gen_0.enb 0
+C98 bias_gen_0.ota bias_gen_0.rd1 0
+C99 bias_gen_0.pb VDD 3.4865f
+C100 bias_gen_0.pb bias_gen_0.rd4 0.00606f
+C101 bias_gen_0.vref bias_gen_0.rd6 0
+C102 bias_gen_0.x bias_gen_0.rt1 0.02457f
+C103 ib60 nc_det 0.76443f
+C104 bias_gen_0.tsw vcm 0.98639f
+C105 bias_gen_0.vref bias_gen_0.ota 1.79489f
+C106 bias_gen_0.pr bias_gen_0.dsw 2.78336f
+C107 ib60 iref_spare 0.1512f
+C108 bias_gen_0.pb bias_gen_0.enb 0.02024f
+C109 bias_gen_0.tail bias_gen_0.d1 0.3666f
+C110 nc_comp iref_cp 0
+C111 bias_gen_0.tsw bias_gen_0.rd1 0.00147f
+C112 nc_comp vcm 0.19189f
+C113 iref_vco iref_cp 7.37756f
+C114 bias_gen_0.pr en 0.72658f
+C115 bias_gen_0.d1 VDD 0.38112f
+C116 iref_vco vcm 0.12416f
+C117 bias_gen_0.pb bias_gen_0.rt1 0.25182f
+C118 bias_gen_0.pr bias_gen_0.xr 0
+C119 bias_gen_0.rd6 VDD 0.28773f
+C120 bias_gen_0.rd4 bias_gen_0.rd6 0.25146f
+C121 bias_gen_0.rt2 VDD 0.00171f
+C122 bias_gen_0.pr bias_gen_0.rd0 0
+C123 bias_gen_0.tail bias_gen_0.ota 1.14713f
+C124 bias_gen_0.x bias_gen_0.dsw 0.14785f
+C125 bias_gen_0.vref bias_gen_0.tsw 2.27689f
+C126 bias_gen_0.enb bias_gen_0.d1 0.0077f
+C127 bias_gen_0.ota VDD 2.85675f
+C128 bias_gen_0.dsw bias_gen_0.rd3 0
+C129 nc_comp iref_la 0.00138f
+C130 iref_vco iref_la 0.07266f
+C131 iref_cp vcm 0.10761f
+C132 bias_gen_0.rt0 bias_gen_0.xr 0
+C133 bias_gen_0.rd1 vcm 0.00261f
+C134 bias_gen_0.x bias_gen_0.rd0 0
+C135 bias_gen_0.enb bias_gen_0.ota 1.35598f
+C136 bias_gen_0.tail bias_gen_0.tsw 0.00333f
+C137 bias_gen_0.pb bias_gen_0.dsw 3.22202f
+C138 bias_gen_0.tsw VDD 0.01464f
+C139 bias_gen_0.tsw bias_gen_0.rd4 0
+C140 bias_gen_0.pb en 0.11425f
+C141 nc_comp VDD 0.76792f
+C142 iref_vco VDD 4.58191f
+C143 bias_gen_0.vref vcm 1.35691f
+C144 nc_comp iref_tx 0.00465f
+C145 iref_cp iref_la 7.09769f
+C146 iref_vco iref_tx 0.07133f
+C147 iref_la vcm 0.11751f
+C148 bias_gen_0.pb bias_gen_0.rd0 0.00449f
+C149 bias_gen_0.d1 bias_gen_0.dsw 0.04853f
+C150 bias_gen_0.vref bias_gen_0.rd1 0.00299f
+C151 bias_gen_0.enb bias_gen_0.tsw 0.5399f
+C152 bias_gen_0.d1 en 0
+C153 bias_gen_0.tsw bias_gen_0.rt1 0.25358f
+C154 pd ib60 2.38789f
+C155 bias_gen_0.pr bias_gen_0.x 2.84424f
+C156 bias_gen_0.rt2 bias_gen_0.xr 0.04268f
+C157 bias_gen_0.ota bias_gen_0.dsw 0.10542f
+C158 iref_cp VDD 1.27085f
+C159 nc_det nc_comp 10.4727f
+C160 ib60 bias_gen_0.pr 11.513f
+C161 nc_det iref_vco 0
+C162 vcm VDD 1.56447f
+C163 bias_gen_0.rd4 vcm 0.00147f
+C164 nc_comp iref_spare 0.01023f
+C165 bias_gen_0.pr bias_gen_0.rt0 0
+C166 bias_gen_0.x bias_gen_0.rd7 0.02085f
+C167 bias_gen_0.ota en 0.8105f
+C168 iref_cp iref_tx 0.05497f
+C169 iref_vco iref_spare 0.0712f
+C170 iref_tx vcm 0.11751f
+C171 bias_gen_0.vref bias_gen_0.tail 0.69247f
+C172 bias_gen_0.pr bias_gen_0.pb 0.79641f
+C173 bias_gen_0.dsw bias_gen_0.tsw 0.13501f
+C174 ib60 bias_gen_0.x 0
+C175 bias_gen_0.vref VDD 0.90372f
+C176 bias_gen_0.x bias_gen_0.rd3 0.0175f
+C177 bias_gen_0.vref bias_gen_0.rd4 0.25167f
+C178 bias_gen_0.x bias_gen_0.rt0 0
+C179 bias_gen_0.pb bias_gen_0.rd7 0.0718f
+C180 bias_gen_0.tsw en 0.45153f
+C181 iref_la VDD 1.143f
+C182 nc_det iref_cp 0.00143f
+C183 nc_det vcm 0.19762f
+C184 iref_cp iref_spare 0.05468f
+C185 iref_la iref_tx 2.82884f
+C186 iref_spare vcm 0.10761f
+C187 bias_gen_0.vref bias_gen_0.enb 0.00939f
+C188 bias_gen_0.x bias_gen_0.pb 0.16089f
+C189 bias_gen_0.pr bias_gen_0.d1 0.07556f
+C190 bias_gen_0.tsw bias_gen_0.rd0 0
+C191 ib60 bias_gen_0.pb 0
+C192 bias_gen_0.tail VDD 1.83363f
+C193 bias_gen_0.pb bias_gen_0.rd3 0
+C194 bias_gen_0.pr bias_gen_0.rd6 0
+C195 vcm VSS 21.00103f
 C196 en VSS 4.68748f
 C197 iref_spare VSS 15.0234f
 C198 iref_tx VSS 12.81025f
@@ -13300,22 +13300,22 @@ C202 VDD VSS 0.28343p
 C203 bias_gen_0.xr VSS 1.26367f
 C204 bias_gen_0.rt2 VSS 0.87718f
 C205 bias_gen_0.rt1 VSS 0.7005f
-C206 bias_gen_0.rt0 VSS 0.83716f
-C207 bias_gen_0.rd7 VSS 0.84082f
-C208 bias_gen_0.rd6 VSS 0.69909f
-C209 bias_gen_0.rd4 VSS 0.69778f
-C210 bias_gen_0.rd3 VSS 0.69661f
-C211 bias_gen_0.rd1 VSS 0.69311f
-C212 bias_gen_0.rd0 VSS 0.89883f
+C206 bias_gen_0.rt0 VSS 0.83698f
+C207 bias_gen_0.rd7 VSS 0.84163f
+C208 bias_gen_0.rd6 VSS 0.69971f
+C209 bias_gen_0.rd4 VSS 0.6984f
+C210 bias_gen_0.rd3 VSS 0.69723f
+C211 bias_gen_0.rd1 VSS 0.69374f
+C212 bias_gen_0.rd0 VSS 0.89965f
 C213 bias_gen_0.tsw VSS 4.08809f
-C214 bias_gen_0.dsw VSS 2.72452f
+C214 bias_gen_0.dsw VSS 2.72499f
 C215 bias_gen_0.ota VSS 11.7711f
 C216 bias_gen_0.d1 VSS 3.03915f
 C217 bias_gen_0.enb VSS 1.19383f
-C218 bias_gen_0.pb VSS 4.13819f
+C218 bias_gen_0.pb VSS 4.13794f
 C219 bias_gen_0.tail VSS 0.40718f
-C220 bias_gen_0.x VSS 6.5714f
-C221 bias_gen_0.vref VSS 14.8381f
+C220 bias_gen_0.x VSS 6.5713f
+C221 bias_gen_0.vref VSS 14.8386f
 C222 bias_gen_0.pr VSS 22.5239f
 C223 nc_comp VSS 8.80882f
 C224 nc_det VSS 6.45571f
@@ -15015,32 +15015,32 @@ C1917 VDD.n1670 VSS 0.00606f
 C1918 VDD.n1671 VSS 0.02673f
 C1919 VDD.n1672 VSS 12.0377f
 C1920 VDD.n1673 VSS 0.00539f
-C1921 VDD.n1674 VSS 0.01048f
+C1921 VDD.n1674 VSS 0.01057f
 C1922 VDD.n1675 VSS 0.00303f
 C1923 VDD.n1676 VSS 0.00265f
 C1924 VDD.n1677 VSS 0.00269f
 C1925 VDD.n1678 VSS 0.0053f
 C1926 VDD.n1679 VSS 0.0053f
-C1927 VDD.n1680 VSS 0.00282f
+C1927 VDD.n1680 VSS 0.00286f
 C1928 VDD.n1681 VSS 0.00269f
-C1929 VDD.n1682 VSS 0.0029f
+C1929 VDD.n1682 VSS 0.00286f
 C1930 VDD.n1683 VSS 0.00539f
 C1931 VDD.n1684 VSS 0.00539f
 C1932 VDD.t196 VSS 0.00147f
 C1933 VDD.n1685 VSS 0.00412f
 C1934 VDD.n1686 VSS 0.00561f
-C1935 VDD.n1687 VSS 0.00658f
+C1935 VDD.n1687 VSS 0.00654f
 C1936 VDD.n1688 VSS 0.01214f
 C1937 VDD.n1689 VSS 0.00303f
 C1938 VDD.n1690 VSS 0.00269f
 C1939 VDD.n1691 VSS 0.0039f
 C1940 VDD.n1692 VSS 0.0039f
 C1941 VDD.n1693 VSS 0.00265f
-C1942 VDD.n1694 VSS 0.00601f
+C1942 VDD.n1694 VSS 0.00602f
 C1943 VDD.n1695 VSS 0.00405f
 C1944 VDD.n1696 VSS 0.0053f
 C1945 VDD.n1697 VSS 0.00269f
-C1946 VDD.n1698 VSS 0.00983f
+C1946 VDD.n1698 VSS 0.00992f
 C1947 VDD.n1699 VSS 0.10846f
 C1948 VDD.n1700 VSS 0.99745f
 C1949 VDD.n1701 VSS 0.0088f
@@ -15158,7 +15158,7 @@ C2060 VDD.n1806 VSS 0.00606f
 C2061 VDD.n1807 VSS 0.00375f
 C2062 VDD.n1808 VSS 0.01362f
 C2063 VDD.n1809 VSS 0.01362f
-C2064 VDD.n1810 VSS 0.19281f
+C2064 VDD.n1810 VSS 0.19282f
 C2065 VDD.n1811 VSS 0.35617f
 C2066 VDD.n1812 VSS 0.00606f
 C2067 VDD.n1813 VSS 0.01362f
@@ -15868,7 +15868,7 @@ C2770 VDD.n2420 VSS 0.00606f
 C2771 VDD.n2421 VSS 0.01515f
 C2772 VDD.n2422 VSS 0.00606f
 C2773 VDD.n2423 VSS 0.00606f
-C2774 VDD.n2424 VSS 0.19281f
+C2774 VDD.n2424 VSS 0.19282f
 C2775 VDD.n2425 VSS 0.00606f
 C2776 VDD.n2426 VSS 0.00606f
 C2777 VDD.t42 VSS 0.00631f
@@ -15877,7 +15877,7 @@ C2779 VDD.n2427 VSS 0.01329f
 C2780 VDD.n2428 VSS 0.01515f
 C2781 VDD.n2429 VSS 0.00606f
 C2782 VDD.n2430 VSS 0.00606f
-C2783 VDD.n2431 VSS 0.19281f
+C2783 VDD.n2431 VSS 0.19282f
 C2784 VDD.n2432 VSS 0.00606f
 C2785 VDD.n2433 VSS 0.00606f
 C2786 VDD.n2434 VSS 0.00606f
@@ -15885,7 +15885,7 @@ C2787 VDD.n2435 VSS 0.01515f
 C2788 VDD.n2436 VSS 0.00606f
 C2789 VDD.n2437 VSS 0.00606f
 C2790 VDD.n2438 VSS 0.00606f
-C2791 VDD.n2439 VSS 0.19281f
+C2791 VDD.n2439 VSS 0.19282f
 C2792 VDD.n2440 VSS 0.00606f
 C2793 VDD.n2441 VSS 0.00606f
 C2794 VDD.t45 VSS 0.00631f
@@ -15894,13 +15894,13 @@ C2796 VDD.n2442 VSS 0.01329f
 C2797 VDD.n2443 VSS 0.01515f
 C2798 VDD.n2444 VSS 0.00606f
 C2799 VDD.n2445 VSS 0.00606f
-C2800 VDD.n2446 VSS 0.19281f
+C2800 VDD.n2446 VSS 0.19282f
 C2801 VDD.n2447 VSS 0.00606f
 C2802 VDD.n2448 VSS 0.00606f
 C2803 VDD.n2449 VSS 0.01463f
 C2804 VDD.n2450 VSS 0.00606f
 C2805 VDD.n2451 VSS 0.00606f
-C2806 VDD.n2452 VSS 0.19281f
+C2806 VDD.n2452 VSS 0.19282f
 C2807 VDD.n2453 VSS 0.00606f
 C2808 VDD.n2454 VSS 0.00606f
 C2809 VDD.n2455 VSS 0.00606f
@@ -15908,7 +15908,7 @@ C2810 VDD.n2456 VSS 0.01515f
 C2811 VDD.n2457 VSS 0.00606f
 C2812 VDD.n2458 VSS 0.00606f
 C2813 VDD.n2459 VSS 0.00606f
-C2814 VDD.n2460 VSS 0.19281f
+C2814 VDD.n2460 VSS 0.19282f
 C2815 VDD.n2461 VSS 0.00606f
 C2816 VDD.n2462 VSS 0.00606f
 C2817 VDD.n2463 VSS 0.00873f
@@ -15920,7 +15920,7 @@ C2822 VDD.n2467 VSS 0.00606f
 C2823 VDD.n2468 VSS 0.01515f
 C2824 VDD.n2469 VSS 0.00606f
 C2825 VDD.n2470 VSS 0.00606f
-C2826 VDD.n2471 VSS 0.19281f
+C2826 VDD.n2471 VSS 0.19282f
 C2827 VDD.n2472 VSS 0.00606f
 C2828 VDD.n2473 VSS 0.00606f
 C2829 VDD.t52 VSS 0.12051f
@@ -15933,10 +15933,10 @@ C2835 VDD.n2477 VSS 0.01329f
 C2836 VDD.n2478 VSS 0.05738f
 C2837 VDD.n2479 VSS 0.00606f
 C2838 VDD.n2480 VSS 0.00606f
-C2839 VDD.n2481 VSS 0.19281f
+C2839 VDD.n2481 VSS 0.19282f
 C2840 VDD.n2482 VSS 0.00606f
 C2841 VDD.n2483 VSS 0.08302f
-C2842 VDD.n2484 VSS 0.19281f
+C2842 VDD.n2484 VSS 0.19282f
 C2843 VDD.n2485 VSS 0.00606f
 C2844 VDD.n2486 VSS 0.00606f
 C2845 VDD.n2487 VSS 0.00606f
@@ -15955,10 +15955,10 @@ C2857 VDD.n2498 VSS 0.00606f
 C2858 VDD.n2499 VSS 0.01515f
 C2859 VDD.n2500 VSS 0.00606f
 C2860 VDD.n2501 VSS 0.00606f
-C2861 VDD.n2502 VSS 0.19281f
+C2861 VDD.n2502 VSS 0.19282f
 C2862 VDD.n2503 VSS 0.00606f
 C2863 VDD.n2504 VSS 0.158f
-C2864 VDD.n2505 VSS 0.19281f
+C2864 VDD.n2505 VSS 0.19282f
 C2865 VDD.n2506 VSS 0.00606f
 C2866 VDD.n2507 VSS 0.00606f
 C2867 VDD.n2508 VSS 0.01439f
@@ -15968,7 +15968,7 @@ C2870 VDD.n2511 VSS 0.00606f
 C2871 VDD.n2512 VSS 0.01439f
 C2872 VDD.n2513 VSS 0.00606f
 C2873 VDD.n2514 VSS 0.00606f
-C2874 VDD.n2515 VSS 0.19281f
+C2874 VDD.n2515 VSS 0.19282f
 C2875 VDD.n2516 VSS 0.00606f
 C2876 VDD.n2517 VSS 0.00606f
 C2877 VDD.n2518 VSS 0.00606f
@@ -15978,9 +15978,9 @@ C2880 VDD.n2519 VSS 0.01329f
 C2881 VDD.n2520 VSS 0.01515f
 C2882 VDD.n2521 VSS 0.00606f
 C2883 VDD.n2522 VSS 0.00606f
-C2884 VDD.n2523 VSS 0.19281f
+C2884 VDD.n2523 VSS 0.19282f
 C2885 VDD.n2524 VSS 0.00606f
-C2886 VDD.n2525 VSS 0.19281f
+C2886 VDD.n2525 VSS 0.19282f
 C2887 VDD.n2526 VSS 0.00606f
 C2888 VDD.n2527 VSS 0.00606f
 C2889 VDD.n2528 VSS 0.01439f
@@ -15990,16 +15990,16 @@ C2892 VDD.n2531 VSS 0.00606f
 C2893 VDD.n2532 VSS 0.01439f
 C2894 VDD.n2533 VSS 0.00606f
 C2895 VDD.n2534 VSS 0.00606f
-C2896 VDD.n2535 VSS 0.19281f
+C2896 VDD.n2535 VSS 0.19282f
 C2897 VDD.n2536 VSS 0.00606f
 C2898 VDD.n2537 VSS 0.00606f
 C2899 VDD.n2538 VSS 0.00606f
 C2900 VDD.n2539 VSS 0.01515f
 C2901 VDD.n2540 VSS 0.00606f
 C2902 VDD.n2541 VSS 0.00606f
-C2903 VDD.n2542 VSS 0.19281f
+C2903 VDD.n2542 VSS 0.19282f
 C2904 VDD.n2543 VSS 0.00606f
-C2905 VDD.n2544 VSS 0.19281f
+C2905 VDD.n2544 VSS 0.19282f
 C2906 VDD.n2545 VSS 0.00606f
 C2907 VDD.n2546 VSS 0.00606f
 C2908 VDD.n2547 VSS 0.01439f
@@ -16009,7 +16009,7 @@ C2911 VDD.n2550 VSS 0.00606f
 C2912 VDD.n2551 VSS 0.01439f
 C2913 VDD.n2552 VSS 0.00606f
 C2914 VDD.n2553 VSS 0.00606f
-C2915 VDD.n2554 VSS 0.19281f
+C2915 VDD.n2554 VSS 0.19282f
 C2916 VDD.n2555 VSS 0.00606f
 C2917 VDD.n2556 VSS 0.00606f
 C2918 VDD.n2557 VSS 0.00606f
@@ -16019,9 +16019,9 @@ C2921 VDD.n2558 VSS 0.01329f
 C2922 VDD.n2559 VSS 0.01515f
 C2923 VDD.n2560 VSS 0.00606f
 C2924 VDD.n2561 VSS 0.00606f
-C2925 VDD.t60 VSS 0.19281f
+C2925 VDD.t60 VSS 0.19282f
 C2926 VDD.n2562 VSS 0.00606f
-C2927 VDD.n2563 VSS 0.19281f
+C2927 VDD.n2563 VSS 0.19282f
 C2928 VDD.n2564 VSS 0.00606f
 C2929 VDD.n2565 VSS 0.00606f
 C2930 VDD.n2566 VSS 0.01439f
@@ -16031,7 +16031,7 @@ C2933 VDD.n2569 VSS 0.00606f
 C2934 VDD.n2570 VSS 0.01439f
 C2935 VDD.n2571 VSS 0.00606f
 C2936 VDD.n2572 VSS 0.00606f
-C2937 VDD.n2573 VSS 0.19281f
+C2937 VDD.n2573 VSS 0.19282f
 C2938 VDD.n2574 VSS 0.00606f
 C2939 VDD.n2575 VSS 0.00606f
 C2940 VDD.n2576 VSS 0.00606f
@@ -16040,7 +16040,7 @@ C2942 VDD.n2578 VSS 0.00606f
 C2943 VDD.n2579 VSS 0.00606f
 C2944 VDD.t62 VSS 0.12051f
 C2945 VDD.n2580 VSS 0.00606f
-C2946 VDD.n2581 VSS 0.19281f
+C2946 VDD.n2581 VSS 0.19282f
 C2947 VDD.n2582 VSS 0.00606f
 C2948 VDD.n2583 VSS 0.00606f
 C2949 VDD.n2584 VSS 0.01439f
@@ -16050,7 +16050,7 @@ C2952 VDD.n2587 VSS 0.00606f
 C2953 VDD.n2588 VSS 0.01439f
 C2954 VDD.n2589 VSS 0.00606f
 C2955 VDD.n2590 VSS 0.00606f
-C2956 VDD.n2591 VSS 0.19281f
+C2956 VDD.n2591 VSS 0.19282f
 C2957 VDD.n2592 VSS 0.00606f
 C2958 VDD.n2593 VSS 0.00606f
 C2959 VDD.n2594 VSS 0.00606f
@@ -16060,9 +16060,9 @@ C2962 VDD.n2595 VSS 0.01329f
 C2963 VDD.n2596 VSS 0.01515f
 C2964 VDD.n2597 VSS 0.00606f
 C2965 VDD.n2598 VSS 0.00606f
-C2966 VDD.n2599 VSS 0.19281f
+C2966 VDD.n2599 VSS 0.19282f
 C2967 VDD.n2600 VSS 0.00606f
-C2968 VDD.n2601 VSS 0.19281f
+C2968 VDD.n2601 VSS 0.19282f
 C2969 VDD.n2602 VSS 0.00606f
 C2970 VDD.n2603 VSS 0.00606f
 C2971 VDD.n2604 VSS 0.01439f
@@ -16072,14 +16072,14 @@ C2974 VDD.n2607 VSS 0.00606f
 C2975 VDD.n2608 VSS 0.01439f
 C2976 VDD.n2609 VSS 0.00606f
 C2977 VDD.n2610 VSS 0.00606f
-C2978 VDD.n2611 VSS 0.19281f
+C2978 VDD.n2611 VSS 0.19282f
 C2979 VDD.n2612 VSS 0.00606f
 C2980 VDD.n2613 VSS 0.00606f
 C2981 VDD.n2614 VSS 0.00606f
 C2982 VDD.n2615 VSS 0.00958f
 C2983 VDD.n2616 VSS 0.00606f
 C2984 VDD.n2617 VSS 0.00606f
-C2985 VDD.n2618 VSS 0.19281f
+C2985 VDD.n2618 VSS 0.19282f
 C2986 VDD.n2619 VSS 0.00606f
 C2987 VDD.t66 VSS 0.12051f
 C2988 VDD.n2620 VSS 0.00606f
@@ -16091,7 +16091,7 @@ C2993 VDD.n2625 VSS 0.00606f
 C2994 VDD.n2626 VSS 0.01439f
 C2995 VDD.n2627 VSS 0.00606f
 C2996 VDD.n2628 VSS 0.00606f
-C2997 VDD.n2629 VSS 0.19281f
+C2997 VDD.n2629 VSS 0.19282f
 C2998 VDD.n2630 VSS 0.00606f
 C2999 VDD.n2631 VSS 0.00606f
 C3000 VDD.n2632 VSS 0.00606f
@@ -16346,7 +16346,7 @@ C3248 VDD.n2880 VSS 0.00606f
 C3249 VDD.n2881 VSS 0.00606f
 C3250 VDD.n2882 VSS 0.0857f
 C3251 VDD.t68 VSS 0.12051f
-C3252 VDD.n2883 VSS 0.17942f
+C3252 VDD.n2883 VSS 0.17943f
 C3253 VDD.n2884 VSS 0.26512f
 C3254 VDD.n2885 VSS 0.00606f
 C3255 VDD.n2886 VSS 0.00606f
@@ -16359,10 +16359,10 @@ C3261 VDD.n2890 VSS 0.05738f
 C3262 VDD.n2891 VSS 0.01315f
 C3263 VDD.n2892 VSS 0.00606f
 C3264 VDD.n2893 VSS 0.00606f
-C3265 VDD.n2894 VSS 0.19281f
+C3265 VDD.n2894 VSS 0.19282f
 C3266 VDD.n2895 VSS 0.00606f
-C3267 VDD.n2896 VSS 0.19281f
-C3268 VDD.n2897 VSS 0.19281f
+C3267 VDD.n2896 VSS 0.19282f
+C3268 VDD.n2897 VSS 0.19282f
 C3269 VDD.n2898 VSS 0.00606f
 C3270 VDD.n2899 VSS 0.00606f
 C3271 VDD.n2900 VSS 0.01439f
@@ -16378,7 +16378,7 @@ C3280 VDD.n2909 VSS 0.01439f
 C3281 VDD.n2910 VSS 0.00606f
 C3282 VDD.n2911 VSS 0.00606f
 C3283 VDD.n2912 VSS 0.10444f
-C3284 VDD.n2913 VSS 0.19281f
+C3284 VDD.n2913 VSS 0.19282f
 C3285 VDD.n2914 VSS 0.00606f
 C3286 VDD.n2915 VSS 0.00606f
 C3287 VDD.n2916 VSS 0.01515f
@@ -16386,10 +16386,10 @@ C3288 VDD.n2917 VSS 0.01515f
 C3289 VDD.n2918 VSS 0.01515f
 C3290 VDD.n2919 VSS 0.00606f
 C3291 VDD.n2920 VSS 0.00606f
-C3292 VDD.n2921 VSS 0.19281f
+C3292 VDD.n2921 VSS 0.19282f
 C3293 VDD.n2922 VSS 0.00606f
-C3294 VDD.n2923 VSS 0.19281f
-C3295 VDD.n2924 VSS 0.19281f
+C3294 VDD.n2923 VSS 0.19282f
+C3295 VDD.n2924 VSS 0.19282f
 C3296 VDD.n2925 VSS 0.00606f
 C3297 VDD.n2926 VSS 0.00606f
 C3298 VDD.n2927 VSS 0.01439f
@@ -16414,11 +16414,11 @@ C3316 VDD.n2944 VSS 0.05738f
 C3317 VDD.n2945 VSS 0.00789f
 C3318 VDD.n2946 VSS 0.00606f
 C3319 VDD.n2947 VSS 0.00606f
-C3320 VDD.n2948 VSS 0.19281f
+C3320 VDD.n2948 VSS 0.19282f
 C3321 VDD.n2949 VSS 0.00606f
 C3322 VDD.n2950 VSS 0.14729f
-C3323 VDD.n2951 VSS 0.19281f
-C3324 VDD.n2952 VSS 0.19281f
+C3323 VDD.n2951 VSS 0.19282f
+C3324 VDD.n2952 VSS 0.19282f
 C3325 VDD.n2953 VSS 0.00606f
 C3326 VDD.n2954 VSS 0.00606f
 C3327 VDD.n2955 VSS 0.01439f
@@ -16432,7 +16432,7 @@ C3334 VDD.n2962 VSS 0.01439f
 C3335 VDD.n2963 VSS 0.01439f
 C3336 VDD.n2964 VSS 0.00606f
 C3337 VDD.n2965 VSS 0.00606f
-C3338 VDD.n2966 VSS 0.19281f
+C3338 VDD.n2966 VSS 0.19282f
 C3339 VDD.n2967 VSS 0.11783f
 C3340 VDD.n2968 VSS 0.00606f
 C3341 VDD.n2969 VSS 0.00606f
@@ -16441,10 +16441,10 @@ C3343 VDD.n2971 VSS 0.01515f
 C3344 VDD.n2972 VSS 0.01515f
 C3345 VDD.n2973 VSS 0.00606f
 C3346 VDD.n2974 VSS 0.00606f
-C3347 VDD.n2975 VSS 0.19281f
+C3347 VDD.n2975 VSS 0.19282f
 C3348 VDD.n2976 VSS 0.00606f
-C3349 VDD.n2977 VSS 0.19281f
-C3350 VDD.n2978 VSS 0.19281f
+C3349 VDD.n2977 VSS 0.19282f
+C3350 VDD.n2978 VSS 0.19282f
 C3351 VDD.n2979 VSS 0.00606f
 C3352 VDD.n2980 VSS 0.00606f
 C3353 VDD.n2981 VSS 0.01439f
@@ -16458,8 +16458,8 @@ C3360 VDD.n2988 VSS 0.01439f
 C3361 VDD.n2989 VSS 0.01439f
 C3362 VDD.n2990 VSS 0.00606f
 C3363 VDD.n2991 VSS 0.00606f
-C3364 VDD.n2992 VSS 0.19281f
-C3365 VDD.n2993 VSS 0.19281f
+C3364 VDD.n2992 VSS 0.19282f
+C3365 VDD.n2993 VSS 0.19282f
 C3366 VDD.n2994 VSS 0.00606f
 C3367 VDD.n2995 VSS 0.00606f
 C3368 VDD.n2996 VSS 0.01515f
@@ -16468,7 +16468,7 @@ C3370 VDD.n2998 VSS 0.05738f
 C3371 VDD.n2999 VSS 0.01378f
 C3372 VDD.n3000 VSS 0.00606f
 C3373 VDD.n3001 VSS 0.00606f
-C3374 VDD.n3002 VSS 0.19281f
+C3374 VDD.n3002 VSS 0.19282f
 C3375 VDD.n3003 VSS 0.00606f
 C3376 VDD.n3004 VSS 0.07498f
 C3377 VDD.t58 VSS 0.12051f
@@ -16486,8 +16486,8 @@ C3388 VDD.n3015 VSS 0.01439f
 C3389 VDD.n3016 VSS 0.01439f
 C3390 VDD.n3017 VSS 0.00606f
 C3391 VDD.n3018 VSS 0.00606f
-C3392 VDD.n3019 VSS 0.19281f
-C3393 VDD.n3020 VSS 0.19281f
+C3392 VDD.n3019 VSS 0.19282f
+C3393 VDD.n3020 VSS 0.19282f
 C3394 VDD.n3021 VSS 0.00606f
 C3395 VDD.n3022 VSS 0.00606f
 C3396 VDD.n3023 VSS 0.01515f
@@ -16495,7 +16495,7 @@ C3397 VDD.n3024 VSS 0.01515f
 C3398 VDD.n3025 VSS 0.01515f
 C3399 VDD.n3026 VSS 0.00606f
 C3400 VDD.n3027 VSS 0.00606f
-C3401 VDD.n3028 VSS 0.19281f
+C3401 VDD.n3028 VSS 0.19282f
 C3402 VDD.n3029 VSS 0.00606f
 C3403 VDD.n3030 VSS 0.14997f
 C3404 VDD.t56 VSS 0.12051f
@@ -16513,8 +16513,8 @@ C3415 VDD.n3041 VSS 0.01439f
 C3416 VDD.n3042 VSS 0.01439f
 C3417 VDD.n3043 VSS 0.00606f
 C3418 VDD.n3044 VSS 0.00606f
-C3419 VDD.n3045 VSS 0.19281f
-C3420 VDD.n3046 VSS 0.19281f
+C3419 VDD.n3045 VSS 0.19282f
+C3420 VDD.n3046 VSS 0.19282f
 C3421 VDD.n3047 VSS 0.00606f
 C3422 VDD.n3048 VSS 0.00606f
 C3423 VDD.n3049 VSS 0.01063f
@@ -16526,7 +16526,7 @@ C3428 VDD.n3054 VSS 0.00606f
 C3429 VDD.n3055 VSS 0.16068f
 C3430 VDD.t54 VSS 0.07231f
 C3431 VDD.n3056 VSS 0.00606f
-C3432 VDD.n3057 VSS 0.19281f
+C3432 VDD.n3057 VSS 0.19282f
 C3433 VDD.n3058 VSS 0.15264f
 C3434 VDD.n3059 VSS 0.00606f
 C3435 VDD.n3060 VSS 0.00606f
@@ -16541,8 +16541,8 @@ C3443 VDD.n3068 VSS 0.01439f
 C3444 VDD.n3069 VSS 0.01439f
 C3445 VDD.n3070 VSS 0.00606f
 C3446 VDD.n3071 VSS 0.00606f
-C3447 VDD.n3072 VSS 0.19281f
-C3448 VDD.n3073 VSS 0.19281f
+C3447 VDD.n3072 VSS 0.19282f
+C3448 VDD.n3073 VSS 0.19282f
 C3449 VDD.n3074 VSS 0.00606f
 C3450 VDD.n3075 VSS 0.00606f
 C3451 VDD.n3076 VSS 0.01515f
@@ -16569,8 +16569,8 @@ C3471 VDD.n3095 VSS 0.01439f
 C3472 VDD.n3096 VSS 0.01439f
 C3473 VDD.n3097 VSS 0.00606f
 C3474 VDD.n3098 VSS 0.00606f
-C3475 VDD.n3099 VSS 0.19281f
-C3476 VDD.n3100 VSS 0.19281f
+C3475 VDD.n3099 VSS 0.19282f
+C3476 VDD.n3100 VSS 0.19282f
 C3477 VDD.n3101 VSS 0.00606f
 C3478 VDD.n3102 VSS 0.00606f
 C3479 VDD.n3103 VSS 0.01042f
@@ -16580,16 +16580,16 @@ C3482 VDD.n3106 VSS 0.00606f
 C3483 VDD.n3107 VSS 0.00606f
 C3484 VDD.n3108 VSS 0.1821f
 C3485 VDD.n3109 VSS 0.00606f
-C3486 VDD.n3110 VSS 0.19281f
+C3486 VDD.n3110 VSS 0.19282f
 C3487 VDD.n3111 VSS 0.00606f
 C3488 VDD.n3112 VSS 0.00606f
-C3489 VDD.n3113 VSS 0.19281f
+C3489 VDD.n3113 VSS 0.19282f
 C3490 VDD.n3114 VSS 0.00606f
 C3491 VDD.n3115 VSS 0.10712f
 C3492 VDD.t50 VSS 0.07231f
 C3493 VDD.n3116 VSS 0.12854f
-C3494 VDD.n3117 VSS 0.19281f
-C3495 VDD.n3118 VSS 0.19281f
+C3494 VDD.n3117 VSS 0.19282f
+C3495 VDD.n3118 VSS 0.19282f
 C3496 VDD.n3119 VSS 0.00606f
 C3497 VDD.n3120 VSS 0.00606f
 C3498 VDD.n3121 VSS 0.01515f
@@ -16604,14 +16604,14 @@ C3506 VDD.n3127 VSS 0.00606f
 C3507 VDD.n3128 VSS 0.14997f
 C3508 VDD.n3129 VSS 0.00606f
 C3509 VDD.n3130 VSS 0.00606f
-C3510 VDD.n3131 VSS 0.19281f
-C3511 VDD.n3132 VSS 0.19281f
-C3512 VDD.n3133 VSS 0.19281f
+C3510 VDD.n3131 VSS 0.19282f
+C3511 VDD.n3132 VSS 0.19282f
+C3512 VDD.n3133 VSS 0.19282f
 C3513 VDD.n3134 VSS 0.00606f
 C3514 VDD.n3135 VSS 0.13926f
 C3515 VDD.t48 VSS 0.12051f
 C3516 VDD.n3136 VSS 0.12586f
-C3517 VDD.n3137 VSS 0.19281f
+C3517 VDD.n3137 VSS 0.19282f
 C3518 VDD.n3138 VSS 0.00606f
 C3519 VDD.n3139 VSS 0.00606f
 C3520 VDD.n3140 VSS 0.01515f
@@ -16619,12 +16619,12 @@ C3521 VDD.n3141 VSS 0.01515f
 C3522 VDD.n3142 VSS 0.01515f
 C3523 VDD.n3143 VSS 0.00606f
 C3524 VDD.n3144 VSS 0.00606f
-C3525 VDD.n3145 VSS 0.19281f
+C3525 VDD.n3145 VSS 0.19282f
 C3526 VDD.n3146 VSS 0.00606f
-C3527 VDD.n3147 VSS 0.19281f
+C3527 VDD.n3147 VSS 0.19282f
 C3528 VDD.n3148 VSS 0.00606f
-C3529 VDD.n3149 VSS 0.19281f
-C3530 VDD.n3150 VSS 0.19281f
+C3529 VDD.n3149 VSS 0.19282f
+C3530 VDD.n3150 VSS 0.19282f
 C3531 VDD.n3151 VSS 0.16068f
 C3532 VDD.t6 VSS 0.12051f
 C3533 VDD.n3152 VSS 0.00606f
@@ -16642,15 +16642,15 @@ C3544 VDD.n3160 VSS 0.05738f
 C3545 VDD.n3161 VSS 0.0081f
 C3546 VDD.n3162 VSS 0.00606f
 C3547 VDD.n3163 VSS 0.00606f
-C3548 VDD.n3164 VSS 0.19281f
+C3548 VDD.n3164 VSS 0.19282f
 C3549 VDD.n3165 VSS 0.00606f
-C3550 VDD.n3166 VSS 0.19281f
-C3551 VDD.n3167 VSS 0.19281f
+C3550 VDD.n3166 VSS 0.19282f
+C3551 VDD.n3167 VSS 0.19282f
 C3552 VDD.n3168 VSS 0.00606f
 C3553 VDD.n3169 VSS 0.16871f
 C3554 VDD.t36 VSS 0.12051f
 C3555 VDD.n3170 VSS 0.00606f
-C3556 VDD.n3171 VSS 0.19281f
+C3556 VDD.n3171 VSS 0.19282f
 C3557 VDD.n3172 VSS 0.16336f
 C3558 VDD.t4 VSS 0.07231f
 C3559 VDD.n3173 VSS 0.05356f
@@ -16661,16 +16661,16 @@ C3563 VDD.n3177 VSS 0.01515f
 C3564 VDD.n3178 VSS 0.01515f
 C3565 VDD.n3179 VSS 0.00606f
 C3566 VDD.n3180 VSS 0.00606f
-C3567 VDD.n3181 VSS 0.19281f
+C3567 VDD.n3181 VSS 0.19282f
 C3568 VDD.n3182 VSS 0.00606f
 C3569 VDD.n3183 VSS 0.00606f
-C3570 VDD.n3184 VSS 0.19281f
-C3571 VDD.n3185 VSS 0.19281f
+C3570 VDD.n3184 VSS 0.19282f
+C3571 VDD.n3185 VSS 0.19282f
 C3572 VDD.n3186 VSS 0.09373f
 C3573 VDD.t44 VSS 0.12051f
 C3574 VDD.n3187 VSS 0.00606f
-C3575 VDD.n3188 VSS 0.19281f
-C3576 VDD.n3189 VSS 0.19281f
+C3575 VDD.n3188 VSS 0.19282f
+C3576 VDD.n3189 VSS 0.19282f
 C3577 VDD.n3190 VSS 0.17139f
 C3578 VDD.n3191 VSS 0.00606f
 C3579 VDD.n3192 VSS 0.00606f
@@ -16680,17 +16680,17 @@ C3582 VDD.n3195 VSS 0.05738f
 C3583 VDD.n3196 VSS 0.01294f
 C3584 VDD.n3197 VSS 0.00606f
 C3585 VDD.n3198 VSS 0.00606f
-C3586 VDD.n3199 VSS 0.19281f
+C3586 VDD.n3199 VSS 0.19282f
 C3587 VDD.n3200 VSS 0.00606f
-C3588 VDD.n3201 VSS 0.19281f
+C3588 VDD.n3201 VSS 0.19282f
 C3589 VDD.n3202 VSS 0.00606f
 C3590 VDD.n3203 VSS 0.13926f
 C3591 VDD.t2 VSS 0.07231f
 C3592 VDD.n3204 VSS 0.17407f
-C3593 VDD.n3205 VSS 0.19281f
+C3593 VDD.n3205 VSS 0.19282f
 C3594 VDD.n3206 VSS 0.00606f
-C3595 VDD.n3207 VSS 0.19281f
-C3596 VDD.n3208 VSS 0.19281f
+C3595 VDD.n3207 VSS 0.19282f
+C3596 VDD.n3208 VSS 0.19282f
 C3597 VDD.n3209 VSS 0.00606f
 C3598 VDD.n3210 VSS 0.00606f
 C3599 VDD.n3211 VSS 0.01515f
@@ -16698,17 +16698,17 @@ C3600 VDD.n3212 VSS 0.01515f
 C3601 VDD.n3213 VSS 0.01515f
 C3602 VDD.n3214 VSS 0.00606f
 C3603 VDD.n3215 VSS 0.00606f
-C3604 VDD.n3216 VSS 0.19281f
+C3604 VDD.n3216 VSS 0.19282f
 C3605 VDD.n3217 VSS 0.00606f
 C3606 VDD.n3218 VSS 0.13658f
 C3607 VDD.t0 VSS 0.12051f
 C3608 VDD.n3219 VSS 0.12854f
 C3609 VDD.n3220 VSS 0.00606f
-C3610 VDD.n3221 VSS 0.19281f
+C3610 VDD.n3221 VSS 0.19282f
 C3611 VDD.n3222 VSS 0.00606f
-C3612 VDD.n3223 VSS 0.19281f
-C3613 VDD.n3224 VSS 0.19281f
-C3614 VDD.n3225 VSS 0.19281f
+C3612 VDD.n3223 VSS 0.19282f
+C3613 VDD.n3224 VSS 0.19282f
+C3614 VDD.n3225 VSS 0.19282f
 C3615 VDD.n3226 VSS 0.00606f
 C3616 VDD.n3227 VSS 0.00606f
 C3617 VDD.n3228 VSS 0.01147f
@@ -16722,15 +16722,15 @@ C3624 VDD.t40 VSS 0.07231f
 C3625 VDD.n3235 VSS 0.00606f
 C3626 VDD.n3236 VSS 0.00606f
 C3627 VDD.n3237 VSS 0.13122f
-C3628 VDD.n3238 VSS 0.19281f
-C3629 VDD.n3239 VSS 0.19281f
+C3628 VDD.n3238 VSS 0.19282f
+C3629 VDD.n3239 VSS 0.19282f
 C3630 VDD.n3240 VSS 0.00606f
 C3631 VDD.n3241 VSS 0.00606f
-C3632 VDD.n3242 VSS 0.17942f
+C3632 VDD.n3242 VSS 0.17943f
 C3633 VDD.n3243 VSS 0.17407f
 C3634 VDD.t223 VSS 0.12051f
 C3635 VDD.n3244 VSS 0.09105f
-C3636 VDD.n3245 VSS 0.19281f
+C3636 VDD.n3245 VSS 0.19282f
 C3637 VDD.n3246 VSS 0.00606f
 C3638 VDD.n3247 VSS 0.00606f
 C3639 VDD.n3248 VSS 0.01515f
@@ -16741,16 +16741,16 @@ C3643 VDD.n3252 VSS 0.00606f
 C3644 VDD.n3253 VSS 0.00606f
 C3645 VDD.n3254 VSS 0.0857f
 C3646 VDD.n3255 VSS 0.00606f
-C3647 VDD.n3256 VSS 0.19281f
+C3647 VDD.n3256 VSS 0.19282f
 C3648 VDD.n3257 VSS 0.00606f
-C3649 VDD.n3258 VSS 0.19281f
-C3650 VDD.n3259 VSS 0.19281f
+C3649 VDD.n3258 VSS 0.19282f
+C3650 VDD.n3259 VSS 0.19282f
 C3651 VDD.n3260 VSS 0.09373f
 C3652 VDD.t225 VSS 0.07231f
 C3653 VDD.n3261 VSS 0.13122f
 C3654 VDD.n3262 VSS 0.00606f
-C3655 VDD.n3263 VSS 0.19281f
-C3656 VDD.n3264 VSS 0.19281f
+C3655 VDD.n3263 VSS 0.19282f
+C3656 VDD.n3264 VSS 0.19282f
 C3657 VDD.n3265 VSS 0.00606f
 C3658 VDD.n3266 VSS 0.00606f
 C3659 VDD.n3267 VSS 0.00958f
@@ -16775,7 +16775,7 @@ C3677 VDD.n3284 VSS 0.00606f
 C3678 VDD.n3285 VSS 0.00606f
 C3679 VDD.n3286 VSS 0.16068f
 C3680 VDD.n3287 VSS 0.29458f
-C3681 VDD.n3288 VSS 0.19281f
+C3681 VDD.n3288 VSS 0.19282f
 C3682 VDD.n3289 VSS 0.01377f
 C3683 VDD.n3290 VSS 0.01384f
 C3684 VDD.n3291 VSS 0.01384f
@@ -16911,7 +16911,7 @@ C3813 VDD.n3420 VSS 0.00606f
 C3814 VDD.n3421 VSS 0.00749f
 C3815 VDD.n3422 VSS 0.01384f
 C3816 VDD.n3423 VSS 0.01384f
-C3817 VDD.n3425 VSS 0.19281f
+C3817 VDD.n3425 VSS 0.19282f
 C3818 VDD.n3426 VSS 0.29458f
 C3819 VDD.n3427 VSS 0.00606f
 C3820 VDD.n3428 VSS 0.00606f
@@ -17186,7 +17186,7 @@ C4088 VDD.n3685 VSS 0.00606f
 C4089 VDD.n3686 VSS 0.00606f
 C4090 VDD.n3687 VSS 0.01349f
 C4091 VDD.n3688 VSS 0.01349f
-C4092 VDD.n3690 VSS 0.54635f
+C4092 VDD.n3690 VSS 0.54636f
 C4093 VDD.n3692 VSS 0.00606f
 C4094 VDD.n3693 VSS 0.00606f
 C4095 VDD.n3694 VSS 0.06099f
@@ -17465,9 +17465,9 @@ C4367 en.t2 VSS 0.03848f
 C4368 en.t4 VSS 0.0543f
 C4369 en.n2 VSS 1.30586f
 C4370 en.n3 VSS 0.92742f
-C4371 vcm.t2 VSS 3.58851f
-C4372 vcm.t3 VSS 3.30676f
-C4373 vcm.n0 VSS 0.15528f
+C4371 vcm.t2 VSS 3.58885f
+C4372 vcm.t3 VSS 3.30707f
+C4373 vcm.n0 VSS 0.15529f
 C4374 vcm.n1 VSS 0
 C4375 vcm.n2 VSS 0.00343f
 C4376 vcm.n3 VSS 0
@@ -17487,18 +17487,18 @@ C4389 vcm.n14 VSS 0
 C4390 vcm.n15 VSS 0
 C4391 vcm.n16 VSS 0
 C4392 vcm.n17 VSS 0
-C4393 vcm.n18 VSS 0.00171f
-C4394 vcm.n19 VSS 0.00429f
-C4395 vcm.n20 VSS 0.00171f
+C4393 vcm.n18 VSS 0.00172f
+C4394 vcm.n19 VSS 0.00435f
+C4395 vcm.n20 VSS 0.00172f
 C4396 vcm.n21 VSS 0
 C4397 vcm.n22 VSS 0
-C4398 vcm.n23 VSS 0.00257f
-C4399 vcm.n24 VSS 0.00257f
+C4398 vcm.n23 VSS 0.00255f
+C4399 vcm.n24 VSS 0.0026f
 C4400 vcm.n25 VSS 0
 C4401 vcm.n26 VSS 0
 C4402 vcm.n27 VSS 0
 C4403 vcm.n28 VSS 0
 C4404 vcm.n29 VSS 0
-C4405 vcm.n30 VSS 0.0561f
-C4406 vcm.n31 VSS 0.23542f
+C4405 vcm.n30 VSS 0.05606f
+C4406 vcm.n31 VSS 0.23544f
 .ends

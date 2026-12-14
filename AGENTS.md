@@ -91,7 +91,7 @@ One-time, per checkout (gitignored caches the flows need):
 | `tools/layout [block…]` | Regenerate block layouts (`analog/layout/gen/<block>.py`, or LibreLane for `openlane/<block>`) and check each: magic DRC, KLayout DRC, antenna, netgen LVS vs the xschem schematic. One summary line per block (`analog/build/lvs/summary.txt`, logs `analog/build/lvs/<block>.{gen,check}.log`). |
 | `tools/layout_report [block…]` | Layout analysis → `docs/modules/layout/<block>/*.png`, `metrics.json`, `<block>.md`, the cross-block `docs/modules/layout/scorecard.png`, `docs/modules/layout.md`, `docs/info.md` layout sections. Reads the GDS and `analog/layout/pex/<block>.spice` — **re-extract first** or ΔC / R numbers are stale. |
 | `tools/regress [module…]` | ngspice regressions (`analog/sim/<m>/test_<m>.py`) → `docs/modules/<m>.md` + figures + `metrics.json`, then the status table in `docs/info.md`. Runs `wirecheck` on all schematics first. |
-| `tools/tile [check\|macro]` | Tiny Tapeout tile: place + route (`analog/layout/gen/tile.py`, floorplan `analog/layout/floorplan/floorplan.json`), check (precheck, DRC, antenna, LVS: `analog/layout/check_tile.sh`), export `gds/` + `lef/` (`analog/layout/export_tt.sh`). `check`: check only. `macro`: harden the digital macro with LibreLane first. ~15–20 min. |
+| `tools/tile [check\|macro]` | Tiny Tapeout tile: place + route (`analog/layout/gen/tile.py`, floorplan `analog/layout/floorplan/floorplan.json`), check (stale block copies, precheck, DRC, antenna, LVS: `analog/layout/check_tile.sh`, last line `TILE CHECK PASS\|FAIL`, exit 1 on any failure), export `gds/` + `lef/` (`analog/layout/export_tt.sh`). Stops at routing if any net is unrouted. `check`: check only. `macro`: harden the digital macro with LibreLane first. ~15–20 min. |
 | `tools/iterate [--sim] <block>` | One layout iteration: `tools/layout` + `layout/pex.sh` + `tools/layout_report` + print non-green metrics. `--sim`: also the nominal-corner extracted regression (`tools/regress --fast --pex`). |
 | `tools/merge_docs` | After `git merge origin/main` on a block branch: resolve conflicts in generated aggregate docs (`trend.json` = union of both sides; other `docs/` files = this branch's copy), rebuild them (`tools/layout_report --docs`), stage without deletions. |
 | `tools/schematics` | Build the interactive schematic viewer locally (`build/site/schematics/`). |
@@ -178,9 +178,10 @@ for schematic sims; layout LVS references drop them (`write_ref(..., drop=r'^C[w
 
 ### Tile
 
-Any block GDS change must be followed by `tools/tile` before the PR: the committed tile in `gds/` embeds
-copies of the blocks, and a stale tile breaks the *next* PR's `tile_check` (SERDESPHY-13). The router
-failing a net is printed (`FAIL <net>: …`, `tile: routed N / M`) but does not stop the build — read it.
+Any block GDS change must be followed by `tools/tile` before the PR (and `tools/layout pll` / `serdes_bias` first
+when the block lives inside them): the committed tile in `gds/` embeds copies of the blocks. CI's `tile_check`
+fails on a stale copy (`check_tile.sh` stage `stale`), on any DRC / antenna error, LVS or precheck failure
+(`TILE CHECK PASS` is required). `tile.py` exits 1 if any net is unrouted (route.json has each reason).
 
 ### Typical run times (Mac, 10 CPUs, single job)
 
@@ -329,6 +330,13 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
 
 ## 10. Lessons learned (short list)
 
+- **GDS files carry no PCell context** (`lay.Block.write`: `write_context_info = False`). With context, any reader
+  that has the sky130 PCell library loaded (KLayout in the tools image, or `lay.py`) silently *regenerates* each PCell
+  variant from its parameters and drops whatever was drawn into it afterwards (`flare()` via arrays, edited
+  contacts): pll held a pll_cp 2844 shapes off the signed-off block, the tile a tx_cml 1704 off, serdes_bias a
+  bias_gen 254 off — all still DRC / LVS clean, so nothing else noticed. Compare geometry with the plain
+  `klayout.db` Python module (no PCell library), never inside `klayout -b`. `check_tile.sh` stage `stale` does
+  exactly that for every block copy in the tile, nested ones included.
 - Moving a device away from its pin raises that net's C and Elmore delay — check `pex_resist.png`.
 - Well-edge (WPE) spread comes from members seeing different regimes of the nearest nwell (vertical vs a
   corner): put a matched group fully under/over one well or far from all of them.
