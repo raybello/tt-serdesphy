@@ -36,6 +36,13 @@ xquartz_up() {
 
 start() {
   xquartz_up
+  # one GUI container per machine: refuse to drive one that shows another checkout's files
+  local other; other=$(osic_container_repo)
+  if [ -n "$(state)" ] && [ "$other" != "$REPO" ]; then
+    echo "tools/osic-x: $OSIC_CONTAINER mounts $other, not $REPO." >&2
+    echo "  Use tools/osic-x from that checkout, or 'tools/osic-x rm' and start it here." >&2
+    exit 1
+  fi
   case "$(state)" in
     true) return 0 ;;
     false) docker start "$OSIC_CONTAINER" >/dev/null; return ;;
