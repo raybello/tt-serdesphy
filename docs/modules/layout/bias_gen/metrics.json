@@ -1,8 +1,8 @@
 {
  "block": "bias_gen",
- "rev": "c7b9bd0+wt",
- "run": "2026-12-12 10:31",
- "elapsed_s": 21.3,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:37",
+ "elapsed_s": 32.5,
  "metrics": [
   {
    "name": "bounding box",
@@ -313,12 +313,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-12 10:31",
+   "note": "9 of 9; docs/modules/pex/bias.md, run 2026-12-14 07:07",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 7.26214285714287,
+   "value": 7.261857142857143,
    "unit": "%",
    "lo": 10,
    "hi": null,

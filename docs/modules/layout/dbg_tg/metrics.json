@@ -1,8 +1,8 @@
 {
  "block": "dbg_tg",
- "rev": "01b4d6b",
- "run": "2026-12-10 03:16",
- "elapsed_s": 11.0,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:39",
+ "elapsed_s": 14.7,
  "metrics": [
   {
    "name": "bounding box",
@@ -145,12 +145,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "10 of 10; docs/modules/pex/debug_mux.md, run 2026-12-09 04:00",
+   "note": "10 of 10; docs/modules/pex/debug_mux.md, run 2026-12-10 20:39",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 38.93751820000001,
+   "value": 38.911055999999995,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -162,19 +162,19 @@
   },
   {
    "name": "headline degradation",
-   "value": 18.423153916795428,
+   "value": 19.19179926226461,
    "unit": "%",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:+.1f}",
    "area": "Result",
-   "note": "vctrl step on deselect (charge injection): 1.87 \u2192 2.21 mV",
+   "note": "vctrl step on deselect (charge injection): 1.87 \u2192 2.23 mV",
    "level": "info"
   },
   {
    "name": "vctrl step on deselect (charge injection) (extracted)",
-   "value": 2.2142560000000255,
+   "value": 2.2286279999998992,
    "unit": "mV",
    "lo": null,
    "hi": 5,

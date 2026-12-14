@@ -202,6 +202,10 @@ def main():
         terms.setdefault(j['name'], set()).update(t for tt in j['terms'] for t in tt)
     fill_notches(R, b, list(terms), {n: sorted(v) for n, v in terms.items()})
     bad = [n for n, v in ok.items() if not v]
+    floating = [n for n, v in ok.items() if v and not R.label_ok(n)]
+    if floating:              # a net whose label floats is unnamed for LVS naming and the layout scorecard
+        print(f'ERROR: tile: label off its own metal: {floating}')
+        bad += floating
     print(f'tile: routed {len(ok) - len(bad)} / {len(ok)}' + (f', FAILED {bad}' if bad else ''))
     os.makedirs(OUT, exist_ok=True)
     json.dump({'insts': insts, 'report': R.report, 'failed': bad}, open(os.path.join(OUT, 'route.json'), 'w'), indent=1,

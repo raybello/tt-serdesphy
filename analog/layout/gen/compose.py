@@ -16,10 +16,11 @@ Pins are found from the pin / label texts on met1..met4 (cell_pins).
 """
 import math
 import os
+import sys
 
 import pya
 
-from lay import Block, Fet, box, snap, tap_stripe, ring, PIN, LBL
+from lay import REPO, Block, Fet, box, snap, tap_stripe, ring, PIN, LBL
 from passives import PolyRes, mim, CAPM_ENC_M3
 from rows import build
 import route
@@ -262,7 +263,7 @@ class Compose:
 
     def route(self, nets, skip=(), w=None, layers=None, margin=12, avoid=None, avoid_dist=2.0, avoid_cost=3.0,
               branch=(), zones=None, follow=None, match=None, match_bus=None, with_terms=False, pad=None,
-              layer_cost=None):
+              layer_cost=None, match_total=False):
         """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
         overrides {net: value}. avoid: {net: [other nets]}: the route of net pays avoid_cost (falling to 0 at
         avoid_dist um) next to those nets' pins and already-routed wires (route the victims first: a clock-class net
@@ -271,6 +272,10 @@ class Compose:
         parts, the plate hangs off it). Returns the router's report."""
         bb = self.b.cell.dbbox()
         assert bb.left >= -1e-6 and bb.bottom >= -1e-6, bb
+        # match_total: each matched net's metal already in the parts (channel tracks, stubs), measured exactly as
+        # the scorecard measures differential dL (layout/viz pexmap.wire_lengths), so the router equalises totals
+        mnets = sorted({n for m in (match or ()) for n in m[:2]})
+        base = self.metal_lengths(mnets, 'pre') if match_total and mnets else {}
         R = Router(self.ly, self.b.cell, bb.right + 5, bb.top + 5)
         R.out = self.b.cell
         terms = {}
@@ -333,7 +338,7 @@ class Compose:
         for m in (match or ()):
             a, b = m[0], m[1]
             tol = m[2] if len(m) > 2 else 1.0
-            R.match_length(a, b, tol=tol)
+            R.match_length(a, b, tol=tol, base=(base.get(a, 0.0), base.get(b, 0.0)))
         for mb in (match_bus or ()):
             bus, tol = mb if isinstance(mb, tuple) else (mb, 4.0)
             R.match_bus(bus, tol=tol)
@@ -342,10 +347,38 @@ class Compose:
                 added = R._elongate(n, um, tol=1.0, layers=('m3', 'm4', 'm2'))
                 print(f'  pad {n}: +{added:.1f} um (asked {um:.1f})')
         fill_notches(R, self.b, order, terms, with_terms=with_terms)
+        if match_total and mnets:                   # what the scorecard will see: total dL of every matched pair
+            post = self.metal_lengths(mnets, 'post')
+            for m in (match or ()):
+                print(f'  match_total {m[0]}/{m[1]}: {post.get(m[0], 0):.1f} vs {post.get(m[1], 0):.1f} um '
+                      f'(dL {abs(post.get(m[0], 0) - post.get(m[1], 0)):.1f})')
+
+        floating = [n for n in order if ok[n] and not R.label_ok(n)]
+        if floating:          # every label-based tool (LVS naming, the layout scorecard) would lose these nets
+            print(f'ERROR: {self.b.name}: label off its own metal: {floating}')
         bad = [n for n in order if not ok[n]]
         print(f'{self.b.name}: routed {len(order) - len(bad)} / {len(order)}' + (f', FAILED {bad}' if bad else ''))
         self.report = R.report
         return R.report
+
+    def metal_lengths(self, names, tag):
+        """{net: metal length (um)} of the block as drawn so far, by the scorecard's own measure (layout/viz:
+        connectivity from the labels, m1..m4 perimeter / 2 per net). Written to a scratch GDS per call (the viz
+        net extraction caches by path)."""
+        import importlib
+        path = os.path.join(REPO, 'build', 'match_total', f'{self.b.name}_{tag}.gds')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        opt = pya.SaveLayoutOptions()
+        opt.select_cell(self.b.cell.cell_index())
+        opt.write_context_info = False
+        self.ly.write(path, opt)
+        viz = os.path.join(REPO, 'layout', 'viz')
+        if viz not in sys.path:
+            sys.path.insert(0, viz)
+        VC, VP = importlib.import_module('common'), importlib.import_module('pexmap')
+        lay = VC.Lay(self.b.name, gds=path, meta={})
+        lens = VP.wire_lengths(self.b.name, lay, nets=VC.nets(lay))
+        return {n: lens.get(n, 0.0) for n in names}
 
     def pin(self, inst, net, name=None):
         """A block pin on a part's pin (the part's metal under its label), named name or net."""

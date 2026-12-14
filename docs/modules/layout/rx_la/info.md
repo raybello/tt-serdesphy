@@ -1,4 +1,4 @@
-**Layout quality (rx_la, `?`)**: worst clock-to-high-Z coupling 0.238 fF; worst differential ΔC 9.46 %; worst gradient-induced mismatch 0.038 %; worst centroid offset 3.77 µm; worst IR drop VDD 3.25 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
+**Layout quality (rx_la, `a917a91+wt`)**: worst clock-to-high-Z coupling 0.238 fF; worst differential ΔC 9.11 %; worst gradient-induced mismatch 0.038 %; worst centroid offset 3.77 µm; worst IR drop VDD 3.25 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
 
 | Layout analysis | Result |
 |:----|:--------|

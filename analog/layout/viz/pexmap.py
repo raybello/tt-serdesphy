@@ -479,6 +479,14 @@ def analyse_dl(block, lay, rev, outdir, nets=None):
             bus.append((g, max(vs) - min(vs), min(vs), max(vs)))
     data['dl'] = dl
     data['bus'] = bus
+    # a declared pair / bus net the extraction can't name (no label on its metal: e.g. a router trombone cut the
+    # segment under it) would silently drop out of the dL / dC checks: count it, red unless 0 (SERDESPHY-14)
+    want = sorted({n for p in pairs for n in p} | {n for g in eqs for n in g})
+    missing = [n for n in want if n not in lens]
+    if block != 'tile':
+        mets.append(C.metric('matched nets missing', len(missing), '', hi=0, area='Matching', fmt='{:.0f}',
+                             note=(', '.join(missing) + ' (unnamed: label off its metal)') if missing else
+                             f'all {len(want)} found'))
     if dl:
         w = max(dl, key=lambda t: abs(t[4]))
         mets.append(C.metric('worst differential ΔL', abs(w[4]), 'µm', hi=2.0, area='Matching', fmt='{:.1f}',
