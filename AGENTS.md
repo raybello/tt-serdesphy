@@ -68,8 +68,9 @@ One-time, per checkout (gitignored caches the flows need):
 
 - sshfs: after editing on the Mac the container can see a stale/partial file for ~30 s; deleting dirs from
   the Mac while the container uses them leaves stale entries.
-- A missing `analog/build/pyold` makes the generator exit early *without an error*; `tools/layout` then
-  checks the old GDS and prints PASS (SERDESPHY-12). Check `git status` shows the GDS changed.
+- A missing `analog/build/pyold` makes the generator exit early. `tools/layout` reports it as
+  `GENERATE FAILED (exit status …, layout/<b>.gds not rewritten …)`: it checks the generator's exit status, its
+  log, and that the GDS was rewritten during the run (SERDESPHY-12). It never checks a stale GDS as new.
 - The user's zsh has a `cmp` function (runs cmake): use `/usr/bin/cmp`.
 - ngspice instance names are case-insensitive (`VD` vs `Vd` collide).
 - Restarting Colima kills running simulations.

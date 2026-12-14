@@ -10,8 +10,10 @@ REPO=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$REPO"
 sim=; [ "${1:-}" = --sim ] && { sim=1; shift; }
 b=${1:?usage: tools/iterate [--sim] <block>}
-tools/layout "$b" | tail -1
-grep -qE "ERROR|Traceback" "analog/build/lvs/$b.gen.log" && { tail -3 "analog/build/lvs/$b.gen.log"; exit 1; }
+tools/layout "$b" > /dev/null
+cat "analog/build/lvs/$b.line"
+# the block's own result line (first line of analog/build/lvs/<b>.line), not the last line of the output
+case "$(head -1 "analog/build/lvs/$b.line")" in *PASS*) ;; *) echo "iterate: $b failed generation or checks (analog/build/lvs/$b.{gen,check}.log)"; exit 1 ;; esac
 (cd analog && ../tools/osic bash layout/pex.sh "$b" | tail -1)
 tools/layout_report "$b" > /dev/null
 python3 - "$b" <<'PY'

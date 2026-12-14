@@ -15,10 +15,24 @@ SUM=build/lvs/summary.txt; : > $SUM
 run_one() {
   local b=$1
   echo "== $b"
+  # overwritten below when the run completes: a run that dies midway never shows an older PASS line
+  echo "$b  FAIL  (run did not finish: see build/lvs/$b.gen.log / $b.check.log)" > build/lvs/$b.line
   if [ -z "${CHECK_ONLY:-}" ]; then
-    if [ -d openlane/$b ]; then python3 openlane/mkmacro.py $b > build/lvs/$b.gen.log 2>&1
-    else klayout -b -r layout/gen/$b.py > build/lvs/$b.gen.log 2>&1; fi
-    grep -qE "ERROR|Traceback|failed" build/lvs/$b.gen.log && { echo "$b  GENERATE FAILED (build/lvs/$b.gen.log)" > build/lvs/$b.line; return; }
+    # a generator that stops early must never leave the committed GDS to be checked as if it were new
+    # (a missing build/pyold made layout/gen/*.py exit 1 without an ERROR line: the old GDS then passed)
+    local t0=$(date +%s) rc=0
+    if [ -d openlane/$b ]; then python3 openlane/mkmacro.py $b > build/lvs/$b.gen.log 2>&1 || rc=$?
+    else klayout -b -r layout/gen/$b.py > build/lvs/$b.gen.log 2>&1 || rc=$?; fi
+    local why=""
+    [ $rc -ne 0 ] && why="exit status $rc"
+    grep -qE "ERROR|Traceback|failed" build/lvs/$b.gen.log && why="${why:+$why, }error in the log"
+    # (5 s of slack: the GDS mtime comes from the host through the mount)
+    if [ ! -f layout/$b.gds ] || [ $(stat -c %Y layout/$b.gds) -lt $((t0 - 5)) ]; then why="${why:+$why, }layout/$b.gds not rewritten"; fi
+    if [ -n "$why" ]; then
+      echo "$b  GENERATE FAILED ($why: build/lvs/$b.gen.log)" > build/lvs/$b.line
+      tail -3 build/lvs/$b.gen.log | sed "s/^/  $b: /" >> build/lvs/$b.line
+      return
+    fi
   fi
   bash layout/check.sh $b > build/lvs/$b.check.log 2>&1
   local L=build/lvs/$b.check.log
