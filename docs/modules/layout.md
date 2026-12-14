@@ -15,50 +15,25 @@ Every analog block's layout measured from its GDS, its magic R + C extraction an
 | [rx_la](layout/rx_la.md) | `?` | 43.9 | 0.238 | 9.46 | 3.7 | 0.038 | 3.77 | 3.25 | 6.30 | 0.08 | 10.5 |
 | [pll_lf](layout/pll_lf.md) | `c7b9bd0+wt` | 198 | – | – | – | – | – | – | – | – | 6.5 |
 | [tx_cml](layout/tx_cml.md) | `c7b9bd0+wt` | 91.2 | 0.77 | 8.14 | 0.7 | 0.013 | 0.90 | 5.68 | 19.66 | 0.72 | 9.2 |
-| [serdes_bias](layout/serdes_bias.md) | `c7b9bd0+wt` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
+| [serdes_bias](layout/serdes_bias.md) | `f364116` | 78.1 | – | – | – | 0.050 | 5.00 | 1.28 | 1.06 | 0.05 | 8.0 |
 | [bias_gen](layout/bias_gen.md) | `c7b9bd0+wt` | 127 | – | – | – | 0.021 | 2.14 | 0.57 | 0.65 | 0.05 | 8.0 |
 | [pll_pfd](layout/pll_pfd.md) | `49de825+wt` | 4.51 | – | 3.91 | 0.1 | – | – | – | – | – | 6.3 |
 | [pll_div](layout/pll_div.md) | `d0d0d5c+wt` | 17.6 | – | – | – | – | – | – | – | – | 6.4 |
-| [pll](layout/pll.md) | `?` | 136 | 1.29 | 7.99 | 1.8 | 0.070 | 6.61 | – | – | – | 6.8 |
+| [pll](layout/pll.md) | `f364116` | 136 | 1.29 | 7.99 | 1.8 | 0.070 | 6.61 | – | – | – | 6.8 |
 | [rx_samplers](layout/rx_samplers.md) | `49de825+wt` | 2.19 | – | – | – | – | – | – | – | – | 6.3 |
 | [dbg_mux](layout/dbg_mux.md) | `6aad21e+wt` | 30.1 | – | – | – | – | – | – | – | – | 1.2 |
 | [dbg_tg](layout/dbg_tg.md) | `01b4d6b` | – | – | – | – | – | – | – | – | – | 1.2 |
-| [tile](layout/tile.md) | `?` | – | – | – | 1.6 | – | – | – | – | – | 11.0 |
+| [tile](layout/tile.md) | `f364116` | – | – | – | 1.2 | – | – | – | – | – | 11.0 |
 
 ## Before → after (first and last revision in the trend)
 
-| Block | Metric | `eec5be2 (baseline)` | `?` |
+| Block | Metric | `eec5be2 (baseline)` | `f364116` |
 |:--|:--|--:|--:|
-| pll_cp | area | 5016 | 4946 |
-| pll_cp | weighted placement cost (HPWL) | 2195 | 1990 |
-| pll_cp | worst critical-net C | 73.62 | 81.18 |
-| pll_cp | worst clock-to-high-Z coupling | 1.816 | 1.294 |
-| pll_cp | worst gradient-induced mismatch | 0.2753 | 0.07 |
-| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
-| pll_cp | worst J / J_max | 0.03918 | 0.04073 |
-| pll_cp | worst centroid offset | 27.53 | 6.611 |
-| pll_cp | worst differential ΔC | 196.6 | 8.671 |
-| pll_cp | worst extracted spec margin | 6.965 | 7.062 |
-| pll_vco | area | 6726 | 3713 |
-| pll_vco | weighted placement cost (HPWL) | 2776 | 2358 |
-| pll_vco | worst critical-net C | 51.9 | 39.56 |
-| pll_vco | worst clock-to-high-Z coupling | 2.183 | 0.00297 |
-| pll_vco | worst gradient-induced mismatch | 0.561 | 0.05738 |
-| pll_vco | worst J / J_max | 0.05503 | 0.03456 |
-| pll_vco | worst J / J_max | 0.05503 | 0.03456 |
-| pll_vco | worst centroid offset | 28.73 | 4.829 |
-| pll_vco | C spread n0..n4 | 20.7 | 7.268 |
-| pll_vco | worst extracted spec margin | 4.253 | 6.627 |
-| rx_la | area | 1.129e+04 | 5350 |
-| rx_la | weighted placement cost (HPWL) | 4589 | 2851 |
-| rx_la | worst critical-net C | 41.58 | 43.92 |
-| rx_la | worst clock-to-high-Z coupling | 0.00901 | 0.2385 |
-| rx_la | worst gradient-induced mismatch | 0.8165 | 0.0377 |
-| rx_la | worst J / J_max | 0.101 | 0.08491 |
-| rx_la | worst J / J_max | 0.101 | 0.08491 |
-| rx_la | worst centroid offset | 42.27 | 3.77 |
-| rx_la | worst differential ΔC | 24 | 9.464 |
-| rx_la | worst extracted spec margin | 8.811 | 8.128 |
+| serdes_bias | weighted placement cost (HPWL) | 290.7 | 140 |
+| serdes_bias | worst critical-net C | 78.9 | 78.11 |
+| serdes_bias | worst gradient-induced mismatch | 0.7415 | 0.05 |
+| serdes_bias | worst centroid offset | 51.35 | 5 |
+| serdes_bias | worst extracted spec margin | 1.581 | 7.262 |
 | pll | area | 2.489e+04 | 1.767e+04 |
 | pll | weighted placement cost (HPWL) | 3011 | 3078 |
 | pll | worst critical-net C | 142.8 | 135.8 |
