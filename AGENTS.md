@@ -57,11 +57,13 @@ One-time, per checkout (gitignored caches the flows need):
 ### Git worktrees (parallel work on several blocks)
 
 - `git worktree add -b <branch> ../tt-serdesphy-wt-<name> origin/main`
-- Copy the caches: `cp -R analog/build/pyold analog/build/magic642 ../tt-serdesphy-wt-<name>/analog/build/`
-- **Always run tools there with `OSIC_CONTAINER=none`.** `tools/osic` execs into the persistent GUI
-  container `tt-serdesphy-osic` when it runs, and that container mounts the *main* checkout: without
-  `OSIC_CONTAINER=none` a command started in a worktree silently reads/writes the main checkout.
-  (`OSIC_CONTAINER=none` forces a throwaway `docker run` that mounts the worktree.)
+- Tools work there as-is (SERDESPHY-15). `tools/osic` execs into the persistent GUI container
+  `tt-serdesphy-osic` **only if that container mounts this checkout** (it checks the `/foss/designs` mount
+  source); from a worktree it falls back to a throwaway `docker run` that mounts the worktree.
+  `tools/osic-x` refuses to drive a container that mounts another checkout.
+- A worktree has no gitignored tool caches: `tools/osic` mounts the main checkout's `analog/build/pyold` and
+  `analog/build/magic642` read-only in their place (only while the worktree has no built copy of its own;
+  `OSIC_CACHES` in `tools/osic.conf`). `OSIC_VERBOSE=1` prints which container and caches a run uses.
 - The pre-commit hook lives in the shared git dir, so it covers every worktree.
 
 ### Pitfalls of this environment
@@ -126,7 +128,8 @@ LibreLane; `--no-run` writes the config/netlist only.
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `OSIC_CONTAINER` | `tools/osic` | container to exec into; `none` → throwaway `docker run` (**required in worktrees**) |
+| `OSIC_CONTAINER` | `tools/osic` | container to exec into (only when it mounts this checkout); `none` → always a throwaway `docker run` |
+| `OSIC_VERBOSE` | `tools/osic` | `1` = say which container and which borrowed caches a run uses |
 | `OSIC_IMAGE`, `OSIC_TAG` | `tools/osic.conf` | image and tag |
 | `SIM_WORKERS` | simkit | parallel ngspice decks (default: container CPUs; PEX: `PEX_WORKERS` per module, else 8) |
 | `SIM_THREADS` | simkit | ngspice threads per deck (PEX raises it when workers are capped) |
@@ -362,5 +365,5 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
   files) does not need re-simulating: run with `SIM_BUILD=/foss/designs/analog/build/sim_<m>` so the deck dirs
   persist, then drive the test's own `run()` with `simkit.run_decks` returning the finished dirs — reuse a deck
   only if its `deck.spice` is byte-identical to the one the test builds now. Say so in the PR.
-- Run the long extracted regressions in parallel worktrees (`OSIC_CONTAINER=none`) and watch them with a
+- Run the long extracted regressions in parallel worktrees and watch them with a
   background until-loop; never let a half-finished run's output state be committed.
