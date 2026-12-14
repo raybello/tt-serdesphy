@@ -1670,7 +1670,7 @@
     "worst antenna ratio / limit": 0.5738000000000001,
     "min victim-net to clock-net distance": 0.25,
     "extracted specs met": 100.0,
-    "worst extracted spec margin": 33.06583000000021
+    "worst extracted spec margin": 27.005072177349554
    }
   }
  }
