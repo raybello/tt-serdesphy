@@ -1,8 +1,8 @@
 {
  "block": "pll_pfd",
- "rev": "49de825+wt",
- "run": "2026-12-12 08:45",
- "elapsed_s": 9.1,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:37",
+ "elapsed_s": 10.6,
  "metrics": [
   {
    "name": "bounding box",
@@ -122,6 +122,18 @@
    "fmt": "{:.2f}",
    "area": "Parasitics",
    "note": "fb",
+   "level": "pass"
+  },
+  {
+   "name": "matched nets missing",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Matching",
+   "note": "all 4 found",
    "level": "pass"
   },
   {

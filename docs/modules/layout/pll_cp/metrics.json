@@ -1,8 +1,8 @@
 {
  "block": "pll_cp",
- "rev": "?",
- "run": "2026-12-13 17:44",
- "elapsed_s": 25.6,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:34",
+ "elapsed_s": 30.3,
  "metrics": [
   {
    "name": "bounding box",
@@ -279,6 +279,18 @@
    "area": "Power",
    "note": "",
    "level": "info"
+  },
+  {
+   "name": "matched nets missing",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Matching",
+   "note": "all 6 found",
+   "level": "pass"
   },
   {
    "name": "worst differential \u0394L",

@@ -1,8 +1,8 @@
 {
  "block": "rx_la",
- "rev": "?",
- "run": "2026-12-12 19:44",
- "elapsed_s": 27.5,
+ "rev": "a917a91+wt",
+ "run": "2026-12-14 20:03",
+ "elapsed_s": 29.9,
  "metrics": [
   {
    "name": "bounding box",
@@ -42,14 +42,14 @@
   },
   {
    "name": "wirelength met1\u2013met4 (half perimeter)",
-   "value": 3790.385,
+   "value": 3793.185,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
    "ok": null,
    "fmt": "{:.0f}",
    "area": "Wiring",
-   "note": "m1 1110, m2 1317, m3 1158, m4 206",
+   "note": "m1 1110, m2 1318, m3 1160, m4 206",
    "level": "info"
   },
   {
@@ -90,7 +90,7 @@
   },
   {
    "name": "worst critical-net C",
-   "value": 43.922489999999996,
+   "value": 43.970270000000006,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -102,7 +102,7 @@
   },
   {
    "name": "critical-net C, weighted sum",
-   "value": 721.48681,
+   "value": 827.17046,
    "unit": "fF",
    "lo": null,
    "hi": null,
@@ -126,14 +126,14 @@
   },
   {
    "name": "worst differential \u0394C",
-   "value": 9.464450453820636,
+   "value": 9.114785517495354,
    "unit": "%",
    "lo": null,
    "hi": 5.0,
    "ok": false,
    "fmt": "{:.3g}",
    "area": "Parasitics",
-   "note": "o3p / o3n: +1.49 fF",
+   "note": "o3p / o3n: +1.44 fF",
    "level": "warn"
   },
   {
@@ -150,7 +150,7 @@
   },
   {
    "name": "worst clock-net Elmore delay",
-   "value": 0.1558234846387157,
+   "value": 0.1558310091717151,
    "unit": "ps",
    "lo": null,
    "hi": 10.0,
@@ -281,16 +281,28 @@
    "level": "info"
   },
   {
+   "name": "matched nets missing",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Matching",
+   "note": "all 12 found",
+   "level": "pass"
+  },
+  {
    "name": "worst differential \u0394L",
-   "value": 3.700000000000003,
+   "value": 1.7999999999999972,
    "unit": "\u00b5m",
    "lo": null,
    "hi": 2.0,
-   "ok": false,
+   "ok": true,
    "fmt": "{:.1f}",
    "area": "Matching",
-   "note": "o1p / o1n: 73.7 vs 70.0 \u00b5m (+5.0%)",
-   "level": "warn"
+   "note": "g1p / g1n: 115.3 vs 113.5 \u00b5m (+1.6%)",
+   "level": "pass"
   },
   {
    "name": "m1 window density max",
@@ -385,12 +397,12 @@
    "ok": true,
    "fmt": "{:.0f}",
    "area": "Result",
-   "note": "18 of 18; docs/modules/pex/rx_la.md, run 2026-12-12 19:36",
+   "note": "18 of 18; docs/modules/pex/rx_la.md, run 2026-12-14 20:02",
    "level": "pass"
   },
   {
    "name": "worst extracted spec margin",
-   "value": 8.12760506667602,
+   "value": 7.996438883407298,
    "unit": "%",
    "lo": 10,
    "hi": null,
@@ -402,7 +414,7 @@
   },
   {
    "name": "headline degradation",
-   "value": -51.87222038476367,
+   "value": -51.930602674442945,
    "unit": "%",
    "lo": null,
    "hi": null,
@@ -414,7 +426,7 @@
   },
   {
    "name": "upper \u22123 dB frequency (min over corners) (extracted)",
-   "value": 324.38281520002806,
+   "value": 323.9893166502219,
    "unit": "MHz",
    "lo": 300,
    "hi": null,

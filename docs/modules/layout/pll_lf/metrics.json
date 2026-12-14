@@ -1,8 +1,8 @@
 {
  "block": "pll_lf",
- "rev": "c7b9bd0+wt",
- "run": "2026-12-12 10:18",
- "elapsed_s": 6.2,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:36",
+ "elapsed_s": 7.4,
  "metrics": [
   {
    "name": "bounding box",

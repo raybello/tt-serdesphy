@@ -1,8 +1,8 @@
 {
  "block": "pll",
- "rev": "f364116",
- "run": "2026-12-14 19:15",
- "elapsed_s": 19.4,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:38",
+ "elapsed_s": 18.9,
  "metrics": [
   {
    "name": "bounding box",
@@ -66,7 +66,7 @@
   },
   {
    "name": "weighted placement cost (HPWL)",
-   "value": 3077.875000000002,
+   "value": 3077.8750000000014,
    "unit": "\u00b5m",
    "lo": null,
    "hi": null,
@@ -230,6 +230,18 @@
    "fmt": "{:.0f}",
    "area": "Matching",
    "note": "down steering pair Msd / Msdd",
+   "level": "pass"
+  },
+  {
+   "name": "matched nets missing",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Matching",
+   "note": "all 4 found",
    "level": "pass"
   },
   {

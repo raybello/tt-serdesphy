@@ -20,7 +20,7 @@ HEADLINE = {'pll_cp': 'static phase offset from CP (max |·|)', 'pll_vco': 'supp
             'dbg_tg': 'vctrl step on deselect (charge injection)'}
 # the rows every block gets in the cross-block table (where they apply)
 ROWS = ['area', 'device-area utilisation', 'weighted placement cost (HPWL)', 'worst critical-net C',
-        'worst clock-to-high-Z coupling', 'worst differential ΔC', 'worst differential ΔL',
+        'worst clock-to-high-Z coupling', 'worst differential ΔC', 'worst differential ΔL', 'matched nets missing',
         'worst gradient-induced mismatch',
         'worst centroid offset', 'worst IR drop VDD', 'worst IR drop VSS', 'worst J / J_max', 'worst latch-up distance',
         'worst antenna ratio / limit', 'm3 window density max', 'min victim-net to clock-net distance',

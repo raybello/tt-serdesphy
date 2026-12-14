@@ -199,7 +199,8 @@ def make():
     allnets = [n for n in prio if n in (set(nets) | outside)] + rest_nets
     C.route(allnets, w={'VDD': 0.8, 'VSS': 0.8},
             follow={'o1n': 'o1p', 'o2n': 'o2p', 'o3n': 'o3p', 'g1n': 'g1p', 'lfn': 'lfp'},
-            match=[('o1p', 'o1n', 1.0), ('o2p', 'o2n', 1.0), ('o3p', 'o3n', 1.0), ('g1p', 'g1n', 1.0)])
+            match=[('o1p', 'o1n', 1.0), ('o2p', 'o2n', 1.0), ('o3p', 'o3n', 1.0), ('g1p', 'g1n', 1.0)],
+            match_total=True)        # equalise total metal (channel + parts + route), as the scorecard measures dL
     for n in WEST + EAST:
         C.pin('rows', n)
     C.pin('Cin', 'inn')
