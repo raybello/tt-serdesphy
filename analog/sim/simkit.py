@@ -95,6 +95,7 @@ def clabel(c):
 
 # --- netlisting
 _netlist_cache = {}
+_schematic_cache = {}   # the same before pex_swap (instance -> cell names for node())
 
 
 def netlist(cell, params=None):
@@ -116,6 +117,7 @@ def netlist(cell, params=None):
         top = [b for b in blocks if re.match(rf'^\**\.subckt {cell} ', b)]
         kids = [b for b in blocks if b not in top]
         s = '\n\n'.join(re.sub(r'^\**\.(subckt|ends)', r'.\1', b, flags=re.M) for b in top + kids)
+        _schematic_cache[cell] = s
         if PEX:
             s = pex_swap(s)
         _netlist_cache[cell] = s
@@ -124,6 +126,60 @@ def netlist(cell, params=None):
         extra = ' '.join(f'{k}={v}' for k, v in params.items())
         s = re.sub(rf'^(\.subckt {cell} [^\n]*)', rf'\1 {extra}', s, count=1, flags=re.M)
     return s + '\n'
+
+
+def _subckts(text):
+    """{cell (lower case): (port tokens, body lines with continuations joined)} of a netlist text."""
+    text = re.sub(r'\n\+', ' ', text)
+    out = {}
+    for m in re.finditer(r'^\.subckt\s+(\S+)([^\n]*)\n(.*?)^\.ends', text, re.S | re.M | re.I):
+        out[m.group(1).lower()] = (m.group(2).split(), m.group(3).splitlines())
+    return out
+
+
+def node(cell, path):
+    """Name, inside an instance of `cell`, of the node the schematic calls `path` (e.g. 'xvco.n0'), in the
+    netlist this run actually simulates: the hierarchical path through schematics, or the flat extraction's
+    name ('pll_vco_0.n0': magic prefixes each cell instance <cell>_<k>) when a block on the way is extracted
+    (tools/regress --pex). Raises if the node is not there or is ambiguous -- ngspice only warns about an .ic
+    or .save on a non-existent node and runs on without it (SERDESPHY-17)."""
+    netlist(cell)
+    sim, sch = _subckts(_netlist_cache[cell]), _subckts(_schematic_cache[cell])
+    comps = path.split('.')
+
+    def nodes(c):
+        ports, lines = sim[c]
+        return {t.lower(): t for t in ports + [t for ln in lines if ln[:1] not in ('*', '.') for t in ln.split()[1:]]
+                if '=' not in t}
+
+    def child_of(c, inst, table):
+        for ln in table[c][1]:
+            toks = ln.split()
+            if toks and toks[0].lower() == inst.lower():
+                return [t for t in toks if '=' not in t][-1].lower()
+
+    cur, out = cell.lower(), []
+    for i, comp in enumerate(comps[:-1]):
+        child = child_of(cur, comp, sim)
+        if child in sim:                       # hierarchical: descend into the instance's subckt
+            out.append(comp)
+            cur = child
+            continue
+        # cur is a flat extraction: map the remaining instances to magic's <cell>_<k> prefixes
+        pre, sc = '', cur
+        for inst in comps[i:-1]:
+            ch = child_of(sc, inst, sch)
+            if ch is None:
+                raise ValueError(f'{cell}: no instance {inst} in {sc} (path {path})')
+            pre += rf'{re.escape(ch)}_\d+\.'
+            sc = ch
+        hits = sorted(n for k, n in nodes(cur).items() if re.fullmatch(pre + re.escape(comps[-1].lower()), k))
+        if len(hits) != 1:
+            raise ValueError(f'{cell} (extracted): node {path} -> {hits or "not found"}')
+        return '.'.join(out + [hits[0]])
+    if comps[-1].lower() not in nodes(cur):
+        raise ValueError(f'{cell}: no node {path} ({cur} has no {comps[-1]})')
+    return '.'.join(out + [nodes(cur)[comps[-1].lower()]])
 
 
 def pex_swap(s):
@@ -249,6 +305,11 @@ def _run_one(group, d, threads):
     log = p.stdout + p.stderr
     with open(os.path.join(wd, 'deck.log'), 'w') as fh:
         fh.write(log)
+    # ngspice only warns about an .ic / .nodeset on a node that is not in the netlist (e.g. a schematic path in an
+    # extracted run) and simulates without it: a test that does not do what it says is a failure (SERDESPHY-17)
+    bad = sorted(set(re.findall(r'(?:IC|NODESET) on non-existent node - ([^\s,]+)', log, re.I)))
+    if bad:
+        raise RuntimeError(f'{wd}: initial condition on non-existent node(s) {bad} (use simkit.node())')
     return d, wd, log
 
 
