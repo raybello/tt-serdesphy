@@ -50,8 +50,8 @@ jobs:
           docker run --rm --user 0:0 -e IIC_OSIC_TOOLS_QUIET=1 -e GDS=/foss/designs/gds/tt_um_raybello_serdesphy_top.gds \
             -v "$PWD:/foss/designs" -w /foss/designs/analog --entrypoint /bin/bash \
             "hpretl/iic-osic-tools:$TAG" -lc "bash layout/check_tile.sh" | tee tile_check.log
-          grep -q "LVS PASS" tile_check.log
-          grep -q "precheck PASS" tile_check.log
+          # one verdict over every stage: stale blocks, KLayout + magic DRC, antenna, LVS, TT precheck
+          grep -q "^TILE CHECK PASS" tile_check.log
 
   # The 3D viewer opens the submitted tile (digital macro and analog blocks); gds_render is TT's 2D render.
   viewer:

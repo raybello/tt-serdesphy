@@ -393,7 +393,13 @@ class Block:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if flatten:
             self.cell.flatten(-1, True)
-        self.ly.write(path)
+        # no PCell context in the GDS: a reader with the sky130 PCell library loaded (KLayout's own, or lay.py's)
+        # would otherwise regenerate every PCell variant from its parameters and drop what was drawn into it after
+        # (flare's via arrays, edited contacts): the tile and pll then held other geometry than the signed-off
+        # block (tx_cml 1704, pll_cp 2844 shapes; SERDESPHY-13). Every reader now sees the stored shapes
+        opt = pya.SaveLayoutOptions()
+        opt.write_context_info = False
+        self.ly.write(path, opt)
         import json
         mp = os.path.join(os.path.dirname(path), 'meta', os.path.splitext(os.path.basename(path))[0] + '.json')
         os.makedirs(os.path.dirname(mp), exist_ok=True)

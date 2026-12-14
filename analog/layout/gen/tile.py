@@ -220,6 +220,12 @@ def main():
             sh.insert(t)
     b.dedupe_cuts()
     b.write(os.path.join(OUT, TOP + '.gds'))
+    return bad
 
 
-main()
+bad = main()
+if bad:
+    # the GDS and route.json are written (for debugging), but an unrouted net is a broken tile: stop tools/tile
+    # here instead of checking and exporting it (it used to go on and fail only at LVS)
+    print(f'ERROR: tile: {len(bad)} net(s) not routed: {bad} (build/tile/route.json has each reason)', flush=True)
+    os._exit(1)

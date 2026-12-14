@@ -581,7 +581,7 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **Output compliance (iref_vco, tt).** One output's current vs. the voltage at its load. The blocks' NMOS diode inputs sit at 0.5–0.9 V, well inside the flat region. | ![bias_compliance](modules/bias/bias_compliance.png) |
 | **Power-up: VDD and en ramp 0 → 1.8 V in 10 µs (tt).** The reference has no zero-current state to get stuck in: the output follows the supply ramp and settles as soon as VDD is up. | ![bias_powerup](modules/bias/bias_powerup.png) |
 
-**Extracted layout (PEX): PASS**: 9 specifications met, 0 failed (simulated 2026-12-12 10:31; blocks simulated from their R + C extraction: `bias_gen`, `serdes_bias`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/bias.md](modules/pex/bias.md).
+**Extracted layout (PEX): PASS**: 9 specifications met, 0 failed (simulated 2026-12-14 07:07; blocks simulated from their R + C extraction: `bias_gen`, `serdes_bias`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/bias.md](modules/pex/bias.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
