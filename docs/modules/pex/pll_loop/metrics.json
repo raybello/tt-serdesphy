@@ -2,8 +2,8 @@
  "module": "pll_loop",
  "title": "PLL closed loop (pll) (extracted layout)",
  "passed": true,
- "run": "2026-12-13 17:43",
- "elapsed_s": 27943.779574155807,
+ "run": "2026-12-14 05:27",
+ "elapsed_s": 20106.951889514923,
  "headline": "pll_lock",
  "summary": "The complete PLL at transistor level \u2014 PFD, charge pump, loop filter, 10-phase VCO and \u00f710 \u2014 locking from power-up. Uses the trim code the [VCO trim map](pll_vco.md) gives for each corner and the default 40 \u00b5A pump current. Schematic: [`analog/xschem/pll.sch`](../../analog/xschem/pll.sch).",
  "notes": [
@@ -24,7 +24,7 @@
  "metrics": [
   {
    "name": "lock time (\u00b10.1 %) after reset, tt",
-   "value": 1.3866068246793608,
+   "value": 1.2073820962396626,
    "unit": "\u00b5s",
    "lo": null,
    "hi": 10,
@@ -35,7 +35,7 @@
   },
   {
    "name": "frequency error in lock, tt",
-   "value": -0.5375518986605599,
+   "value": -0.757117759819792,
    "unit": "ppm",
    "lo": -100,
    "hi": 100,
@@ -46,7 +46,7 @@
   },
   {
    "name": "vctrl in lock, tt",
-   "value": 0.8513442633322703,
+   "value": 0.9985428431890231,
    "unit": "V",
    "lo": 0.5,
    "hi": 1.3,
@@ -57,7 +57,7 @@
   },
   {
    "name": "vctrl ripple p-p, tt",
-   "value": 9.410459000000039,
+   "value": 8.979102999999933,
    "unit": "mV",
    "lo": null,
    "hi": 20,
@@ -68,7 +68,7 @@
   },
   {
    "name": "period jitter (deterministic) RMS, tt",
-   "value": 0.21171588553589107,
+   "value": 0.2350554851914191,
    "unit": "ps",
    "lo": null,
    "hi": 50,
@@ -79,7 +79,7 @@
   },
   {
    "name": "static phase offset ref\u2192fb, tt",
-   "value": -342.82514239520407,
+   "value": -334.1561954823405,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -90,7 +90,7 @@
   },
   {
    "name": "lock time (\u00b10.1 %) after reset, ss",
-   "value": 1.102221009002418,
+   "value": 2.485861729677317,
    "unit": "\u00b5s",
    "lo": null,
    "hi": 10,
@@ -101,7 +101,7 @@
   },
   {
    "name": "frequency error in lock, ss",
-   "value": -0.8317170340221836,
+   "value": 45.98985564530089,
    "unit": "ppm",
    "lo": -100,
    "hi": 100,
@@ -112,7 +112,7 @@
   },
   {
    "name": "vctrl in lock, ss",
-   "value": 0.8335339877712996,
+   "value": 0.9931879958919795,
    "unit": "V",
    "lo": 0.5,
    "hi": 1.3,
@@ -123,7 +123,7 @@
   },
   {
    "name": "vctrl ripple p-p, ss",
-   "value": 13.386833999999958,
+   "value": 13.734244000000007,
    "unit": "mV",
    "lo": null,
    "hi": 20,
@@ -134,7 +134,7 @@
   },
   {
    "name": "period jitter (deterministic) RMS, ss",
-   "value": 0.40195563028847187,
+   "value": 0.5042571704155675,
    "unit": "ps",
    "lo": null,
    "hi": 50,
@@ -145,7 +145,7 @@
   },
   {
    "name": "static phase offset ref\u2192fb, ss",
-   "value": -596.3763701983894,
+   "value": -567.0924334512057,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -156,7 +156,7 @@
   },
   {
    "name": "lock time (\u00b10.1 %) after reset, ff",
-   "value": 1.4660664296537163,
+   "value": 1.4202226958557211,
    "unit": "\u00b5s",
    "lo": null,
    "hi": 10,
@@ -167,7 +167,7 @@
   },
   {
    "name": "frequency error in lock, ff",
-   "value": -0.5962152404004328,
+   "value": -0.8730268779011396,
    "unit": "ppm",
    "lo": -100,
    "hi": 100,
@@ -178,7 +178,7 @@
   },
   {
    "name": "vctrl in lock, ff",
-   "value": 0.7837084666501796,
+   "value": 0.9335530424395443,
    "unit": "V",
    "lo": 0.5,
    "hi": 1.3,
@@ -189,7 +189,7 @@
   },
   {
    "name": "vctrl ripple p-p, ff",
-   "value": 6.839351999999965,
+   "value": 6.894096000000016,
    "unit": "mV",
    "lo": null,
    "hi": 20,
@@ -200,7 +200,7 @@
   },
   {
    "name": "period jitter (deterministic) RMS, ff",
-   "value": 0.16037911242728883,
+   "value": 0.24424799291797913,
    "unit": "ps",
    "lo": null,
    "hi": 50,
@@ -211,7 +211,7 @@
   },
   {
    "name": "static phase offset ref\u2192fb, ff",
-   "value": -205.60319254935825,
+   "value": -201.41769173653503,
    "unit": "ps",
    "lo": null,
    "hi": null,

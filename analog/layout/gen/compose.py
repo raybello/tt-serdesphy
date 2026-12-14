@@ -62,11 +62,11 @@ def cell_pins(cell):
 
 
 # ---------------------------------------------------------------- parts
-def rows_part(b, P, N, nets, rail_h=2.0, tight=False, pairs=None, center_pairs=False):
+def rows_part(b, P, N, nets, rail_h=2.0, tight=False, pairs=None, center_pairs=False, **kw):
     """b: the Block the devices were made in (Block(name, ly)). tight: rows.build tight (sparse rows span only
     their devices; b.rows['free'] is the region freed over the channel). pairs: [(net_a, net_b), ...] for
     symmetric adjacent channel tracks."""
-    build(b, P, N, nets, rail_h=rail_h, tight=tight, pairs=pairs, center_pairs=center_pairs)
+    build(b, P, N, nets, rail_h=rail_h, tight=tight, pairs=pairs, center_pairs=center_pairs, **kw)
     b.dedupe_cuts()                      # two stubs of one net side by side: one via array is enough
     x0 = b.rows['vdd_x']
     b.label('m3', box(x0 + 1.0, b.rows['ytop'], x0 + 3.0, b.rows['ytop'] + rail_h), 'VDD')
@@ -261,7 +261,8 @@ class Compose:
         return pya.DBox(x, y, x + bb.width(), y + bb.height())
 
     def route(self, nets, skip=(), w=None, layers=None, margin=12, avoid=None, avoid_dist=2.0, avoid_cost=3.0,
-              branch=(), zones=None, follow=None, match=None, match_bus=None, with_terms=False):
+              branch=(), zones=None, follow=None, match=None, match_bus=None, with_terms=False, pad=None,
+              layer_cost=None):
         """Route every net that has a pin on two or more parts (except skip). w / layers: per-net
         overrides {net: value}. avoid: {net: [other nets]}: the route of net pays avoid_cost (falling to 0 at
         avoid_dist um) next to those nets' pins and already-routed wires (route the victims first: a clock-class net
@@ -306,6 +307,8 @@ class Compose:
                 job['avoid'] = [(tags, avoid_dist, avoid_cost)]
             if zones and zones.get(n):
                 job['zones'] = zones[n]
+            if layer_cost and layer_cost.get(n):     # {layer: cost}: steer a net onto a layer (route.py's default 1)
+                job['layer_cost'] = dict({'m1': 4.0, 'm2': 1.0, 'm3': 1.0, 'm4': 1.0}, **layer_cost[n])
             if follow and follow.get(n):
                 ref = follow[n]
                 if isinstance(ref, str):
@@ -334,6 +337,10 @@ class Compose:
         for mb in (match_bus or ()):
             bus, tol = mb if isinstance(mb, tuple) else (mb, 4.0)
             R.match_bus(bus, tol=tol)
+        for n, um in (pad or {}).items():       # a fixed extra length (trombone) on a net: C balance within a bus
+            if R.report.get(n, {}).get('ok'):
+                added = R._elongate(n, um, tol=1.0, layers=('m3', 'm4', 'm2'))
+                print(f'  pad {n}: +{added:.1f} um (asked {um:.1f})')
         fill_notches(R, self.b, order, terms, with_terms=with_terms)
         bad = [n for n in order if not ok[n]]
         print(f'{self.b.name}: routed {len(order) - len(bad)} / {len(order)}' + (f', FAILED {bad}' if bad else ''))

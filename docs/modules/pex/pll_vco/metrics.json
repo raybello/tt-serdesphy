@@ -2,8 +2,8 @@
  "module": "pll_vco",
  "title": "PLL VCO (pll_vco) (extracted layout)",
  "passed": true,
- "run": "2026-12-11 15:32",
- "elapsed_s": 4834.300441980362,
+ "run": "2026-12-13 06:24",
+ "elapsed_s": 11165.37209224701,
  "headline": "vco_tuning",
  "summary": "5-stage current-starved ring oscillator: 240 MHz nominal, coarse `VCO_TRIM[3:0]` (current DAC from the bias reference), fine `vctrl` from the loop filter (degenerated V\u2192I), 5 buffered taps giving 10 phases at T/10 for the phase-picking CDR. Schematic: [`analog/xschem/pll_vco.sch`](../../analog/xschem/pll_vco.sch), generator [`pll_vco.py`](../../analog/xschem/gen/pll_vco.py).",
  "notes": [
@@ -34,18 +34,18 @@
   {
    "name": "vco_phases",
    "caption": "Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within \u00b10.05 UI of k\u00b7T/10; the falling-edge (complement) phases carry the taps' duty error.",
-   "title": "VCO taps at the lock point (240.3 MHz, tt)"
+   "title": "VCO taps at the lock point (240.7 MHz, tt)"
   },
   {
    "name": "vco_supply",
    "caption": "Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be.",
-   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.96 V)"
+   "title": "VCO supply sensitivity (tt, 27 \u00b0C, trim 8, vctrl 0.83 V)"
   }
  ],
  "metrics": [
   {
    "name": "f at trim 8, vctrl 0.9 V",
-   "value": 231.07816449992373,
+   "value": 248.8453575410097,
    "unit": "MHz",
    "lo": 215,
    "hi": 265,
@@ -56,7 +56,7 @@
   },
   {
    "name": "lock vctrl at trim 8",
-   "value": 0.9624687694100835,
+   "value": 0.8297964448824189,
    "unit": "V",
    "lo": 0.6,
    "hi": 1.2,
@@ -67,7 +67,7 @@
   },
   {
    "name": "tuning range low (trim 0, min vctrl)",
-   "value": 106.75731074063951,
+   "value": 119.92507081575434,
    "unit": "MHz",
    "lo": null,
    "hi": 200,
@@ -78,7 +78,7 @@
   },
   {
    "name": "tuning range high (trim 15, max vctrl)",
-   "value": 321.0726394739546,
+   "value": 342.5948131145295,
    "unit": "MHz",
    "lo": 300,
    "hi": null,
@@ -89,7 +89,7 @@
   },
   {
    "name": "coarse step (min \u2026 max)",
-   "value": "6.8 \u2026 10.9",
+   "value": "8.0 \u2026 12.7",
    "unit": "MHz",
    "lo": null,
    "hi": null,
@@ -111,7 +111,7 @@
   },
   {
    "name": "fine range / largest coarse step",
-   "value": 7.820607700234783,
+   "value": 5.88457375567635,
    "unit": "\u00d7",
    "lo": 1.3,
    "hi": null,
@@ -122,7 +122,7 @@
   },
   {
    "name": "Kvco at lock point",
-   "value": 142.192695266397,
+   "value": 119.22947958297672,
    "unit": "MHz/V",
    "lo": 50,
    "hi": 300,
@@ -133,7 +133,7 @@
   },
   {
    "name": "worst-case lock margin over PVT",
-   "value": 0.11798855232400407,
+   "value": 0.21410903715831409,
    "unit": "V",
    "lo": 0.1,
    "hi": null,
@@ -155,7 +155,7 @@
   },
   {
    "name": "phase position error (max |\u00b7|)",
-   "value": 0.014690293976665724,
+   "value": 0.017809851124539797,
    "unit": "UI",
    "lo": null,
    "hi": 0.05,
@@ -166,7 +166,7 @@
   },
   {
    "name": "phase spacing error (max |\u00b7|)",
-   "value": 94.95240430160115,
+   "value": 65.96930887804402,
    "unit": "ps",
    "lo": null,
    "hi": null,
@@ -188,7 +188,7 @@
   },
   {
    "name": "tap duty cycle (min)",
-   "value": 50.578348785288284,
+   "value": 50.723306025028236,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -199,7 +199,7 @@
   },
   {
    "name": "tap duty cycle (max)",
-   "value": 51.0114088743295,
+   "value": 51.79275055917575,
    "unit": "%",
    "lo": 45,
    "hi": 55,
@@ -210,7 +210,7 @@
   },
   {
    "name": "supply current at lock (incl. iref)",
-   "value": 286.562246000218,
+   "value": 280.1204953745201,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 300,
@@ -221,7 +221,7 @@
   },
   {
    "name": "normalised supply sensitivity",
-   "value": -0.3651660932963097,
+   "value": -0.3206949898950469,
    "unit": "",
    "lo": -1.5,
    "hi": 1.5,
@@ -243,7 +243,7 @@
   },
   {
    "name": "supply current, en = 0 (excl. iref)",
-   "value": 0.01319999999999845,
+   "value": 0.02059999999999943,
    "unit": "\u00b5A",
    "lo": null,
    "hi": 1.0,

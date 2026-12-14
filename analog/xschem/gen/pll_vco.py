@@ -40,10 +40,15 @@ P = dict(
     wsp=2, wsn=1, lst=0.5,              # head / foot / mirror devices (W, L um)
     wip=2, win=1,                       # ring inverter W (L 0.15)
     wun=1, lun=1, nref=12, nbase=10,    # reference unit, diode units, base-leg units
-    wvi=4, lvi=1, rdeg=43e3,            # V-to-I device and degeneration (43 k: Kvco ~155 MHz/V at the x8 stages)
+    wvi=4, lvi=1, rdeg=50e3,            # V-to-I device and degeneration (50 k: the round-3 layout's lighter ring
+                                        # ran f(trim 8, 0.9 V) at 263 of 215..265 MHz with 43 k; Kvco ~125 MHz/V)
     ks=8,                               # ring stage scale: heads / feet / inverters x ks (stage current ks x the leg sum)
 )
 CW = '22f'                              # ring-node wiring C, from the extracted layout (layout/pex/pll_vco.spice: 20-25 fF)
+# the stage virtual rails' wiring C (round-3 layout: the heads / feet in one common-centroid bank, each rail
+# routed to its stage, length-matched): extraction h<k> 18-29 fF, f<k> 13-21 fF. It stiffens each stage's local
+# supply (faster edges), so schematic sims without it ran ~13 % slow against the extraction
+CH, CF = '25f', '17f'
 PINS = ['VDD', 'VSS', 'iref', 'vctrl', 'en', 'trim0', 'trim1', 'trim2', 'trim3'] + [f'ph{i}' for i in range(N)]
 
 
@@ -155,6 +160,15 @@ def pll_vco():
         s.label(mip.pin('S'), f'h{k}')
         s.route(mi.pin('S'), mf.pin('D'))
         s.label(mf.pin('D'), f'f{k}')
+        # the rails' wiring capacitance (layout estimate from the extraction; LVS drops Ch* / Cf*)
+        hx, hy = mip.pin('S')
+        ch = s.place('devices/capa.sym', hx + 50, hy + 40, name=f'Ch{k}', value=CH, m='1')
+        s.route(ch.pin('p'), (hx + 50, hy), (hx, hy))
+        s.label(ch.pin('m'), 'VDD', right=True)
+        fx, fy = mf.pin('D')
+        cf = s.place('devices/capa.sym', fx + 50, fy + 40, name=f'Cf{k}', value=CF, m='1')
+        s.route(cf.pin('p'), (fx + 50, fy), (fx, fy))
+        s.label(cf.pin('m'), 'VSS', right=True)
         s.label(mf.pin('S'), 'VSS', right=True)
         s.bus(mip.pin('D'), mi.pin('D'), [(x, -75)])
         # input node n<k>: both inverter gates, the ring input, the parking device

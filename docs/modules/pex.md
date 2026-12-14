@@ -36,25 +36,25 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| f at trim 8, vctrl 0.9 V | 235 MHz | 231 MHz | -1.8 % | 215 … 265 | pass |
-| lock vctrl at trim 8 | 0.93 V | 0.96 V | +3.5 % | 0.60 … 1.20 | pass |
-| tuning range low (trim 0, min vctrl) | 109 MHz | 107 MHz | -2.5 % | ≤ 200 | pass |
-| tuning range high (trim 15, max vctrl) | 327 MHz | 321 MHz | -1.9 % | ≥ 300 | pass |
-| coarse step (min … max) | 7.5 … 9.5 MHz | 6.8 … 10.9 MHz |  |  |  |
+| f at trim 8, vctrl 0.9 V | 263 MHz | 249 MHz | -5.5 % | 215 … 265 | pass |
+| lock vctrl at trim 8 | 0.74 V | 0.83 V | +12.3 % | 0.60 … 1.20 | pass |
+| tuning range low (trim 0, min vctrl) | 128 MHz | 120 MHz | -6.3 % | ≤ 200 | pass |
+| tuning range high (trim 15, max vctrl) | 359 MHz | 343 MHz | -4.7 % | ≥ 300 | pass |
+| coarse step (min … max) | 8.5 … 10.7 MHz | 8.0 … 12.7 MHz |  |  |  |
 | coarse steps monotonic | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| fine range / largest coarse step | 9.58 × | 7.82 × | -18.4 % | ≥ 1.3 | pass |
-| Kvco at lock point | 154 MHz/V | 142 MHz/V | -8.0 % | 50 … 300 | pass |
-| worst-case lock margin over PVT | 0.13 V | 0.12 V | -9.7 % | ≥ 0.10 | pass |
+| fine range / largest coarse step | 8.41 × | 5.88 × | -30.0 % | ≥ 1.3 | pass |
+| Kvco at lock point | 132 MHz/V | 119 MHz/V | -9.5 % | 50 … 300 | pass |
+| worst-case lock margin over PVT | 0.25 V | 0.21 V | -15.6 % | ≥ 0.10 | pass |
 | corners lockable at 240 MHz | 47 of 7 | 7 of 7 | -85.1 % | ≥ 7 | pass |
-| phase position error (max \|·\|) | 0.029 UI | 0.015 UI | -49.3 % | ≤ 0.050 | pass |
-| phase spacing error (max \|·\|) | 121 ps | 95 ps | -21.6 % |  |  |
+| phase position error (max \|·\|) | 0.035 UI | 0.018 UI | -49.0 % | ≤ 0.050 | pass |
+| phase spacing error (max \|·\|) | 146 ps | 66 ps | -54.7 % |  |  |
 | ten phases in order | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| tap duty cycle (min) | 52.8 % | 50.6 % | -4.3 % | 45.0 … 55.0 | pass |
-| tap duty cycle (max) | 52.9 % | 51.0 % | -3.6 % | 45.0 … 55.0 | pass |
-| supply current at lock (incl. iref) | 245 µA | 287 µA | +17.0 % | ≤ 300 | pass |
-| normalised supply sensitivity | -0.17  | -0.37  | -116.9 % | -1.50 … 1.50 | pass |
+| tap duty cycle (min) | 53.5 % | 50.7 % | -5.1 % | 45.0 … 55.0 | pass |
+| tap duty cycle (max) | 53.5 % | 51.8 % | -3.2 % | 45.0 … 55.0 | pass |
+| supply current at lock (incl. iref) | 241 µA | 280 µA | +16.3 % | ≤ 300 | pass |
+| normalised supply sensitivity | -0.10  | -0.32  | -231.1 % | -1.50 … 1.50 | pass |
 | en = 0 stops the ring | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| supply current, en = 0 (excl. iref) | 0.01 µA | 0.01 µA | +10.9 % | ≤ 1.00 | pass |
+| supply current, en = 0 (excl. iref) | 0.03 µA | 0.02 µA | -40.3 % | ≤ 1.00 | pass |
 
 ## PLL phase-frequency detector (pll_pfd)
 
@@ -123,24 +123,24 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.39 µs | +28.0 % | ≤ 10.00 | pass |
-| frequency error in lock, tt | -1.0 ppm | -0.5 ppm | +48.3 % | -100.0 … 100.0 | pass |
-| vctrl in lock, tt | 0.871 V | 0.851 V | -2.2 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, tt | 4.40 mV | 9.41 mV | +114.1 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, tt | 0.17 ps | 0.21 ps | +25.9 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, tt | -89 ps | -343 ps | -286.9 % |  |  |
-| lock time (±0.1 %) after reset, ss | 2.07 µs | 1.10 µs | -46.9 % | ≤ 10.00 | pass |
-| frequency error in lock, ss | -1.0 ppm | -0.8 ppm | +12.8 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ss | 0.928 V | 0.834 V | -10.2 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ss | 6.26 mV | 13.39 mV | +113.9 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ss | 0.11 ps | 0.40 ps | +268.6 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ss | -146 ps | -596 ps | -309.4 % |  |  |
-| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.47 µs | +20.1 % | ≤ 10.00 | pass |
-| frequency error in lock, ff | -0.9 ppm | -0.6 ppm | +35.3 % | -100.0 … 100.0 | pass |
-| vctrl in lock, ff | 0.906 V | 0.784 V | -13.5 % | 0.500 … 1.300 | pass |
-| vctrl ripple p-p, ff | 3.28 mV | 6.84 mV | +108.2 % | ≤ 20.00 | pass |
-| period jitter (deterministic) RMS, ff | 0.14 ps | 0.16 ps | +17.8 % | ≤ 50.00 | pass |
-| static phase offset ref→fb, ff | -51 ps | -206 ps | -300.8 % |  |  |
+| lock time (±0.1 %) after reset, tt | 1.08 µs | 1.21 µs | +11.5 % | ≤ 10.00 | pass |
+| frequency error in lock, tt | -1.0 ppm | -0.8 ppm | +27.2 % | -100.0 … 100.0 | pass |
+| vctrl in lock, tt | 0.871 V | 0.999 V | +14.7 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, tt | 4.40 mV | 8.98 mV | +104.2 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, tt | 0.17 ps | 0.24 ps | +39.8 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, tt | -89 ps | -334 ps | -277.1 % |  |  |
+| lock time (±0.1 %) after reset, ss | 2.07 µs | 2.49 µs | +19.8 % | ≤ 10.00 | pass |
+| frequency error in lock, ss | -1.0 ppm | 46.0 ppm | +4924.1 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ss | 0.928 V | 0.993 V | +7.0 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ss | 6.26 mV | 13.73 mV | +119.5 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ss | 0.11 ps | 0.50 ps | +362.5 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ss | -146 ps | -567 ps | -289.3 % |  |  |
+| lock time (±0.1 %) after reset, ff | 1.22 µs | 1.42 µs | +16.3 % | ≤ 10.00 | pass |
+| frequency error in lock, ff | -0.9 ppm | -0.9 ppm | +5.3 % | -100.0 … 100.0 | pass |
+| vctrl in lock, ff | 0.906 V | 0.934 V | +3.0 % | 0.500 … 1.300 | pass |
+| vctrl ripple p-p, ff | 3.28 mV | 6.89 mV | +109.9 % | ≤ 20.00 | pass |
+| period jitter (deterministic) RMS, ff | 0.14 ps | 0.24 ps | +79.3 % | ≤ 50.00 | pass |
+| static phase offset ref→fb, ff | -51 ps | -201 ps | -292.7 % |  |  |
 
 ## TX CML driver (tx_cml)
 
@@ -212,10 +212,10 @@ Each module test re-run with every block that has a layout simulated from its ma
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
-| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +63.0 % | ≤ 0.050 | pass |
+| sampling-grid error max \|·\|, tt | 0.006 UI | 0.010 UI | +60.0 % | ≤ 0.050 | pass |
 | phases in order, tt | 1  | 1  | +0.0 % | ≥ 1 | pass |
-| complement vs true phase skew | 50 ps | 74 ps | +47.1 % |  |  |
-| common clock-to-sample delay | 55 ps | 82 ps | +47.3 % |  |  |
+| complement vs true phase skew | 51 ps | 74 ps | +44.9 % |  |  |
+| common clock-to-sample delay | 55 ps | 82 ps | +47.1 % |  |  |
 
 ## Analog debug multiplexer (dbg_mux)
 

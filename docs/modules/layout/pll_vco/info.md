@@ -1,4 +1,4 @@
-**Layout quality (pll_vco, `90cbfa9+wt`)**: worst clock-to-high-Z coupling 1.2 fF; worst gradient-induced mismatch 0.561 %; worst centroid offset 28.73 µm; worst IR drop VDD 6.86 mV; worst IR drop VSS 6.35 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
+**Layout quality (pll_vco, `?`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.83 mV; worst IR drop VSS 2.31 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
 
 | Layout analysis | Result |
 |:----|:--------|

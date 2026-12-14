@@ -36,7 +36,7 @@ NETS = ['up', 'dn', 'upb', 'dnb'] + ESCAPE + ['vctrl'] + CLOCKS + ['VSS', 'VDD']
 
 
 def make():
-    write_ref('pll', 'pll', {}, drop=r'^Cw')                    # (the VCO's wiring-estimate caps)
+    write_ref('pll', 'pll', {}, drop=r'^C[whf]')                # (the VCO's wiring-estimate caps: ring, rails)
     C = Compose('pll')
     p = {k: GdsPart(C.ly, os.path.join(REPO, 'layout', f'pll_{k}.gds')) for k in PINS}
     bb = {k: v.cell.dbbox() for k, v in p.items()}

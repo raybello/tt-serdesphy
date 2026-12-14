@@ -337,5 +337,12 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
   by ~10 %+ — re-centre with the V-to-I resistor and model it in the schematic.
 - `match_length` only sees routed metal; channel stubs dominate ΔL in rows-based blocks → fix in the channel
   (pairs/nesting/extend), not with router trombones.
+- `pll_loop` takes each corner's VCO trim code from `docs/modules/<pex/>pll_vco/trim_map.json` of the checkout it
+  runs in: after a VCO change, re-run `tools/regress --pex pll_vco` (it rewrites the trim map) **before** pll_loop,
+  and never reuse pll_loop decks built in another worktree without checking the `trim N` in each deck's title.
+- A long regression whose Python process dies after the ngspice decks finished (OOM while loading the waveform
+  files) does not need re-simulating: run with `SIM_BUILD=/foss/designs/analog/build/sim_<m>` so the deck dirs
+  persist, then drive the test's own `run()` with `simkit.run_decks` returning the finished dirs — reuse a deck
+  only if its `deck.spice` is byte-identical to the one the test builds now. Say so in the PR.
 - Run the long extracted regressions in parallel worktrees (`OSIC_CONTAINER=none`) and watch them with a
   background until-loop; never let a half-finished run's output state be committed.
