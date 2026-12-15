@@ -306,6 +306,10 @@ or a `DIFF` pair definition is a design decision for the owner (record it in the
 corner lists `NOMINAL`, `PVT_FULL` (45), `PVT_EDGES`, `PVT_PEX`, `IREF_RANGE` (×0.6…×1.4: every block is
 verified over the bias spread), `corners(list)` (nominal only in fast mode). A test module defines
 `TITLE`, `SUMMARY`, `run(r)`. Spec margins come from `r.metric(name, value, unit, lo, hi)`.
+Probing inside a block (`.ic`, `.save`, `.nodeset`): use `sk.node(cell, 'xvco.n0')`. It returns the node's name in
+the netlist being simulated: the schematic path, or the flat extraction's `pll_vco_0.n0` under `--pex`, and raises
+if the node is missing. `run_decks` fails a deck whose log says `IC on non-existent node` (ngspice only warns and
+then simulates without the IC; pll_loop's ring kick had been ignored in every extracted run, SERDESPHY-17).
 `rx_samplers` finds sampling instants by a joint bisection of all ten flops (4 ps, ~10 rounds).
 
 CI (`.github/workflows/gds.yaml`): gds, precheck, tile_check (tile DRC/antenna/LVS on the committed

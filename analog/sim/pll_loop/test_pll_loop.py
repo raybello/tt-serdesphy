@@ -33,6 +33,12 @@ def trim_for(corner):
     return 8
 
 
+def ring_ic(vdd):
+    """.ic kick for the VCO ring (0 / VDD / 0 on n0..n2), on the node names of the netlist in use: x1.xvco.n<k> on
+    the schematic, x1.pll_vco_0.n<k> in the flat extraction (an unknown name raises instead of being ignored)."""
+    return ' '.join(f'v(x1.{sk.node("pll", f"xvco.n{k}")})={v}' for k, v in enumerate((0, vdd, 0)))
+
+
 def deck(corner, code):
     p, temp, vdd = corner
     trim = '\n'.join(f'Vt{i} trim{i} 0 {vdd if (code >> i) & 1 else 0}' for i in range(4))
@@ -53,7 +59,7 @@ Vs2 isel2 0 0
 {trim}
 {sk.inst('X1', 'pll', VSS='0')}
 {chr(10).join(f'Cl{i} ph{i} 0 5f' for i in range(5))}
-.ic v(vctrl)=0 v(x1.xvco.n0)=0 v(x1.xvco.n1)=1.8 v(x1.xvco.n2)=0
+.ic v(vctrl)=0 {ring_ic(vdd)}
 .options method=gear reltol=1e-4
 .save v(vctrl) v(ph0) v(fb) v(ref)
 .control
