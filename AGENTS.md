@@ -141,7 +141,7 @@ LibreLane; `--no-run` writes the config/netlist only.
 | `SIM_NO_KLU` | simkit | don't switch extracted decks to the KLU solver |
 | `CHECK_ONLY` | `tools/layout` | check the committed GDS without regenerating |
 | `LAYOUT_JOBS` | `layout/all.sh` | blocks generated in parallel (default 3) |
-| `PEX_CTHRESH` | `layout/pex.sh` | ext2spice coupling-cap threshold in fF (default 0 = keep all; 0.01 drops ~47 % of caps on rx_la, signal nets ≤ 0.7 %, VDD ~5 %) |
+| `PEX_CTHRESH` | `layout/pex.sh` | ext2spice coupling-cap threshold in fF (default 0 = keep all). Benchmarked on rx_la (SERDESPHY-18): 0.01 drops 978 → 515 caps, every spec within 0.02 %, but `--fast --pex rx_la` runs only 1330 → 1308 s on an idle machine (KLU already handles the RC mesh), so the default stays 0 |
 | `PEX_TMP`, `LVS_TMP` | `pex.sh`, `check.sh` | container-local scratch (avoids thousands of sshfs writes) |
 | `MAGIC` | `pex.sh` | magic binary (`magic` forces the image's — low substrate C) |
 | `RDEBUG=<net>` | `route.py` | dump the router's free/terminal masks for one net to `build/top/rdebug.npz` |
@@ -197,6 +197,8 @@ fails on a stale copy (`check_tile.sh` stage `stale`), on any DRC / antenna erro
 | `tools/layout_report <block>` | ~30 s |
 | `tools/regress --fast …` | minutes |
 | `tools/regress --pex pll_cp` / `rx_la` | ~35–45 min |
+| `tools/regress rx_samplers` | ~22 min (joint bisection, idle machine) |
+| `tools/regress --fast --pex rx_la` | ~22 min |
 | `tools/regress --pex pll_vco` | 1.3–3 h |
 | `tools/regress --pex pll_loop` | ~7 h |
 | `tools/tile` | 15–20 min |

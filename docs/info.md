@@ -1173,7 +1173,7 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 
 ### 12.10 CDR phase samplers (rx_samplers)
 
-**PASS**: 6 specifications met, 0 failed (simulated 2026-12-13 05:30).
+**PASS**: 6 specifications met, 0 failed (simulated 2026-12-15 06:44).
 
 Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten phases; the complements of the five VCO taps come from std-cell inverters. The test finds each flop's effective sampling instant by sweeping a data edge across the period, giving the CDR's actual sampling grid. Schematic: [`analog/xschem/rx_samplers.sch`](../analog/xschem/rx_samplers.sch), generator [`serdes_cdr.py`](../analog/xschem/gen/serdes_cdr.py).
 
