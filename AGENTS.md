@@ -110,6 +110,7 @@ One-time, per checkout (gitignored caches the flows need):
 | `--list` | list modules and exit |
 | `--pex` | same tests on the **extracted** layouts (`analog/layout/pex/*.spice` swapped in for their schematics); pages in `docs/modules/pex/`, comparison `docs/modules/pex.md`. PVT lists shrink to `PVT_PEX` (nominal + 4 extremes). |
 | `--fast` | **nominal corner only** (every corner list, incl. `sk.corners(...)`); results go to `analog/build/regress_fast/{sch,pex}/`, **`docs/` and `info.md` untouched**. For iteration — never sign-off. |
+| `--reuse` | keep the decks under `analog/build/sim_reuse/{sch,pex,fast_sch,fast_pex}/` and skip every deck byte-identical to one that finished there (`done` stamp). Resumes a run that died (OOM, Colima restart) or re-analyses finished decks after a test-code fix; the page notes how many decks were reused |
 
 `tools/layout_report` (`analog/layout/viz/report.py`)
 
@@ -136,10 +137,11 @@ LibreLane; `--no-run` writes the config/netlist only.
 | `SIM_BUILD` | simkit | sim work dir (default `/tmp/tt_sim` in the container) |
 | `SIMKIT_PEX` | simkit | `all` or comma list of cells simulated as extracted (what `--pex` sets) |
 | `SIM_FAST` | simkit | `1` = `--fast` |
+| `SIM_REUSE` | simkit | `1` = `--reuse` (with a persistent `SIM_BUILD`) |
 | `SIM_NO_KLU` | simkit | don't switch extracted decks to the KLU solver |
 | `CHECK_ONLY` | `tools/layout` | check the committed GDS without regenerating |
 | `LAYOUT_JOBS` | `layout/all.sh` | blocks generated in parallel (default 3) |
-| `PEX_CTHRESH` | `layout/pex.sh` | ext2spice coupling-cap threshold in fF (default 0 = keep all; 0.01 drops ~47 % of caps on rx_la, signal nets ≤ 0.7 %, VDD ~5 %) |
+| `PEX_CTHRESH` | `layout/pex.sh` | ext2spice coupling-cap threshold in fF (default 0 = keep all). Benchmarked on rx_la (SERDESPHY-18): 0.01 drops 978 → 515 caps, every spec within 0.02 %, but `--fast --pex rx_la` runs only 1330 → 1308 s on an idle machine (KLU already handles the RC mesh), so the default stays 0 |
 | `PEX_TMP`, `LVS_TMP` | `pex.sh`, `check.sh` | container-local scratch (avoids thousands of sshfs writes) |
 | `MAGIC` | `pex.sh` | magic binary (`magic` forces the image's — low substrate C) |
 | `RDEBUG=<net>` | `route.py` | dump the router's free/terminal masks for one net to `build/top/rdebug.npz` |
@@ -195,6 +197,8 @@ fails on a stale copy (`check_tile.sh` stage `stale`), on any DRC / antenna erro
 | `tools/layout_report <block>` | ~30 s |
 | `tools/regress --fast …` | minutes |
 | `tools/regress --pex pll_cp` / `rx_la` | ~35–45 min |
+| `tools/regress rx_samplers` | ~22 min (joint bisection, idle machine) |
+| `tools/regress --fast --pex rx_la` | ~22 min |
 | `tools/regress --pex pll_vco` | 1.3–3 h |
 | `tools/regress --pex pll_loop` | ~7 h |
 | `tools/tile` | 15–20 min |
@@ -365,9 +369,10 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
 - `pll_loop` takes each corner's VCO trim code from `docs/modules/<pex/>pll_vco/trim_map.json` of the checkout it
   runs in: after a VCO change, re-run `tools/regress --pex pll_vco` (it rewrites the trim map) **before** pll_loop,
   and never reuse pll_loop decks built in another worktree without checking the `trim N` in each deck's title.
-- A long regression whose Python process dies after the ngspice decks finished (OOM while loading the waveform
-  files) does not need re-simulating: run with `SIM_BUILD=/foss/designs/analog/build/sim_<m>` so the deck dirs
-  persist, then drive the test's own `run()` with `simkit.run_decks` returning the finished dirs — reuse a deck
-  only if its `deck.spice` is byte-identical to the one the test builds now. Say so in the PR.
+- A long regression that dies (OOM, a VM restart) does not need re-simulating the finished decks: rerun it with
+  `tools/regress --reuse …` (and use `--reuse` from the start for multi-hour runs). A deck is reused only if its
+  `deck.spice` and `.spiceinit` match byte for byte and ngspice finished it. Say so in the PR; the page notes it too.
+  The waveform loader is not the memory problem (numpy's `loadtxt` peaks at about the array size): OOM kills come
+  from VM-wide pressure, so run fewer jobs at once.
 - Run the long extracted regressions in parallel worktrees and watch them with a
   background until-loop; never let a half-finished run's output state be committed.

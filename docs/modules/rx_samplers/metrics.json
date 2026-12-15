@@ -2,8 +2,8 @@
  "module": "rx_samplers",
  "title": "CDR phase samplers (rx_samplers)",
  "passed": true,
- "run": "2026-12-13 05:30",
- "elapsed_s": 4439.808106660843,
+ "run": "2026-12-15 06:44",
+ "elapsed_s": 1291.6065471172333,
  "headline": "samplers_instants",
  "summary": "Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten phases; the complements of the five VCO taps come from std-cell inverters. The test finds each flop's effective sampling instant by sweeping a data edge across the period, giving the CDR's actual sampling grid. Schematic: [`analog/xschem/rx_samplers.sch`](../../analog/xschem/rx_samplers.sch), generator [`serdes_cdr.py`](../../analog/xschem/gen/serdes_cdr.py).",
  "notes": [

@@ -10,6 +10,10 @@
     tools/regress --fast [--pex] m    nominal corner only (layout / design iteration: minutes, not hours);
                                   results in analog/build/regress_fast/{sch,pex}/, docs/ and info.md untouched
                                   (SIM_FAST=1 does the same). Sign off with a full run.
+    tools/regress --reuse [...]   keep the decks under analog/build/sim_reuse/{sch,pex,fast_sch,fast_pex}/ and
+                                  skip every deck that is byte-identical to a finished one there (SIM_REUSE=1):
+                                  resume a run that died, or re-analyse after a test-code change. Results are
+                                  the same as a fresh run's; the page notes how many decks were reused.
 
 For each module: analog/sim/<m>/test_<m>.py run(report) -> docs/modules/<m>.md + figures +
 metrics.json; then the status table between the AUTO markers in docs/info.md is rebuilt
@@ -243,6 +247,12 @@ def main(argv):
         # nominal corner only, results under analog/build/regress_fast/ (docs/ keeps the signed-off full runs)
         simkit.set_fast()
         simkit.DOCS = os.path.join(simkit.ANA, 'build', 'regress_fast', 'pex' if pex else 'sch')
+    if '--reuse' in argv or simkit.REUSE:
+        simkit.REUSE = True
+        if not os.environ.get('SIM_BUILD'):
+            simkit.BUILD = os.path.join(simkit.ANA, 'build', 'sim_reuse',
+                                        ('fast_' if fast else '') + ('pex' if pex else 'sch'))
+        print(f'regress: reusing finished decks in {os.path.relpath(simkit.BUILD, simkit.REPO)}/', flush=True)
     mods = [a for a in argv if not a.startswith('-')] or [m for m in discover() if not (pex and m in PEX_SKIP)]
     unknown = set(mods) - set(discover())
     if unknown:
@@ -270,6 +280,7 @@ def main(argv):
             title += ' (extracted layout)'
         r = simkit.Report(m, title, summary)
         t0 = time.time()
+        reused0 = simkit.REUSED[0]
         print(f'== {m}: {r.title}', flush=True)
         try:
             mod.run(r)
@@ -282,6 +293,9 @@ def main(argv):
             used = sorted(simkit.PEX_USED)
             r.text(f'**Extracted views (R + C, `analog/layout/pex/`):** {", ".join(f"`{b}`" for b in used) or "none"}. '
                    f'Schematic results: [../{m}.md](../{m}.md).')
+        if simkit.REUSED[0] > reused0:
+            r.text(f'*{simkit.REUSED[0] - reused0} simulation deck(s) reused from an earlier identical run '
+                   f'(`tools/regress --reuse`); the run time covers this run only.*')
         d = r.write(time.time() - t0)
         for x in d['metrics']:
             mark = {True: 'ok  ', False: 'FAIL', None: '    '}[x['ok']]

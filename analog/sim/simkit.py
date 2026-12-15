@@ -33,6 +33,13 @@ REPO = os.path.dirname(ANA)
 # (orders of magnitude faster I/O and no sshfs cache lag). Override with SIM_BUILD if needed.
 BUILD = os.environ.get('SIM_BUILD') or ('/tmp/tt_sim' if os.path.isdir('/foss/designs') else os.path.join(ANA, 'build', 'sim'))
 DOCS = os.path.join(REPO, 'docs', 'modules')
+# Deck reuse (tools/regress --reuse, or SIM_REUSE=1): a deck whose deck.spice and .spiceinit (bar num_threads) are
+# byte-identical to a previous run's in the same BUILD dir, and that run finished (its 'done' stamp), is not
+# simulated again; its log and output files are used as they are. For resuming a long run that died (OOM, a VM
+# restart) or re-analysing finished decks after a test-code fix: BUILD must persist (regress --reuse puts it
+# under analog/build/sim_reuse/). REUSED counts the decks taken over in this process.
+REUSE = bool(os.environ.get('SIM_REUSE'))
+REUSED = [0]
 PDK_ROOT = os.environ.get('PDK_ROOT', '/foss/pdks')
 PDK = os.path.join(PDK_ROOT, 'sky130A')
 MODELS = f'.lib {PDK}/libs.tech/combined/sky130.lib.spice {{corner}}'
@@ -295,22 +302,53 @@ def _run_one(group, d, threads):
     if PEX_USED and not os.environ.get('SIM_NO_KLU') and not re.search(r'(?m)^\s*\.?noise\b', d.text, re.I):
         if 'option klu' not in init:
             init = init.rstrip('\n') + '\noption klu\n'
-    with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
-        fh.write(init)
     check_deck(d.text)
     text = save_top(d.text) if PEX_USED else d.text
+    stamp = os.path.join(wd, 'done')
+    key = _reuse_key(text, init)
+    if REUSE and _read(stamp) == key and os.path.exists(os.path.join(wd, 'deck.log')):
+        log = _read(os.path.join(wd, 'deck.log'))
+        _ic_guard(wd, log)
+        REUSED[0] += 1
+        print(f'   reuse {group}/{d.name} (identical deck, finished earlier)', flush=True)
+        return d, wd, log
+    if os.path.exists(stamp):
+        os.remove(stamp)            # (a stamp of this run's deck is written only once ngspice has finished)
+    with open(os.path.join(wd, '.spiceinit'), 'w') as fh:
+        fh.write(init)
     with open(os.path.join(wd, 'deck.spice'), 'w') as fh:
         fh.write(text)
     p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=wd, capture_output=True, text=True)
     log = p.stdout + p.stderr
     with open(os.path.join(wd, 'deck.log'), 'w') as fh:
         fh.write(log)
+    _ic_guard(wd, log)              # before the stamp: a deck that fails it is never reused
+    with open(stamp, 'w') as fh:
+        fh.write(key)
+    return d, wd, log
+
+
+def _ic_guard(wd, log):
     # ngspice only warns about an .ic / .nodeset on a node that is not in the netlist (e.g. a schematic path in an
     # extracted run) and simulates without it: a test that does not do what it says is a failure (SERDESPHY-17)
     bad = sorted(set(re.findall(r'(?:IC|NODESET) on non-existent node - ([^\s,]+)', log, re.I)))
     if bad:
         raise RuntimeError(f'{wd}: initial condition on non-existent node(s) {bad} (use simkit.node())')
-    return d, wd, log
+
+
+def _read(path):
+    try:
+        with open(path) as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def _reuse_key(text, init):
+    import hashlib
+    h = hashlib.sha256(text.encode())
+    h.update(re.sub(r'set num_threads=\d+', '', init).encode())
+    return h.hexdigest()
 
 
 def run_decks(group, decks, threads=1, workers=None):
@@ -340,6 +378,8 @@ def results(log):
 
 def wrdata(path):
     """ngspice 'wrdata' file -> 2-D array (columns as written: x y x y ...)."""
+    # numpy >= 1.23's loadtxt parses in C at about the array's own size (34 MB pll_loop file: 17 MB peak, 0.6 s;
+    # np.fromfile is no better), so the OOM kills seen in long PEX runs were VM-wide pressure, not this loader
     return np.loadtxt(path, ndmin=2)
 
 
