@@ -1,4 +1,4 @@
-**Layout quality (rx_samplers, `49de825+wt`)**: m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %; worst extracted spec margin 79.9 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
+**Layout quality (rx_samplers, `a917a91`)**: matched nets missing 0; m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
 
 | Layout analysis | Result |
 |:----|:--------|

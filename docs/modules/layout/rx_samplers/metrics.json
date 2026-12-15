@@ -1,8 +1,8 @@
 {
  "block": "rx_samplers",
- "rev": "49de825+wt",
- "run": "2026-12-12 10:15",
- "elapsed_s": 13.6,
+ "rev": "a917a91",
+ "run": "2026-12-14 19:38",
+ "elapsed_s": 13.7,
  "metrics": [
   {
    "name": "bounding box",
@@ -122,6 +122,18 @@
    "fmt": "{:.2f}",
    "area": "Parasitics",
    "note": "d",
+   "level": "pass"
+  },
+  {
+   "name": "matched nets missing",
+   "value": 0,
+   "unit": "",
+   "lo": null,
+   "hi": 0,
+   "ok": true,
+   "fmt": "{:.0f}",
+   "area": "Matching",
+   "note": "all 5 found",
    "level": "pass"
   },
   {

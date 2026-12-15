@@ -5,7 +5,10 @@
 #   tools/osic bash              # interactive shell (headless, no X)
 # The repo is mounted at /foss/designs and the working directory is mapped to the
 # same place inside. If the GUI container from tools/osic-x is running, the command
-# runs in it (fast, no container start-up); otherwise in a throwaway container.
+# runs in it (fast, no container start-up) -- but only if it mounts this checkout; otherwise
+# (a git worktree, no container) in a throwaway container. A worktree without the gitignored
+# tool caches (analog/build/pyold, magic642) gets the main checkout's, mounted read-only.
+# OSIC_VERBOSE=1 says which container / caches are used.
 # Already inside the image (CI, a pod): runs directly.
 # Exits with the command's own status.
 set -u
@@ -28,7 +31,25 @@ fi
 
 tty=(-i); [ -t 0 ] && [ -t 1 ] && tty=(-it)
 if [ "$(docker inspect -f '{{.State.Running}}' "$OSIC_CONTAINER" 2>/dev/null)" = true ]; then
-  exec docker exec "${tty[@]}" -e IIC_OSIC_TOOLS_QUIET=1 -w "$inner" "$OSIC_CONTAINER" bash -lc "$cmd"
+  if [ "$(osic_container_repo)" = "$REPO" ]; then
+    exec docker exec "${tty[@]}" -e IIC_OSIC_TOOLS_QUIET=1 -w "$inner" "$OSIC_CONTAINER" bash -lc "$cmd"
+  fi
+  # the container mounts another checkout (this is a worktree, or the reverse): its files
+  # are not ours, so use a throwaway container on this checkout instead
+  [ -n "${OSIC_VERBOSE:-}" ] && echo "tools/osic: $OSIC_CONTAINER mounts $(osic_container_repo), not $REPO: using docker run" >&2
+fi
+
+# A worktree without its own tool caches borrows the main checkout's (read-only).
+vols=(-v "$REPO:$OSIC_MOUNT")
+main=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && main=$(cd "${main%/.git}" 2>/dev/null && pwd -P)
+if [ -n "$main" ] && [ "$main" != "$REPO" ]; then
+  for c in $OSIC_CACHES; do
+    d=${c%%:*} mark=${c#*:}
+    if [ ! -e "$REPO/$d/$mark" ] && [ -e "$main/$d/$mark" ]; then
+      vols+=(-v "$main/$d:$OSIC_MOUNT/$d:ro")
+      [ -n "${OSIC_VERBOSE:-}" ] && echo "tools/osic: using $main/$d (read-only)" >&2
+    fi
+  done
 fi
 exec docker run --rm "${tty[@]}" --user 1000:1000 -e IIC_OSIC_TOOLS_QUIET=1 \
-  -v "$REPO:$OSIC_MOUNT" -w "$inner" --entrypoint /bin/bash "$OSIC_IMAGE:$OSIC_TAG" -lc "$cmd"
+  "${vols[@]}" -w "$inner" --entrypoint /bin/bash "$OSIC_IMAGE:$OSIC_TAG" -lc "$cmd"

@@ -601,14 +601,14 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **Output compliance (iref_vco, tt).** One output's current vs. the voltage at its load. The blocks' NMOS diode inputs sit at 0.5–0.9 V, well inside the flat region. | ![bias_compliance](modules/pex/bias/bias_compliance.png) |
 | **Power-up: VDD and en ramp 0 → 1.8 V in 10 µs (tt).** The reference has no zero-current state to get stuck in: the output follows the supply ramp and settles as soon as VDD is up. | ![bias_powerup](modules/pex/bias/bias_powerup.png) |
 
-**Layout quality (bias_gen, `c7b9bd0+wt`)**: worst gradient-induced mismatch 0.021 %; worst centroid offset 2.14 µm; worst IR drop VDD 0.57 mV; worst IR drop VSS 0.65 mV; worst J / J_max 0.05. Full report: [modules/layout/bias_gen.md](modules/layout/bias_gen.md).
+**Layout quality (bias_gen, `a917a91`)**: worst gradient-induced mismatch 0.021 %; worst centroid offset 2.14 µm; worst IR drop VDD 0.57 mV; worst IR drop VSS 0.65 mV; worst J / J_max 0.05. Full report: [modules/layout/bias_gen.md](modules/layout/bias_gen.md).
 
 | Layout analysis | Result |
 |:----|:--------|
 | **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/bias_gen/render_simple.png) |
 | **Matched groups.** Each matched group zoomed: member gate fingers in their colour, member centroids (X), the common centroid (★), source→drain arrows and hatched dummies. Good is X marks on top of the ★, equal arrow patterns and dummies at the row ends; the title gives the mismatch a 1 %/100 µm gradient would cause. | ![match_groups](modules/layout/bias_gen/match_groups.png) |
 
-**Layout quality (serdes_bias, `f364116`)**: worst gradient-induced mismatch 0.050 %; worst centroid offset 5.00 µm; worst IR drop VDD 1.28 mV; worst IR drop VSS 1.06 mV; worst J / J_max 0.05. Full report: [modules/layout/serdes_bias.md](modules/layout/serdes_bias.md).
+**Layout quality (serdes_bias, `a917a91`)**: worst gradient-induced mismatch 0.050 %; worst centroid offset 5.00 µm; worst IR drop VDD 1.28 mV; worst IR drop VSS 1.06 mV; worst J / J_max 0.05. Full report: [modules/layout/serdes_bias.md](modules/layout/serdes_bias.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -690,7 +690,7 @@ ook-asic-radio's `bias_gen` (I = VDD/3 / R with an OTA and a high_po poly refere
 | **VCO taps at the lock point (240.7 MHz, tt).** Top: the five buffered taps. Bottom: the ten rising edges (taps and complements) and how far each gap and each edge position is from ideal. The CDR needs the ten sampling points in order and within ±0.05 UI of k·T/10; the falling-edge (complement) phases carry the taps' duty error. | ![vco_phases](modules/pex/pll_vco/vco_phases.png) |
 | **VCO supply sensitivity (tt, 27 °C, trim 8, vctrl 0.83 V).** Frequency vs. supply with control fixed. Supply ripple turns into jitter through this slope, so it sets how quiet the VCO's supply must be. | ![vco_supply](modules/pex/pll_vco/vco_supply.png) |
 
-**Layout quality (pll_vco, `?`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.83 mV; worst IR drop VSS 2.31 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
+**Layout quality (pll_vco, `a917a91`)**: worst clock-to-high-Z coupling 0.00297 fF; worst gradient-induced mismatch 0.057 %; worst centroid offset 4.83 µm; worst IR drop VDD 6.83 mV; worst IR drop VSS 2.31 mV. Full report: [modules/layout/pll_vco.md](modules/layout/pll_vco.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -738,7 +738,7 @@ Tri-state PFD from sky130_fd_sc_hd cells: two resettable flip-flops (D = 1) cloc
 | **PFD reset pulse width at Δt = 0 across corners.** Width of the simultaneous up/down pulse at zero phase error. It must exceed the charge-pump switches' turn-on (no dead zone) at the fast corner and stay small at the slow one. | ![pfd_reset_pvt](modules/pex/pll_pfd/pfd_reset_pvt.png) |
 | **Frequency detection: the sign always pulls f_fb toward f_ref.** With the feedback at a different frequency the PFD output keeps the sign that moves the VCO toward lock (up when the feedback is slow), so the PLL cannot false-lock. | ![pfd_frequency](modules/pex/pll_pfd/pfd_frequency.png) |
 
-**Layout quality (pll_pfd, `49de825+wt`)**: worst differential ΔC 3.91 %; worst differential ΔL 0.1 µm; m3 window density max 6 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
+**Layout quality (pll_pfd, `a917a91`)**: worst differential ΔC 3.91 %; matched nets missing 0; worst differential ΔL 0.1 µm; m3 window density max 6 %; worst latch-up distance 6.3 µm. Full report: [modules/layout/pll_pfd.md](modules/layout/pll_pfd.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -815,7 +815,7 @@ Current-steering charge pump with 10 / 20 / 40 / 80 µA settings (`CP_CURRENT`, 
 | **Code 2 (40 µA) across PVT, ideal 10 µA reference.** Current and worst-case mismatch at every corner for the default setting. The absolute current tracks the bias reference (ideal here); the PLL bandwidth scales with it. | ![cp_pvt](modules/pex/pll_cp/cp_pvt.png) |
 | **Simultaneous 300 ps up + dn pulses (PFD reset), code 2, tt.** Charge left on vctrl when up and dn pulse together, as they do every cycle in lock. The loop cancels it with a static phase offset between reference and feedback. | ![cp_charge](modules/pex/pll_cp/cp_charge.png) |
 
-**Layout quality (pll_cp, `?`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 8.67 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; worst IR drop VDD 1.51 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
+**Layout quality (pll_cp, `a917a91`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 8.67 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; worst IR drop VDD 1.51 mV. Full report: [modules/layout/pll_cp.md](modules/layout/pll_cp.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -877,7 +877,7 @@ Passive third-order loop filter: series R (xhigh poly) + C1 (thin-oxide MOS capa
 | **Loop gain with the measured filter (tt), Kvco 142 MHz/V, N = 10.** Open-loop Bode plot for each CP_CURRENT code: dots mark the unity-gain crossover. The default setting stays below f_ref/10, where the continuous-time model is accurate; the sampled-loop stability limit is near f_ref/π. | ![lf_bode](modules/pex/pll_lf/lf_bode.png) |
 | **Closed-loop transfer (reference phase → VCO phase / N).** Closed-loop response: peaking reflects the phase margin; the bandwidth sets lock time and how much VCO noise the loop removes. | ![lf_closed](modules/pex/pll_lf/lf_closed.png) |
 
-**Layout quality (pll_lf, `c7b9bd0+wt`)**: m3 window density max 1 %; worst latch-up distance 6.5 µm; worst antenna ratio / limit 0.00; extracted specs met 100 %; worst extracted spec margin 10.7 %. Full report: [modules/layout/pll_lf.md](modules/layout/pll_lf.md).
+**Layout quality (pll_lf, `a917a91`)**: m3 window density max 1 %; worst latch-up distance 6.5 µm; worst antenna ratio / limit 0.00; extracted specs met 100 %; worst extracted spec margin 10.7 %. Full report: [modules/layout/pll_lf.md](modules/layout/pll_lf.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -914,7 +914,7 @@ Five-flop Johnson counter (sky130_fd_sc_hd `dfrtp_1`, last output inverted into 
 | **÷10 at 240 MHz (tt): ratio 10.000, duty 50.0 %.** Divider output for a 240 MHz clock after reset release: one fb period per ten clocks, high for five. | ![div_waveform](modules/pex/pll_div/div_waveform.png) |
 | **Divider ratio vs. clock frequency.** Measured division ratio as the clock speeds up. The counter must divide by exactly 10 beyond the VCO's highest frequency at the slowest corner. | ![div_fmax](modules/pex/pll_div/div_fmax.png) |
 
-**Layout quality (pll_div, `d0d0d5c+wt`)**: m3 window density max 3 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.18; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
+**Layout quality (pll_div, `a917a91`)**: m3 window density max 3 %; worst latch-up distance 6.4 µm; worst antenna ratio / limit 0.18; extracted specs met 100 %; worst extracted spec margin 49.8 %. Full report: [modules/layout/pll_div.md](modules/layout/pll_div.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -980,7 +980,7 @@ The complete PLL at transistor level — PFD, charge pump, loop filter, 10-phase
 | **PLL lock from power-up (transistor level, CP code 2).** Top: control voltage after reset release (dashed). Bottom: VCO frequency averaged over each reference period; dotted lines mark where it enters and stays within ±0.1 % of 240 MHz. | ![pll_lock](modules/pex/pll_loop/pll_lock.png) |
 | **Phase error, each reference cycle (tt).** Left: reference-to-feedback edge offset settling. Middle: the 24 MHz ripple the charge pump leaves on vctrl. Right: spread of VCO periods in lock (deterministic only; no device noise). | ![pll_inlock](modules/pex/pll_loop/pll_inlock.png) |
 
-**Layout quality (pll, `f364116`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 7.99 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; worst differential ΔL 1.8 µm. Full report: [modules/layout/pll.md](modules/layout/pll.md).
+**Layout quality (pll, `a917a91`)**: worst clock-to-high-Z coupling 1.29 fF; worst differential ΔC 7.99 %; worst gradient-induced mismatch 0.070 %; worst centroid offset 6.61 µm; matched nets missing 0. Full report: [modules/layout/pll.md](modules/layout/pll.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1092,7 +1092,7 @@ CML output stage for TXP/TXN on `ua[0]`/`ua[1]`: NMOS differential pair switched
 | **Signal along the link, TX_SWING 2 (tt).** The same bits at the driver, at the TX pin and at the receiver: the pad path's series resistance and capacitance set how much of the driver swing arrives. | ![tx_link](modules/pex/tx_cml/tx_link.png) |
 | **Far-end eye across corners, TX_SWING 2 (numbers: eye width in UI).** Eye height (bars) and width (labels) at every process corner at the temperature/supply extremes. | ![tx_pvt](modules/pex/tx_cml/tx_pvt.png) |
 
-**Layout quality (tx_cml, `c7b9bd0+wt`)**: worst clock-to-high-Z coupling 0.77 fF; worst differential ΔC 8.14 %; worst gradient-induced mismatch 0.013 %; worst centroid offset 0.90 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
+**Layout quality (tx_cml, `a917a91`)**: worst clock-to-high-Z coupling 0.77 fF; worst differential ΔC 8.14 %; worst gradient-induced mismatch 0.013 %; worst centroid offset 0.90 µm; worst IR drop VDD 5.68 mV. Full report: [modules/layout/tx_cml.md](modules/layout/tx_cml.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1134,7 +1134,7 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/rx_la/la_sensitivity.png) |
 
-**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-12 19:36; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
+**Extracted layout (PEX): PASS**: 18 specifications met, 0 failed (simulated 2026-12-14 20:02; blocks simulated from their R + C extraction: `rx_la`; PVT sweeps at nominal and the four extremes). Page: [modules/pex/rx_la.md](modules/pex/rx_la.md).
 
 | Metric | Schematic | Extracted | Change | Spec | |
 |:--|--:|--:|--:|:--|:-:|
@@ -1142,28 +1142,28 @@ AC-coupled three-stage NMOS differential-pair limiting amplifier (stages derived
 | upper −3 dB frequency (min over corners) | 674 MHz | 324 MHz | -51.9 % | ≥ 300 | pass |
 | lower −3 dB frequency (max over corners) | 4.61 MHz | 4.08 MHz | -11.5 % | ≤ 15.00 | pass |
 | chip errors at 25 mV p-p | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV | 0.088 UI | 0.129 UI | +46.4 % | ≤ 0.200 | pass |
-| edge jitter p-p at 800 mV | 0.072 UI | 0.080 UI | +11.3 % | ≤ 0.200 | pass |
+| edge jitter p-p at 25 mV | 0.088 UI | 0.130 UI | +46.7 % | ≤ 0.200 | pass |
+| edge jitter p-p at 800 mV | 0.072 UI | 0.080 UI | +11.4 % | ≤ 0.200 | pass |
 | latency pin → out | 0.70 ns | 1.04 ns | +48.6 % |  |  |
 | supply current | 0.87 mA | 0.91 mA | +4.7 % | ≤ 3.00 | pass |
 | smallest error-free input | 5 mV p-p | 5 mV p-p | +0.0 % | ≤ 25 | pass |
 | chip errors at 25 mV, worst corner | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.167 UI | +57.0 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, worst corner | 0.106 UI | 0.167 UI | +57.1 % | ≤ 0.250 | pass |
 | mid-band gain, iref 6 µA (bias ×0.6) | 38.7 dB | 39.4 dB | +1.8 % | ≥ 35.0 | pass |
 | upper −3 dB frequency, iref 6 µA (bias ×0.6) | 806 MHz | 378 MHz | -53.1 % | ≥ 300 | pass |
 | mid-band gain, iref 14 µA (bias ×1.4) | 44.0 dB | 44.0 dB | +0.0 % | ≥ 35.0 | pass |
-| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 401 MHz | -52.3 % | ≥ 300 | pass |
+| upper −3 dB frequency, iref 14 µA (bias ×1.4) | 841 MHz | 401 MHz | -52.4 % | ≥ 300 | pass |
 | chip errors at 25 mV, iref 6 µA (bias ×0.6) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.129 UI | +50.7 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 6 µA (bias ×0.6) | 0.086 UI | 0.129 UI | +50.8 % | ≤ 0.250 | pass |
 | chip errors at 25 mV, iref 14 µA (bias ×1.4) | 0  | 0  |  | ≤ 0 | pass |
-| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.158 UI | +49.0 % | ≤ 0.250 | pass |
+| edge jitter p-p at 25 mV, iref 14 µA (bias ×1.4) | 0.106 UI | 0.158 UI | +49.1 % | ≤ 0.250 | pass |
 
 | Analysis (extracted layout) | Result |
 |:----|:--------|
 | **Limiting amplifier small-signal gain (incl. pad path).** Differential gain from the pins to the last stage output at every corner. The pass band must cover the Manchester spectrum; the low corner comes from the AC coupling and the offset loop. | ![la_ac](modules/pex/rx_la/la_ac.png) |
 | **Output edge jitter vs. input (tt).** Left: chip errors (labels) and output edge jitter for Manchester PRBS-7 at 240 Mbps at several input amplitudes. Right: the waveform at the 25 mV sensitivity target. | ![la_sensitivity](modules/pex/rx_la/la_sensitivity.png) |
 
-**Layout quality (rx_la, `?`)**: worst clock-to-high-Z coupling 0.238 fF; worst differential ΔC 9.46 %; worst gradient-induced mismatch 0.038 %; worst centroid offset 3.77 µm; worst IR drop VDD 3.25 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
+**Layout quality (rx_la, `a917a91+wt`)**: worst clock-to-high-Z coupling 0.238 fF; worst differential ΔC 9.11 %; worst gradient-induced mismatch 0.038 %; worst centroid offset 3.77 µm; worst IR drop VDD 3.25 mV. Full report: [modules/layout/rx_la.md](modules/layout/rx_la.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1209,7 +1209,7 @@ Ten `dfxtp_1` flip-flops sample the limiting amplifier output on the PLL's ten p
 |:----|:--------|
 | **Effective sampling instant of each phase.** Top: when each flip-flop actually samples, relative to the PH0 tap edge. Bottom: deviation from an even T/10 grid after removing the common clock-path delay. Complement phases run one inverter late; that and the VCO's own phase error (pll_vco) make up the CDR's sampling-grid error. | ![samplers_instants](modules/pex/rx_samplers/samplers_instants.png) |
 
-**Layout quality (rx_samplers, `49de825+wt`)**: m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %; worst extracted spec margin 79.9 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
+**Layout quality (rx_samplers, `a917a91`)**: matched nets missing 0; m3 window density max 9 %; worst latch-up distance 6.3 µm; worst antenna ratio / limit 0.07; extracted specs met 100 %. Full report: [modules/layout/rx_samplers.md](modules/layout/rx_samplers.md).
 
 | Layout analysis | Result |
 |:----|:--------|
@@ -1264,13 +1264,13 @@ Five ook-asic-radio `dbg_tg` transmission gates connect one internal node at a t
 | **Selecting vctrl onto DBG_ANA, idle pin with a 15 pF probe (tt, no PLL).** The loop filter node when the mux connects it to an idle probed pin (rests at ~0.2 V) and later disconnects it. The isolation resistor limits the current drawn from vctrl to a few µA, a small fraction of the 40 µA charge-pump current, so in the running PLL the loop supplies it with a small, temporary phase shift. Here no PLL holds vctrl, so it drifts as the probe charges. | ![mux_inject](modules/pex/debug_mux/mux_inject.png) |
 | **Source (18 kΩ) → mux → pad → 1 MΩ ∥ 15 pF probe.** Bandwidth from a node with the loop filter's source resistance to a scope: enough to watch DC levels and slow trends (vctrl drift with temperature, the bias), not the lock transient or the 24 MHz ripple. | ![mux_bw](modules/pex/debug_mux/mux_bw.png) |
 
-**Layout quality (dbg_mux, `6aad21e+wt`)**: m3 window density max 30 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_mux.md](modules/layout/dbg_mux.md).
+**Layout quality (dbg_mux, `a917a91`)**: m3 window density max 30 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_mux.md](modules/layout/dbg_mux.md).
 
 | Layout analysis | Result |
 |:----|:--------|
 | **Simplified layout.** Simplified view (diffusion, poly, met1–met4, MIM in flat colours) for reading the floorplan at datasheet size. | ![render_simple](modules/layout/dbg_mux/render_simple.png) |
 
-**Layout quality (dbg_tg, `01b4d6b`)**: m3 window density max 19 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_tg.md](modules/layout/dbg_tg.md).
+**Layout quality (dbg_tg, `a917a91`)**: m3 window density max 19 %; worst latch-up distance 1.2 µm; worst antenna ratio / limit 0.05; extracted specs met 100 %; worst extracted spec margin 38.9 %. Full report: [modules/layout/dbg_tg.md](modules/layout/dbg_tg.md).
 
 ### 12.12 PLL random jitter (VCO device noise)
 

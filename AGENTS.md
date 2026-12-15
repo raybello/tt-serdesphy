@@ -57,11 +57,13 @@ One-time, per checkout (gitignored caches the flows need):
 ### Git worktrees (parallel work on several blocks)
 
 - `git worktree add -b <branch> ../tt-serdesphy-wt-<name> origin/main`
-- Copy the caches: `cp -R analog/build/pyold analog/build/magic642 ../tt-serdesphy-wt-<name>/analog/build/`
-- **Always run tools there with `OSIC_CONTAINER=none`.** `tools/osic` execs into the persistent GUI
-  container `tt-serdesphy-osic` when it runs, and that container mounts the *main* checkout: without
-  `OSIC_CONTAINER=none` a command started in a worktree silently reads/writes the main checkout.
-  (`OSIC_CONTAINER=none` forces a throwaway `docker run` that mounts the worktree.)
+- Tools work there as-is (SERDESPHY-15). `tools/osic` execs into the persistent GUI container
+  `tt-serdesphy-osic` **only if that container mounts this checkout** (it checks the `/foss/designs` mount
+  source); from a worktree it falls back to a throwaway `docker run` that mounts the worktree.
+  `tools/osic-x` refuses to drive a container that mounts another checkout.
+- A worktree has no gitignored tool caches: `tools/osic` mounts the main checkout's `analog/build/pyold` and
+  `analog/build/magic642` read-only in their place (only while the worktree has no built copy of its own;
+  `OSIC_CACHES` in `tools/osic.conf`). `OSIC_VERBOSE=1` prints which container and caches a run uses.
 - The pre-commit hook lives in the shared git dir, so it covers every worktree.
 
 ### Pitfalls of this environment
@@ -126,7 +128,8 @@ LibreLane; `--no-run` writes the config/netlist only.
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `OSIC_CONTAINER` | `tools/osic` | container to exec into; `none` → throwaway `docker run` (**required in worktrees**) |
+| `OSIC_CONTAINER` | `tools/osic` | container to exec into (only when it mounts this checkout); `none` → always a throwaway `docker run` |
+| `OSIC_VERBOSE` | `tools/osic` | `1` = say which container and which borrowed caches a run uses |
 | `OSIC_IMAGE`, `OSIC_TAG` | `tools/osic.conf` | image and tag |
 | `SIM_WORKERS` | simkit | parallel ngspice decks (default: container CPUs; PEX: `PEX_WORKERS` per module, else 8) |
 | `SIM_THREADS` | simkit | ngspice threads per deck (PEX raises it when workers are capped) |
@@ -234,6 +237,7 @@ and diff them against `origin/main` — before claiming a change is done.
 |---|---|---|---|
 | worst differential ΔC | ≤ 5 % | ≤ 10 % | pairs in `DIFF` (`viz/common.py`), from the extraction |
 | worst differential ΔL | ≤ 2 µm | ≤ 4 µm | total m1–m4 metal per net (perimeter/2), *not* only routed wire |
+| matched nets missing | 0 | — | any declared pair / bus net the extraction can't name is red |
 | C spread of a bus (`EQUAL`, e.g. VCO n0..n4, ph0..ph4) | ≤ 5 % | ≤ 10 % | |
 | worst gradient-induced mismatch | ≤ 0.05 % | ≤ 0.1 % | 1 %/100 µm × centroid distance (≈ 5 / 10 µm) |
 | worst centroid offset | ≤ 5 µm | ≤ 10 µm | pair/mirror: centroid distance; ratio/array: worst member vs common centroid |
@@ -276,9 +280,17 @@ or a `DIFF` pair definition is a design decision for the owner (record it in the
   (`series enable` in the sky130 setup), so a 1 MΩ resistor can be two 500 k halves in a cross-quad.
 - `compose.py: Compose` places parts (`rows_part`, `res_part(seg=…)`, `mim_part`, `moscap_part`,
   `power_dev_part`, `load_part(pattern=…)`) and routes them (`route.py`, 0.2 µm grid).
-  `C.route(nets, w, layers, avoid, follow, match, match_bus, pad, layer_cost, zones, branch)`:
-  `match` / `match_bus` equalise *routed* length only (SERDESPHY-14), `pad={net: µm}` adds a trombone,
+  `C.route(nets, w, layers, avoid, follow, match, match_bus, pad, layer_cost, zones, branch, match_total)`:
+  `match=[(a, b, tol)]` trombones the shorter net; with **`match_total=True`** it equalises the *total* metal
+  (parts' channel tracks and stubs + route), measured by the scorecard's own `pexmap.wire_lengths`, and prints
+  `match_total a/b: … (dL …)` after routing (what the scorecard will report). Use it for new work (rx_la does);
+  without it only routed metal is matched. `match_bus` / `pad={net: µm}` add trombones;
   `layer_cost={net: {'m3': 4}}` steers a net to another layer.
+- Router labels: a net's label sits on its own metal; `_elongate` re-anchors it after cutting a trombone into
+  the segment under it, and `compose.route` / `tile.py` print `ERROR … label off its own metal` otherwise (a net
+  whose label floats is unnamed for LVS naming and the scorecard). The scorecard row **`matched nets missing`**
+  is red unless every `DIFF` / `EQUAL` net is found, so a pair can no longer drop out of ΔL / ΔC silently
+  (main's rx_la had been skipping o2p / o2n).
 - Part spacing: nwell-to-nwell ≥ 1.27 µm (`nwell.2a`), so ≥ 1.3 µm between parts with PMOS rows.
 - Tile router (`tile.py`, `tile_nets.py`): pins are reached on a 0.2 µm grid sampled at cell centres; a block
   placed off-grid by 0.1 µm can leave a pin at minimum-pitch with **no free cell** — fix in `floorplan.json`.
@@ -348,8 +360,8 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
   reference instead of splitting them (offset stays ≤ 2 pitches).
 - In a ring VCO the virtual-rail C (separately routed heads/feet) stiffens each stage and raises frequency
   by ~10 %+ — re-centre with the V-to-I resistor and model it in the schematic.
-- `match_length` only sees routed metal; channel stubs dominate ΔL in rows-based blocks → fix in the channel
-  (pairs/nesting/extend), not with router trombones.
+- Channel stubs dominate ΔL in rows-based blocks: balance them in the channel (pairs / nesting / extend) and let
+  `match_total=True` trombone the remainder against the true totals.
 - `pll_loop` takes each corner's VCO trim code from `docs/modules/<pex/>pll_vco/trim_map.json` of the checkout it
   runs in: after a VCO change, re-run `tools/regress --pex pll_vco` (it rewrites the trim map) **before** pll_loop,
   and never reuse pll_loop decks built in another worktree without checking the `trim N` in each deck's title.
@@ -357,5 +369,5 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
   files) does not need re-simulating: run with `SIM_BUILD=/foss/designs/analog/build/sim_<m>` so the deck dirs
   persist, then drive the test's own `run()` with `simkit.run_decks` returning the finished dirs — reuse a deck
   only if its `deck.spice` is byte-identical to the one the test builds now. Say so in the PR.
-- Run the long extracted regressions in parallel worktrees (`OSIC_CONTAINER=none`) and watch them with a
+- Run the long extracted regressions in parallel worktrees and watch them with a
   background until-loop; never let a half-finished run's output state be committed.

@@ -615,6 +615,44 @@ class Router:
         self.out.shapes(self.li[L]).insert(db.DBox(*b))
         self.S.add(L, tag, db.Region(ibox(*b)))
 
+    def _labels(self, name):
+        """The net's label texts the router drew: [(layer, Shapes, text shape)]."""
+        out = []
+        for L, ld in LBLL.items():
+            li = self.ly.find_layer(*ld)
+            if li is None:
+                continue
+            sh = self.out.shapes(li)
+            out += [(L, sh, t) for t in sh.each() if t.is_text() and t.text_string == name]
+        return out
+
+    @staticmethod
+    def _covers(reg, x, y):
+        """True if the point (dbu) lies on the region (a 2 x 2 dbu box round it fully inside)."""
+        return (db.Region(db.Box(x - 1, y - 1, x + 1, y + 1)) - reg).is_empty()
+
+    def label_ok(self, name):
+        """True unless a label of the net sits off its own metal on that layer (a net whose label floats is
+        unnamed for every label-based tool: the layout scorecard then silently skips its pairs)."""
+        for L, sh, t in self._labels(name):
+            reg = self.S.r[L].get(name)
+            if reg is None or not self._covers(reg, t.text_pos.x, t.text_pos.y):
+                return False
+        return True
+
+    def reanchor_label(self, name):
+        """Move each of the net's labels that no longer sits on its own metal (a trombone cut the segment under
+        it) onto the net's metal on the same layer: the centre of one of its rectangles."""
+        for L, sh, t in self._labels(name):
+            reg = self.S.r[L].get(name)
+            if reg is None or reg.is_empty() or self._covers(reg, t.text_pos.x, t.text_pos.y):
+                continue
+            parts = sorted(reg.decompose_trapezoids_to_region().each(), key=lambda q: -q.area())
+            c = next((q.bbox().center() for q in parts if self._covers(reg, q.bbox().center().x, q.bbox().center().y)), None)
+            if c is None:
+                continue
+            sh.replace(t, db.Text(t.text_string, db.Trans(c)))
+
     def _erase_rect(self, L, b, tag):
         """Remove an exact drawn rectangle b from out and from S.r[L][tag]."""
         b = [snap(v) for v in b]
@@ -742,22 +780,25 @@ class Router:
                 self.segs[name].extend(new_segs[1:])
         if added > 0 and name in self.report:
             self.report[name]['len'] = round(self.report[name]['len'] + added, 1)
+        if added > 0:
+            self.reanchor_label(name)            # the trombone may have cut the segment the label sat on
         return added
 
-    def match_length(self, net_a, net_b, tol=1.0, layers=('m3', 'm4', 'm2')):
-        """Match routed wirelengths of differential pair (net_a, net_b) within `tol` um via DRC-clean
-        U-trombone detours on the shorter net."""
+    def match_length(self, net_a, net_b, tol=1.0, layers=('m3', 'm4', 'm2'), base=(0.0, 0.0)):
+        """Match the wirelengths of differential pair (net_a, net_b) within `tol` um via DRC-clean U-trombone
+        detours on the shorter net. base: each net's metal outside the router's own wiring (the parts' channel
+        tracks and stubs, compose.route(match_total=True)), so the *total* lengths are matched (SERDESPHY-14)."""
         ra, rb = self.report.get(net_a), self.report.get(net_b)
         if not (ra and rb and ra.get('ok') and rb.get('ok')):
             return None
-        la, lb = ra['len'], rb['len']
+        la, lb = ra['len'] + base[0], rb['len'] + base[1]
         if abs(la - lb) <= tol:
             print(f'  match {net_a}/{net_b}: {la:.1f} vs {lb:.1f} um (dL={abs(la - lb):.1f} <= {tol})')
             return (la, lb)
         short = net_a if la < lb else net_b
         delta = abs(la - lb)
         added = self._elongate(short, delta, tol=tol, layers=layers)
-        la2, lb2 = self.report[net_a]['len'], self.report[net_b]['len']
+        la2, lb2 = self.report[net_a]['len'] + base[0], self.report[net_b]['len'] + base[1]
         print(f'  match {net_a}/{net_b}: {la:.1f}/{lb:.1f} -> {la2:.1f}/{lb2:.1f} um (+{added:.1f} on {short})')
         return (la2, lb2)
 
