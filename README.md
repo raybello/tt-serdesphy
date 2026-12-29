@@ -31,8 +31,9 @@ Run everything from the repo root unless a row says `cd analog`. EDA tools run i
 
 | Command | What it does |
 |---|---|
+| **`tools/osic-setup`** | **Everything below that the analog flows need, in one idempotent command: starts Colima, checks out the submodule, pulls the image, builds the two tool caches, smoke-tests. `--check` only reports, `--teardown` removes the image and GUI container (~17 GB) and keeps the repo and its caches. See [docs/analog_env.md](docs/analog_env.md#setting-up-picking-up-again-tearing-down)** |
 | `git submodule update --init --recursive` | UVM library (`third_party/uvm`) and IIC-OSIC-TOOLS (`third_party/iic-osic-tools`, pinned to 2026.11) |
-| `docker pull hpretl/iic-osic-tools:2026.11` | The tools image (~4 GB download, ~13 GB on disk) |
+| `docker pull hpretl/iic-osic-tools:2026.11` | The tools image (~4 GB download, ~16 GB on disk) |
 | Install [XQuartz](https://www.xquartz.org/), enable *Settings → Security → Allow connections from network clients*, restart it | X11 server for the GUI tools (`tools/osic-x` checks the setting) |
 | `cd analog && ../tools/osic bash tools/kpcell_setup.sh` | gdsfactory 8.5 for the sky130 KLayout pcells (layout generators refuse to run without it) |
 | `cd analog && ../tools/osic bash tools/magic642_setup.sh` | Builds magic 8.3.642 for parasitic extraction (~10 min; the image's magic drops substrate capacitance) |
