@@ -401,7 +401,7 @@ the continuous loop-filter control provides the fine frequency setting.
 
 ---
 
-## 6\. I²C INTERFACE TIMING
+## 6\. I2C INTERFACE TIMING
 
 ### 6.1 AC Characteristics
 

@@ -1,7 +1,11 @@
 #!/bin/bash
 # Build the Tiny Tapeout datasheet locally exactly as the GitHub "docs" action does
-# (tt-support-tools main: tt_tool.py --check-docs, then --create-pdf: pandoc -> Typst 0.13.1),
+# (tt-support-tools main: tt_tool.py --check-docs, then --create-pdf: pandoc 3.1.3 -> Typst 0.13.1),
 # so a docs/info.md change can be checked before pushing. Output: build/tt/datasheet.pdf
+# CI takes tt-support-tools from main on every run and pandoc from Ubuntu 24.04 (3.1.3): this script
+# refreshes its clone each run and uses that pandoc release, since a newer pandoc hides errors CI hits
+# (it writes a heading label with a non-ASCII character as #label("…"); 3.1.3 writes <…>, which
+# Typst rejects; SERDESPHY-21).
 #   tools/check_datasheet
 # First run sets up build/tt (Typst binary, tt-support-tools, a venv on the image's klayout/gdstk).
 set -e
@@ -13,7 +17,15 @@ cd build && mkdir -p tt && cd tt
 arch=$(uname -m)
 [ -x typst ] || { curl -sSfL "https://github.com/typst/typst/releases/download/v0.13.1/typst-${arch}-unknown-linux-musl.tar.xz" | tar xJ
                   mv typst-*-unknown-linux-musl/typst . ; rm -rf typst-*-unknown-linux-musl; }
-[ -d tt ] || git -c advice.detachedHead=false clone -q --depth 1 https://github.com/TinyTapeout/tt-support-tools.git tt
+pv=3.1.3; case $arch in aarch64|arm64) parch=arm64 ;; *) parch=amd64 ;; esac
+[ "$(./pandoc --version 2>/dev/null | head -1)" = "pandoc $pv" ] || {
+  curl -sSfL "https://github.com/jgm/pandoc/releases/download/$pv/pandoc-$pv-linux-$parch.tar.gz" | tar xz
+  mv "pandoc-$pv/bin/pandoc" . ; rm -rf "pandoc-$pv"; }
+if [ -d tt ]; then   # CI checks out tt-support-tools main on every run: follow it
+  git -C tt fetch -q --depth 1 origin main && git -C tt reset -q --hard FETCH_HEAD ||
+    echo "check_datasheet: could not update build/tt/tt, using $(git -C tt log -1 --format=%h)" >&2
+else git -c advice.detachedHead=false clone -q --depth 1 https://github.com/TinyTapeout/tt-support-tools.git tt; fi
+echo "tt-support-tools $(git -C tt log -1 --format="%h %cs"), $(./pandoc --version | head -1), $(./typst --version)"
 if [ ! -x venv/bin/python ]; then
   python3 -m venv --system-site-packages venv
   grep -v -i -E "^(klayout|gdstk)" tt/requirements.txt > req.txt
