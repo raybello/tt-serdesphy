@@ -97,7 +97,7 @@ One-time, per checkout (gitignored caches the flows need):
 | `tools/iterate [--sim] <block>` | One layout iteration: `tools/layout` + `layout/pex.sh` + `tools/layout_report` + print non-green metrics. `--sim`: also the nominal-corner extracted regression (`tools/regress --fast --pex`). |
 | `tools/merge_docs` | After `git merge origin/main` on a block branch: resolve conflicts in generated aggregate docs (`trend.json` = union of both sides; other `docs/` files = this branch's copy), rebuild them (`tools/layout_report --docs`), stage without deletions. |
 | `tools/schematics` | Build the interactive schematic viewer locally (`build/site/schematics/`). |
-| `tools/check_datasheet` | Build the TT datasheet PDF exactly as CI does (`build/tt/datasheet.pdf`) — check `docs/info.md` changes before pushing. |
+| `tools/check_datasheet` | Build the TT datasheet PDF exactly as CI does (`build/tt/datasheet.pdf`): tt-support-tools main (refreshed every run), pandoc 3.1.3, Typst 0.13.1. Check `docs/info.md` changes before pushing. |
 | `tools/hooks/pre-commit` | Refuses commits deleting under `docs/` (see §0). |
 
 ### Flags
@@ -374,5 +374,9 @@ sign-off is local: `tools/regress --pex`), publish; `docs.yaml`: docs, no_doc_de
   `deck.spice` and `.spiceinit` match byte for byte and ngspice finished it. Say so in the PR; the page notes it too.
   The waveform loader is not the memory problem (numpy's `loadtxt` peaks at about the array size): OOM kills come
   from VM-wide pressure, so run fewer jobs at once.
+- **The datasheet CI follows upstream main.** `docs` uses `tt-support-tools@main` and Ubuntu's pandoc 3.1.3, so it can
+  break with no change here. Since 2026-12-28 every heading becomes a Typst label: keep headings in `docs/info.md` to
+  ASCII letters, digits and punctuation pandoc drops (`I²C` in a heading broke every branch, SERDESPHY-21; `°`, `÷`
+  are dropped and fine). A newer local pandoc does not show this, so check with `tools/check_datasheet`.
 - Run the long extracted regressions in parallel worktrees and watch them with a
   background until-loop; never let a half-finished run's output state be committed.
