@@ -47,7 +47,15 @@ and the `third_party/iic-osic-tools` submodule). On the Mac it is Docker under *
 aarch64) with **sshfs** mounts; the repo is mounted at `/foss/designs`, the repo-root `.designinit` selects
 sky130A. Details: `docs/analog_env.md`.
 
-One-time, per checkout (gitignored caches the flows need):
+**Set up / pick up / tear down: `tools/osic-setup`** (SERDESPHY-20). Run it first in a new session. It is
+idempotent: it starts Colima, checks out the submodule, pulls the image and builds the missing caches below,
+then smoke-tests the tool versions, ending with `READY` or `MISS` lines. `--check` reports only. `--teardown`
+removes the GUI container and the image (~17 GB) and keeps the repo, its caches and the VM; the container
+holds no data, since it has no volume and only bind-mounts the repo. After a teardown, `tools/osic-setup`
+(about one 4 GB pull) and, for the GUI, `tools/osic-x start` bring everything back. Details:
+`docs/analog_env.md`.
+
+One-time, per checkout (gitignored caches the flows need; `tools/osic-setup` builds them):
 
 | Command (from `analog/`) | Why |
 |---|---|
@@ -88,6 +96,7 @@ One-time, per checkout (gitignored caches the flows need):
 
 | Command | What it does |
 |---|---|
+| `tools/osic-setup [--check\|--teardown]` | Environment bring-up (Colima, submodule, image pull, tool caches) and smoke test, idempotent; `--check` reports only (exit 1 if not ready); `--teardown` removes the GUI container and the image only. |
 | `tools/osic <cmd…>` | Run a command in the tools image (cwd mapped into `/foss/designs`). Exits with the command's status. |
 | `tools/osic-x start\|shell\|status\|stop\|rm\|<gui cmd…>` | Persistent GUI container `tt-serdesphy-osic` with X11 via XQuartz (`xschem`, `klayout -e`, `magic`, …). `rm` removes the container. |
 | `tools/layout [block…]` | Regenerate block layouts (`analog/layout/gen/<block>.py`, or LibreLane for `openlane/<block>`) and check each: magic DRC, KLayout DRC, antenna, netgen LVS vs the xschem schematic. One summary line per block (`analog/build/lvs/summary.txt`, logs `analog/build/lvs/<block>.{gen,check}.log`). |
